@@ -3,7 +3,7 @@
   "tunnel_url": "https://keyword-mega-raised-approximately.trycloudflare.com",
   "chat_url": "https://keyword-mega-raised-approximately.trycloudflare.com/chat",
   "splitpulse_url": "https://beginners-archives-massachusetts-alone.trycloudflare.com",
-  "updated_at": "2026-12-22 20:48:45 IST",
+  "updated_at": "2026-12-22 20:53:51 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
@@ -87,6 +87,11 @@
   "feed": [
     {
       "agent": "Jobs",
+      "title": "Applied: Microsoft \u2014 Software Engineer 2",
+      "time": "2026-12-22 15:19"
+    },
+    {
+      "agent": "Jobs",
       "title": "Applied: Microsoft \u2014 Senior Software Engineer",
       "time": "2026-12-22 15:07"
     },
@@ -109,11 +114,6 @@
       "agent": "Jobs",
       "title": "Applied: Microsoft \u2014 Software Engineer",
       "time": "2026-12-22 15:05"
-    },
-    {
-      "agent": "Jobs",
-      "title": "Applied: Microsoft \u2014 Software Engineer II",
-      "time": "2026-12-22 14:59"
     },
     {
       "agent": "Video",
