@@ -1,0 +1,20 @@
+#!/bin/zsh
+# One-time hardware power-recovery setup for Aman's Always-On Apple M6 Mac mini:
+#   1. Auto-powers the Mac mini back ON physically after any electricity cut (`pmset -a autorestart 1`)
+#   2. Keeps Wake-on-LAN (`womp 1`) and zero deep-sleep (`sleep 0 standby 0`) active 24/7
+#   3. Unlocks 20 GB wired M6 GPU memory across reboots
+# Run once: sudo ~/.local/bin/enable-always-on-mac
+set -euo pipefail
+
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  echo "Run once with sudo: sudo ~/.local/bin/enable-always-on-mac" >&2
+  exit 1
+fi
+
+/usr/bin/pmset -a autorestart 1 womp 1 sleep 0 standby 0 tcpkeepalive 1
+echo "✅ Hardware Power-Cut Auto-Boot enabled (autorestart=1, womp=1, sleep=0)."
+
+if [[ -x "/Users/amanpareek/Desktop/local-agent/bin/unlock-m6-gpu" ]]; then
+  /Users/amanpareek/Desktop/local-agent/bin/unlock-m6-gpu
+fi
+echo "✅ Done! Also enable macOS Automatic Login in: System Settings -> Users & Groups -> Automatically log in as: Aman Pareek"

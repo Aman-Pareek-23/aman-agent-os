@@ -473,6 +473,17 @@ def make_handler(runner: HubRunner):
                 self._send_json({"ok": True, "stopped": runner.stop()})
                 return
 
+            if path == "/api/system/restart":
+                import watchdog as _wd
+                restarted = _wd.restart_all_services(include_dashboard=False)
+                # Schedule self-restart of :8787 1.2s after sending HTTP response
+                threading.Thread(
+                    target=lambda: (subprocess.run(["/bin/sleep", "1.2"]), _wd._kickstart_label("com.amanpareek.aman-agent-dashboard")),
+                    daemon=True,
+                ).start()
+                self._send_json({"ok": True, "restarted": [*restarted, "com.amanpareek.aman-agent-dashboard"]})
+                return
+
             if path == "/api/brain":
                 import orchestrator as _orch
                 try:

@@ -516,6 +516,16 @@ def build_app(cfg: dict[str, Any]) -> App:
                     client.chat_postMessage(channel=channel, thread_ts=thread_ts, text=f"⚠️ {exc}")
             return
 
+        if low in ("restart", "restart all", "reboot services"):
+            client.chat_postMessage(channel=channel, thread_ts=thread_ts, text="🔄 *Restarting all M6 services & HTTPS tunnels* (`:8787`, `SplitPulse Pro`, `FreeLLMAPI`, `Playwright MCP`, `Cloudflare Tunnels`)…")
+            subprocess.Popen(
+                [str(VENV_PY), str(LOCAL_AGENT / "hub" / "watchdog.py"), "--restart-all"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return
+
         # 0b2. Remote 5G Phone URL & AWS Bedrock Key updaters (`remote`, `url`, `bedrock-key <ABSK...>`)
         if low in ("remote", "url", "tunnel", "phone", "link"):
             import sys as _sys
