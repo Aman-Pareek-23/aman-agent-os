@@ -203,7 +203,7 @@ def _spawn_qwen4_idle_reaper(idle_timeout_sec: int = 300) -> None:
 def ensure_qwen4_server(
     *,
     with_vision: bool = False,
-    ctx_size: int = 131072,
+    ctx_size: int = 65536,
     use_mtp: bool = True,
     idle_timeout_sec: int = 300,
 ) -> str:
@@ -243,8 +243,6 @@ def ensure_qwen4_server(
             "-ot", "per_layer_token_embd=CPU",
             "-ngl", "99",
             "-c", str(ctx_size),
-            "-ctk", "q8_0",
-            "-ctv", "q8_0",
             "--flash-attn", "on",
             "--jinja",
             "--reasoning", "off",
