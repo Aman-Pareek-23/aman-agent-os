@@ -1,0 +1,8 @@
+{
+  "name": "AmanAgent OS — Always-On Cloud Control Center",
+  "short_name": "AmanAgent",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070c18",
+  "theme_color": "#070c18"
+}

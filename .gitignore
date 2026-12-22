@@ -1,0 +1,30 @@
+# Secrets, tokens & environment configs (NEVER commit!)
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*token*
+freellmapi*
+
+# Databases & runtime caches
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+
+# Personal resume / private transcripts / media artifacts
+resume-tailor/master_resume.yaml
+resume-tailor/tailored/
+CONVERSATION_EXPORT.md
+AMAN_AGENT_OS_SUMMARY.md
+memory/MEMORY.md
+data/
+agents/imaging/outputs/
+agents/video/workspace/

@@ -1,0 +1,12 @@
+{
+  "id": "jobs",
+  "name": "Job Apply Agent",
+  "icon": "💼",
+  "tagline": "Strict India SDE-2 Backend Autopilot (Microsoft, Greenhouse, Ashby, Lever, Oracle, Workday)",
+  "route": "/agent/jobs",
+  "workspace": "/Users/amanpareek/Desktop/job-apply-agent",
+  "default_tier": "sde1",
+  "color": "#22c55e",
+  "skills_dir": "/Users/amanpareek/Desktop/local-agent/agents/jobs",
+  "tools": ["job_engine.py", "job_discovery.py", "autofill_universal.js", "resume_tailor.py"]
+}

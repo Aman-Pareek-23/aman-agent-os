@@ -1,0 +1,12 @@
+{
+  "id": "appdev",
+  "name": "App Dev Studio",
+  "icon": "🛠️",
+  "tagline": "Kanban Coding Studio • SDE-3 Architect → SDE-2 Local M6 Qwen3.6-27B → SDE-1 Git/Tests",
+  "route": "/agent/appdev",
+  "workspace": "/Users/amanpareek/Desktop/firstproject",
+  "default_tier": "sde2",
+  "color": "#3b82f6",
+  "skills_dir": "/Users/amanpareek/Desktop/local-agent/agents/appdev",
+  "tools": ["sde2-worker", "git", "pytest", "npm", "google-antigravity"]
+}

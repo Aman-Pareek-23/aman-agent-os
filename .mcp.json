@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "/Users/amanpareek/.local/bin/playwright-mcp-auto"
+    },
+    "ddg-search": {
+      "command": "/Users/amanpareek/.local/bin/uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "duckduckgo-mcp-server"
+      ]
+    },
+    "markitdown": {
+      "command": "/Users/amanpareek/.local/bin/uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "markitdown-mcp"
+      ]
+    },
+    "macos-automator": {
+      "command": "/Users/amanpareek/.local/bin/npx",
+      "args": [
+        "-y",
+        "--package",
+        "@steipete/macos-automator-mcp",
+        "macos-automator-mcp"
+      ],
+      "env": {
+        "PATH": "/Users/amanpareek/.local/bin:/Users/amanpareek/.local/node/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    "local-memory": {
+      "command": "/Users/amanpareek/Desktop/local-agent/.venv/bin/python",
+      "args": [
+        "/Users/amanpareek/Desktop/local-agent/memory/memory_mcp.py"
+      ]
+    }
+  }
+}

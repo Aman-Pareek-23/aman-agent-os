@@ -1,0 +1,74 @@
+#!/bin/zsh
+# 1-command Telegram Phone Bridge setup for AmanAgent (Mac mini M6)
+# Usage: setup-phone-bridge <TELEGRAM_BOT_TOKEN>
+set -euo pipefail
+
+if [ "$#" -lt 1 ] || [ -z "${1:-}" ]; then
+  echo "Usage: setup-phone-bridge <TELEGRAM_BOT_TOKEN>"
+  echo ""
+  echo "How to get a free Telegram bot token in 30 seconds:"
+  echo "  1. Open Telegram on your phone and message @BotFather"
+  echo "  2. Send /newbot -> pick a name (e.g. AmanAgent) -> copy the token"
+  echo "  3. Run: setup-phone-bridge <YOUR_TOKEN>"
+  echo "  4. Message /start to your new bot on your phone to lock it to your chat ID!"
+  exit 1
+fi
+
+TOKEN="$1"
+BRIDGE_PY="/Users/amanpareek/Desktop/local-agent/phone-bridge/telegram_bridge.py"
+CFG="$HOME/.local-agent/telegram_bridge.json"
+PLIST="$HOME/Library/LaunchAgents/com.amanpareek.aman-agent-telegram.plist"
+
+mkdir -p "$HOME/.local-agent" "$HOME/Library/LaunchAgents"
+
+# Validate token live against Telegram API
+BOT_USER="$(python3 - "$TOKEN" <<'PY'
+import json, sys, urllib.request
+tok = sys.argv[1].strip()
+with urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/getMe", timeout=15) as r:
+    d = json.loads(r.read())
+if not d.get("ok"):
+    raise SystemExit("Invalid token")
+print(d["result"]["username"])
+PY
+)"
+
+# Save config securely (preserve allowed_chat_id if already set)
+python3 - "$CFG" "$TOKEN" <<'PY'
+import json, os, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+cfg = json.loads(p.read_text()) if p.is_file() else {}
+cfg["bot_token"] = sys.argv[2].strip()
+p.write_text(json.dumps(cfg, indent=2) + "\n")
+os.chmod(p, 0o600)
+PY
+
+cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.amanpareek.aman-agent-telegram</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python</string>
+    <string>${BRIDGE_PY}</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/tmp/aman-agent-telegram.log</string>
+  <key>StandardErrorPath</key><string>/tmp/aman-agent-telegram.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/amanpareek/.local/bin:/Users/amanpareek/.local/node/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>
+EOF
+
+launchctl unload "$PLIST" 2>/dev/null || true
+launchctl load -w "$PLIST"
+
+echo "✅ Phone Bridge LIVE! Bot: @${BOT_USER}"
+echo "📱 Open Telegram on your phone, open @${BOT_USER}, and send /start to pair & lock it exclusively to you!"

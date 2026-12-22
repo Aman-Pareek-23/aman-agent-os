@@ -1,0 +1,12 @@
+{
+  "id": "imaging",
+  "name": "Imaging & Vision Studio",
+  "icon": "🎨",
+  "tagline": "On-Demand Apple MLX Image Gen (Z-Image / FLUX.2 Klein) • Image Edit • Qwen3-VL Vision QA",
+  "route": "/agent/imaging",
+  "workspace": "/Users/amanpareek/Desktop/local-agent/agents/imaging",
+  "default_tier": "specialist",
+  "color": "#ec4899",
+  "skills_dir": "/Users/amanpareek/Desktop/local-agent/agents/imaging",
+  "tools": ["mflux-generate-z-image-turbo", "mflux-generate-flux2", "mflux-generate-flux2-edit", "qwen3-vl:8b"]
+}

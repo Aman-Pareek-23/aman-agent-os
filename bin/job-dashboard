@@ -1,0 +1,12 @@
+#!/bin/zsh
+# Start (if needed) and open Aman's Live Interactive Job Apply Command Center
+set -euo pipefail
+PORT="${1:-8787}"
+if ! lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  nohup /Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python \
+    /Users/amanpareek/Desktop/job-apply-agent/dashboard.py --serve --port "$PORT" \
+    >/tmp/job-dashboard.log 2>&1 &
+  sleep 1
+fi
+open "http://127.0.0.1:${PORT}"
+echo "Job Apply Command Center running at http://127.0.0.1:${PORT}"

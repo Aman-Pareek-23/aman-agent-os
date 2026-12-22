@@ -1,0 +1,483 @@
+#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+"""
+AmanAgent OS — Purpose-Built Lean SDE-2 / FreeLLMAPI Coding & Tool Engine (`local_coder.py`).
+
+Supports 3 Backends with the same razor-sharp ~400-token system prompt + SDE-1 self-healing loop:
+  1. `qwen4-35b-a3b:q2_k_xl` (`llama-server` Metal + Engram on NVMe SSD + MTP, `http://127.0.0.1:8090/v1`)
+  2. `FreeLLMAPI` Unified Cloud Free-Tier Router (`http://127.0.0.1:3001/v1`, uses 35x fewer tokens than `claude -p`)
+  3. Native Ollama `/api/chat` (`qwen3:14b-32k`, `qwen3.5:9b-32k`, `gemma4:12b-mlx`)
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+HUB_DIR = Path(__file__).resolve().parent
+if str(HUB_DIR) not in sys.path:
+    sys.path.insert(0, str(HUB_DIR))
+
+import specialists  # noqa: E402
+
+OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat"
+
+TOOLS_SCHEMA: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "list_files",
+            "description": "List files in a directory relative to workspace.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "directory": {"type": "string", "description": "Relative directory path (default '.')"},
+                    "pattern": {"type": "string", "description": "Optional glob filter like '*.py'"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_file",
+            "description": "Read a text file from workspace.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Relative or absolute file path"},
+                    "start_line": {"type": "integer", "description": "1-based start line (default 1)"},
+                    "end_line": {"type": "integer", "description": "1-based end line (default 250)"},
+                },
+                "required": ["path"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "write_file",
+            "description": "Create or overwrite a file with full contents (parent folders created automatically).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Relative or absolute file path"},
+                    "content": {"type": "string", "description": "Complete file content to write"},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "edit_file",
+            "description": "Replace an exact substring in an existing file.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "old_text": {"type": "string", "description": "Exact existing text to replace"},
+                    "new_text": {"type": "string", "description": "New replacement text"},
+                },
+                "required": ["path", "old_text", "new_text"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_bash",
+            "description": "Execute a shell command in the workspace (e.g. pytest, tsc, git status).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "command": {"type": "string", "description": "Shell command string to execute"},
+                },
+                "required": ["command"],
+            },
+        },
+    },
+]
+
+SYSTEM_PROMPT = (
+    "You are Aman's Software & Automation Engineer. "
+    "Solve the task directly by calling tools (`list_files`, `read_file`, `write_file`, `edit_file`, `run_bash`). "
+    "Rules:\n"
+    "1. NEVER just print code in chat when modifying files — you MUST call `write_file` or `edit_file` to save changes on disk.\n"
+    "2. Write clean, production-grade code with proper type hints and edge-case validation.\n"
+    "3. Before finishing coding changes, run tests/verification via `run_bash` and fix any errors until exit code is 0.\n"
+    "4. Once verified (or once informational query is answered), reply with a concise summary."
+)
+
+
+def _resolve_path(cwd: Path, raw_path: str) -> Path:
+    p = Path(raw_path).expanduser()
+    return p.resolve() if p.is_absolute() else (cwd / p).resolve()
+
+
+def _exec_bash(cwd: Path, command: str, timeout: int = 90) -> tuple[int, str]:
+    bad_patterns = ("rm -rf /", "rm -rf ~", "mkfs.", ":(){ :|:& };:")
+    if any(b in command for b in bad_patterns):
+        return 126, "ERROR: Blocked destructive root/home command."
+    env = dict(os.environ)
+    local_venv = cwd / ".venv" / "bin"
+    fallback_venv = Path("/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin")
+    venv_prefix = f"{local_venv}:" if local_venv.is_dir() else ""
+    env["PATH"] = f"{venv_prefix}{Path.home() / '.local' / 'bin'}:{Path.home() / '.local' / 'node' / 'bin'}:{fallback_venv}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
+    try:
+        res = subprocess.run(
+            ["/bin/zsh", "-lc", command],
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        out = ((res.stdout or "") + ("\n" + res.stderr if res.stderr else "")).strip()
+        return res.returncode, (out[-3500:] if len(out) > 3500 else out) or "(no output)"
+    except subprocess.TimeoutExpired:
+        return 124, f"Command timed out after {timeout}s"
+
+
+def _dispatch_tool(cwd: Path, name: str, args: dict[str, Any]) -> str:
+    try:
+        if name == "list_files":
+            d = _resolve_path(cwd, str(args.get("directory") or "."))
+            pat = str(args.get("pattern") or "*")
+            if not d.is_dir():
+                return f"ERROR: Directory not found: {d}"
+            ignore = {".git", "node_modules", ".venv", "__pycache__", ".expo", "dist"}
+            items: list[str] = []
+            for root, dirs, files in os.walk(d):
+                dirs[:] = [x for x in dirs if x not in ignore]
+                for f in sorted(files):
+                    if fnmatch.fnmatch(f, pat):
+                        rel = os.path.relpath(os.path.join(root, f), cwd)
+                        items.append(rel)
+                        if len(items) >= 120:
+                            break
+                if len(items) >= 120:
+                    break
+            return "\n".join(items) if items else "(empty)"
+
+        if name == "read_file":
+            fp = _resolve_path(cwd, str(args["path"]))
+            if not fp.is_file():
+                return f"ERROR: File not found: {fp}"
+            lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+            s = max(1, int(args.get("start_line") or 1))
+            e = min(len(lines), int(args.get("end_line") or (s + 249)))
+            numbered = [f"{i}: {lines[i - 1]}" for i in range(s, e + 1)]
+            return f"File: {fp} (lines {s}-{e} of {len(lines)})\n" + "\n".join(numbered)
+
+        if name == "write_file":
+            fp = _resolve_path(cwd, str(args["path"]))
+            content = str(args["content"])
+            prev_content = fp.read_text(encoding="utf-8", errors="replace") if fp.is_file() else None
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(content, encoding="utf-8")
+            if fp.suffix == ".py":
+                chk = subprocess.run([sys.executable, "-m", "py_compile", str(fp)], capture_output=True, text=True)
+                if chk.returncode != 0:
+                    if prev_content is not None:
+                        fp.write_text(prev_content, encoding="utf-8")
+                    else:
+                        fp.unlink(missing_ok=True)
+                    return f"ERROR: Python SyntaxError in {fp} (write rolled back so server never crashes!):\n{chk.stderr}"
+            return f"OK: Wrote {len(content)} chars ({len(content.splitlines())} lines) to {fp}"
+
+        if name == "edit_file":
+            fp = _resolve_path(cwd, str(args["path"]))
+            if not fp.is_file():
+                return f"ERROR: File not found: {fp}"
+            old_t = str(args["old_text"])
+            new_t = str(args["new_text"])
+            cur = fp.read_text(encoding="utf-8")
+            if old_t not in cur:
+                return f"ERROR: old_text not found in {fp}. Call read_file first to check exact text."
+            fp.write_text(cur.replace(old_t, new_t, 1), encoding="utf-8")
+            if fp.suffix == ".py":
+                chk = subprocess.run([sys.executable, "-m", "py_compile", str(fp)], capture_output=True, text=True)
+                if chk.returncode != 0:
+                    fp.write_text(cur, encoding="utf-8")
+                    return f"ERROR: Python SyntaxError in {fp} (edit rolled back so server never crashes!):\n{chk.stderr}"
+            return f"OK: Edited {fp}"
+
+        if name == "run_bash":
+            cmd = str(args["command"])
+            rc, out = _exec_bash(cwd, cmd)
+            return f"exit_code={rc}\n{out}"
+
+        return f"ERROR: Unknown tool '{name}'"
+    except Exception as exc:
+        return f"ERROR executing {name}: {exc}"
+
+
+def _ollama_chat(model: str, messages: list[dict[str, Any]], num_ctx: int = 16384) -> tuple[dict[str, Any], str]:
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "tools": TOOLS_SCHEMA,
+        "stream": False,
+        "think": False,
+        "keep_alive": "5m",
+        "options": {
+            "num_ctx": num_ctx,
+            "temperature": 0.1,
+        },
+    }
+    req = urllib.request.Request(
+        OLLAMA_CHAT_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=300.0) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return data.get("message") or {}, model
+
+
+def _openai_chat(
+    base_url: str,
+    model: str,
+    messages: list[dict[str, Any]],
+    api_key: str = "",
+) -> tuple[dict[str, Any], str]:
+    url = base_url.rstrip("/") + "/chat/completions"
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "tools": TOOLS_SCHEMA,
+        "temperature": 0.2,
+        "max_tokens": 4096,
+    }
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
+
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"Empty choices from {url}: {str(data)[:300]}")
+    msg = choices[0].get("message") or {}
+    routed_model = str(data.get("model") or model)
+    return msg, routed_model
+
+
+def run_coding_task(
+    *,
+    model: str,
+    cwd: Path,
+    prompt: str,
+    verify_cmd: str = "",
+    max_turns: int = 16,
+    base_url: str = "",
+    api_key: str = "",
+    extra_system: str = "",
+) -> int:
+    use_openai = bool(base_url) or model == specialists.QWEN4_ALIAS or model.startswith("qwen4")
+
+    if not base_url and (model == specialists.QWEN4_ALIAS or model.startswith("qwen4")):
+        evicted = specialists.unload_ollama_models(except_model=specialists.QWEN4_ALIAS)
+        if evicted:
+            print(f"[Hot-Swap] Evicted resident models from 24GB RAM: {', '.join(evicted)}", flush=True)
+        print(f"[Hot-Swap] Warming Qwen4-35B-A3B (UD-Q2_K_XL + Engram SSD offload + MTP) on Metal...", flush=True)
+        base_url = specialists.ensure_qwen4_server(with_vision=False)
+        use_openai = True
+    elif not use_openai:
+        evicted = specialists.unload_ollama_models(except_model=model)
+        if evicted:
+            print(f"[Hot-Swap] Evicted resident models from 24GB RAM: {', '.join(evicted)}", flush=True)
+
+    t0 = time.time()
+    tier_tag = "FreeLLMAPI Router" if "3001" in base_url else ("Qwen4-35B-A3B Metal+Engram" if "8090" in base_url else "Lean Local Coder")
+    print(f"=== [{tier_tag}] model={model} | cwd={cwd} ===", flush=True)
+
+    sys_content = SYSTEM_PROMPT + (f"\n\nDOMAIN SKILL:\n{extra_system}" if extra_system else "")
+    user_content = prompt
+    if verify_cmd:
+        user_content += f"\n\nMANDATORY VERIFICATION COMMAND:\n`{verify_cmd}`"
+
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": sys_content},
+        {"role": "user", "content": user_content},
+    ]
+
+    verify_retries = 0
+    wrote_anything = False
+
+    for turn in range(1, max_turns + 1):
+        if use_openai:
+            msg, actual_model = _openai_chat(base_url, model, messages, api_key=api_key)
+            if "8090" in base_url:
+                specialists.touch_qwen4_activity()
+        else:
+            msg, actual_model = _ollama_chat(model, messages)
+
+        tool_calls = msg.get("tool_calls") or []
+        content = (msg.get("content") or "").strip()
+
+        # Strip Google-only `thought_signature` when routing through multi-provider gateways (:3001 / :8090)
+        # so cross-provider failover (e.g. Gemini -> Nvidia/Groq/Qwen) never gets rejected with 400!
+        if "3001" in base_url or "8090" in base_url or "bedrock-mantle" in base_url:
+            clean_msg: dict[str, Any] = {"role": "assistant", "content": msg.get("content") or ""}
+            if tool_calls:
+                clean_msg["tool_calls"] = [
+                    {
+                        "id": tc.get("id") or f"call_{turn}_{i}",
+                        "type": "function",
+                        "function": {
+                            "name": (tc.get("function") or {}).get("name", ""),
+                            "arguments": (tc.get("function") or {}).get("arguments", "{}"),
+                        },
+                    }
+                    for i, tc in enumerate(tool_calls)
+                ]
+            messages.append(clean_msg)
+        else:
+            messages.append(msg)
+
+        if tool_calls:
+            for idx, tc in enumerate(tool_calls):
+                fn = tc.get("function") or {}
+                t_name = fn.get("name", "")
+                raw_args = fn.get("arguments") or {}
+                if isinstance(raw_args, str):
+                    try:
+                        raw_args = json.loads(raw_args)
+                    except Exception:
+                        raw_args = {}
+                if not isinstance(raw_args, dict):
+                    raw_args = {}
+                tc_id = tc.get("id") or f"call_{turn}_{idx}"
+                short_arg = raw_args.get("path") or raw_args.get("command") or raw_args.get("directory") or ""
+                model_badge = f" [{actual_model}]" if actual_model != model else ""
+                print(f"  [Turn {turn}{model_badge} Tool] {t_name}({str(short_arg)[:80]})", flush=True)
+                if t_name in ("write_file", "edit_file"):
+                    wrote_anything = True
+                result = _dispatch_tool(cwd, t_name, raw_args)
+                if use_openai:
+                    messages.append({"role": "tool", "tool_call_id": tc_id, "name": t_name, "content": result})
+                else:
+                    messages.append({"role": "tool", "content": result})
+            continue
+
+        # Model stopped calling tools — enforce SDE-1 verification gate if configured!
+        if verify_cmd:
+            print(f"  [SDE-1 Gate] Running: {verify_cmd}", flush=True)
+            rc, v_out = _exec_bash(cwd, verify_cmd, timeout=120)
+            if rc == 0:
+                dur = round(time.time() - t0, 1)
+                if content:
+                    print(content, flush=True)
+                print(f"VERIFY_STATUS=PASS ({dur}s, model={actual_model})", flush=True)
+                return 0
+            verify_retries += 1
+            print(f"  [SDE-1 FAIL #{verify_retries}] {v_out[:240]}", flush=True)
+            if verify_retries >= 3:
+                print("VERIFY_STATUS=FAIL (max retries reached)", flush=True)
+                return 1
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"Verification failed (`{verify_cmd}`, exit {rc}):\n```\n{v_out}\n```\n"
+                        "Fix the files using `write_file` or `edit_file` and re-run verification."
+                    ),
+                }
+            )
+            continue
+
+        if (
+            not wrote_anything
+            and turn == 1
+            and any(w in prompt.lower() for w in ("create ", "write ", "implement ", "build ", "fix ", "edit "))
+            and ("def " in content or "function " in content or "export " in content)
+        ):
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "You printed code in text instead of calling `write_file`. Call `write_file` now to save the file(s) to disk.",
+                }
+            )
+            continue
+
+        dur = round(time.time() - t0, 1)
+        if content:
+            print(content, flush=True)
+        print(f"=== [Done in {dur}s via {actual_model}] ===", flush=True)
+        return 0
+
+    if verify_cmd:
+        rc, v_out = _exec_bash(cwd, verify_cmd, timeout=120)
+        if rc == 0:
+            print("VERIFY_STATUS=PASS", flush=True)
+            return 0
+        print(f"VERIFY_STATUS=FAIL\n{v_out}", flush=True)
+        return 1
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description="Lean Apple M6 / FreeLLMAPI Coding & Tool Engine")
+    p.add_argument("--model", default="")
+    p.add_argument("--cwd", default=str(Path.cwd()))
+    p.add_argument("--prompt", required=True)
+    p.add_argument("--verify", default="")
+    p.add_argument("--max-turns", type=int, default=60)
+    p.add_argument("--base-url", default="", help="Optional OpenAI-compatible /v1 base URL (e.g. FreeLLMAPI or llama-server)")
+    p.add_argument("--api-key-file", default="", help="Path to file containing API key (avoids ps aux leak)")
+    p.add_argument("--extra-system", default="", help="Optional isolated agent SKILL.md instructions")
+    args = p.parse_args()
+
+    api_key = ""
+    if args.api_key_file:
+        kf = Path(args.api_key_file).expanduser()
+        if kf.is_file():
+            api_key = kf.read_text(encoding="utf-8").strip()
+
+    model = args.model.strip()
+    if not model:
+        model = "auto" if args.base_url else specialists.resolve_specialist_model("coding")
+    if not model:
+        print("ERROR: No coding model resolved.", file=sys.stderr)
+        return 1
+
+    try:
+        return run_coding_task(
+            model=model,
+            cwd=Path(args.cwd).expanduser().resolve(),
+            prompt=args.prompt,
+            verify_cmd=args.verify,
+            max_turns=args.max_turns,
+            base_url=args.base_url.strip(),
+            api_key=api_key,
+            extra_system=args.extra_system,
+        )
+    except Exception as exc:
+        print(f"[Provider Notice] {exc}", flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

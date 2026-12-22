@@ -1,0 +1,36 @@
+#!/bin/zsh
+# One-time reboot-proof 20 GB Apple M6 GPU Wired Memory Unlocker for 27B Local Models (Qwen3.8-27B)
+# Run once in Terminal: sudo unlock-m6-gpu
+set -euo pipefail
+
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  echo "Run with sudo once to unlock 20 GB GPU wired memory across reboots:"
+  echo "  sudo unlock-m6-gpu"
+  exit 1
+fi
+
+/usr/sbin/sysctl iogpu.wired_limit_mb=20480
+
+PLIST="/Library/LaunchDaemons/com.amanpareek.iogpu-wired.plist"
+cat > "$PLIST" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.amanpareek.iogpu-wired</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/sbin/sysctl</string>
+    <string>iogpu.wired_limit_mb=20480</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+</dict>
+</plist>
+EOF
+
+chown root:wheel "$PLIST"
+chmod 644 "$PLIST"
+launchctl unload "$PLIST" 2>/dev/null || true
+launchctl load -w "$PLIST"
+
+echo "✅ Permanent 20 GB Apple M6 GPU Wired Limit active ($(/usr/sbin/sysctl -n iogpu.wired_limit_mb) MB) — survives all reboots!"

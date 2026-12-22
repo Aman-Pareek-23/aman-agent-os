@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Permanent zero-popup Playwright Extension MCP HTTP daemon on 127.0.0.1:8931.
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.local/node/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
+TOKEN="$("$HOME/.local/bin/get-playwright-token" 2>/dev/null || true)"
+if [ -n "$TOKEN" ]; then
+  export PLAYWRIGHT_MCP_EXTENSION_TOKEN="$TOKEN"
+fi
+
+exec "$HOME/.local/bin/npx" -y @playwright/mcp@latest \
+  --extension \
+  --shared-browser-context \
+  --host 127.0.0.1 \
+  --port 8931 \
+  --allow-unrestricted-file-access \
+  --image-responses omit \
+  --codegen none \
+  --no-webmcp

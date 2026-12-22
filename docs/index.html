@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AmanAgent OS">
+<meta name="theme-color" content="#070c18">
+<link rel="manifest" href="./manifest.json">
+<title>AmanAgent OS — Permanent Global Control Plane</title>
+<style>
+  :root {
+    --bg: #070c18;
+    --surface: #0f172a;
+    --card: #162033;
+    --border: #283750;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --success: #22c55e;
+    --amber: #f59e0b;
+    --purple: #9333ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(circle at top, #121f38 0%, var(--bg) 60%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    min-height: 100vh; line-height: 1.45;
+  }
+  a { color: #60a5fa; text-decoration: none; }
+  code { background: #090f1d; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 64px; }
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .brand h1 { margin: 0; font-size: 22px; color: #fff; display: flex; align-items: center; gap: 9px; }
+  .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    background: #0d1526; border: 1px solid var(--border);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+  .live-pill.online { border-color: rgba(34,197,94,.5); color: #86efac; background: rgba(34,197,94,.12); }
+  .live-pill.online .dot { background: var(--success); box-shadow: 0 0 10px var(--success); }
+  .live-pill.offline { border-color: rgba(245,158,11,.5); color: #fde68a; background: rgba(245,158,11,.12); }
+  .live-pill.offline .dot { background: var(--amber); }
+
+  .banner {
+    background: linear-gradient(135deg, #1b1738 0%, #13223b 100%);
+    border: 1px solid rgba(96,165,250,.45); border-radius: 14px; padding: 18px;
+    margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 15px; border-radius: 10px; border: 1px solid transparent;
+    font-size: 13.5px; font-weight: 700; cursor: pointer; color: #fff;
+    background: #24344d; text-decoration: none !important; transition: all .15s;
+  }
+  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn.disabled { opacity: .45; pointer-events: none; }
+  .btn-primary { background: var(--primary); }
+  .btn-purple { background: var(--purple); }
+  .btn-green { background: #16a34a; }
+  .btn-ghost { background: rgba(15,23,42,.7); border-color: var(--border); color: var(--text); font-size: 12.5px; padding: 8px 12px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .card h2 { margin: 0; font-size: 15.5px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi { font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #0a1020; border: 1px solid var(--border); color: #cbd5e1; }
+  .pill-green { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.12); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+
+  .embed-box {
+    display: none; margin-bottom: 18px; background: #0a1020; border: 1px solid #3b82f6;
+    border-radius: 14px; overflow: hidden;
+  }
+  .embed-box.show { display: block; }
+  .embed-head {
+    padding: 9px 14px; background: #111c33; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .embed-box iframe { width: 100%; height: 76vh; min-height: 520px; border: none; display: block; background: #070c18; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <h1>⚡ AmanAgent OS — Global Cloud Control</h1>
+      <p>Permanent Always-On Portal · Auto-Routes to Apple M6 Mac Mini (`Qwen4-35B-A3B` · `SplitPulse Pro` · 5 Isolated Agents)</p>
+    </div>
+    <div id="connPill" class="live-pill"><span class="dot"></span><span id="connText">Checking M6 Mac Mini…</span></div>
+  </header>
+
+  <section class="banner">
+    <div style="max-width:620px;">
+      <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;">💬 Interactive Multi-Turn Sessions &amp; Live Apps</div>
+      <div id="tunnelSub" class="muted">Auto-discovering latest encrypted HTTPS tunnel from your M6 Mac mini (survives Wi-Fi drops, tunnel rotations &amp; reboots automatically)…</div>
+    </div>
+    <div class="btn-row">
+      <a id="btnChat" class="btn btn-purple disabled" href="#" target="_blank">💬 Open Session Chat</a>
+      <a id="btnHub" class="btn btn-primary disabled" href="#" target="_blank">⚡ Full Dashboard</a>
+      <a id="btnSplit" class="btn btn-green disabled" href="#" target="_blank">💸 SplitPulse Pro</a>
+      <button id="btnEmbed" class="btn btn-ghost" onclick="toggleInlineChat()" style="display:none;">🖥️ Open Inline Here</button>
+    </div>
+  </section>
+
+  <div id="embedWrap" class="embed-box">
+    <div class="embed-head">
+      <span>💬 Live M6 Agent Session (Protected by 6-Digit PIN)</span>
+      <button class="btn btn-ghost" style="padding:4px 10px;" onclick="toggleInlineChat(false)">Close ✕</button>
+    </div>
+    <iframe id="embedFrame" src="about:blank"></iframe>
+  </div>
+
+  <div id="agentsGrid" class="grid"></div>
+
+  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));">
+    <div class="card">
+      <h2>🧬 24 GB Unified-Memory M6 Specialists</h2>
+      <div class="muted" id="gpuNote">1 specialist loaded in RAM at a time ($0 local execution)</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Domain</th><th>Active Model</th></tr></thead>
+          <tbody id="specRows"><tr><td colspan="2" class="muted">Loading snapshot…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📴 Zero-Internet / Home Wi-Fi Direct Access</h2>
+      <div class="muted">When your ISP internet is completely down, your Mac mini runs <b>100% offline</b> (`Qwen4-35B-A3B` Metal + `mflux` MLX + `Ollama` + `SplitPulse Pro` + local `playwright-mcp`). Connect directly on home Wi-Fi or Mac:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <div><b>Home Wi-Fi Session Chat:</b> <a href="http://192.168.68.104:8787/chat"><code>http://192.168.68.104:8787/chat</code></a></div>
+        <div><b>Home Wi-Fi Universal Hub:</b> <a href="http://192.168.68.104:8787/"><code>http://192.168.68.104:8787/</code></a></div>
+        <div><b>Home Wi-Fi SplitPulse Pro:</b> <a href="http://192.168.68.104:8891/"><code>http://192.168.68.104:8891/</code></a></div>
+        <div><b>On Mac Mini Localhost:</b> <a href="http://127.0.0.1:8787/chat"><code>http://127.0.0.1:8787/chat</code></a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Recent Cross-Agent Activity Snapshot <span id="syncTime" class="muted" style="font-weight:400;font-size:12px;"></span></h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Agent</th><th>Activity</th><th>Time</th></tr></thead>
+        <tbody id="feedRows"><tr><td colspan="3" class="muted">Loading recent activity…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let _liveTunnel = "";
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function toggleInlineChat(force) {
+  const box = document.getElementById("embedWrap");
+  const frame = document.getElementById("embedFrame");
+  const open = typeof force === "boolean" ? force : !box.classList.contains("show");
+  box.classList.toggle("show", open);
+  if (open && _liveTunnel && frame.src !== _liveTunnel + "/chat") {
+    frame.src = _liveTunnel + "/chat";
+  }
+}
+
+async function checkTunnelAlive(url) {
+  if (!url) return false;
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 3500);
+    const r = await fetch(url + "/api/ping", {signal: ctrl.signal, cache: "no-store"});
+    clearTimeout(tid);
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function refreshPortal() {
+  try {
+    const r = await fetch("./live-state.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) return;
+    const st = await r.json();
+    const hubUrl = (st.tunnel_url || "").replace(/\/$/, "");
+    const splitUrl = (st.splitpulse_url || "").replace(/\/$/, "");
+    const alive = await checkTunnelAlive(hubUrl);
+
+    const pill = document.getElementById("connPill");
+    const txt = document.getElementById("connText");
+    const sub = document.getElementById("tunnelSub");
+    const btnChat = document.getElementById("btnChat");
+    const btnHub = document.getElementById("btnHub");
+    const btnSplit = document.getElementById("btnSplit");
+    const btnEmbed = document.getElementById("btnEmbed");
+
+    if (hubUrl) {
+      _liveTunnel = hubUrl;
+      btnChat.href = hubUrl + "/chat";
+      btnHub.href = hubUrl + "/";
+      btnChat.classList.remove("disabled");
+      btnHub.classList.remove("disabled");
+      btnEmbed.style.display = "inline-flex";
+    }
+    if (splitUrl) {
+      btnSplit.href = splitUrl + "/";
+      btnSplit.classList.remove("disabled");
+    }
+
+    if (alive) {
+      pill.className = "live-pill online";
+      txt.textContent = "🟢 Apple M6 Mac Mini LIVE";
+      sub.innerHTML = "Connected to live TLS tunnel <code>" + esc(hubUrl) + "</code> (6-digit PIN protected · synced " + esc(st.updated_at || "") + ")";
+    } else {
+      pill.className = "live-pill offline";
+      txt.textContent = "🟠 M6 Offline / Local-Only Mode";
+      sub.innerHTML = "Mac mini internet is offline (or tunnel rotating). Last synced: <code>" + esc(st.updated_at || "unknown") + "</code>. On home Wi-Fi, tap the LAN links below!";
+    }
+
+    document.getElementById("syncTime").textContent = st.updated_at ? ("Last synced: " + st.updated_at) : "";
+    if (st.gpu_note) document.getElementById("gpuNote").textContent = st.gpu_note;
+
+    const agents = st.agents || [];
+    const cards = agents.map(a => {
+      const targetHref = hubUrl ? (hubUrl + "/chat?agent=" + encodeURIComponent(a.id)) : ("http://192.168.68.104:8787/chat?agent=" + encodeURIComponent(a.id));
+      const dashHref = hubUrl ? (hubUrl + (a.route || "/")) : ("http://192.168.68.104:8787" + (a.route || "/"));
+      return '<div class="card">' +
+        '<div><h2><span>' + esc(a.icon || "⚡") + ' ' + esc(a.name) + '</span><span class="pill pill-green">Isolated</span></h2>' +
+        '<div class="kpi">' + esc(a.primary || "Ready") + '</div>' +
+        '<div class="muted" style="margin-top:3px;">' + esc(a.secondary || "") + '</div></div>' +
+        '<div class="btn-row">' +
+          '<a class="btn btn-primary" style="padding:7px 12px;font-size:12px;" href="' + esc(targetHref) + '" target="_blank">💬 Session</a>' +
+          '<a class="btn btn-ghost" style="padding:7px 12px;font-size:12px;" href="' + esc(dashHref) + '" target="_blank">Dashboard →</a>' +
+        '</div></div>';
+    });
+    if (splitUrl || true) {
+      const spHref = splitUrl || "http://192.168.68.104:8891";
+      cards.push(
+        '<div class="card" style="border-color:rgba(34,197,94,.45);">' +
+        '<div><h2><span>💸 SplitPulse Pro</span><span class="pill pill-green">Live App</span></h2>' +
+        '<div class="kpi">Axio + Splitwise</div>' +
+        '<div class="muted" style="margin-top:3px;">Cross-platform Expense Tracker, Indian Bank/UPI SMS Parser &amp; Min-Cash-Flow Debt Simplifier</div></div>' +
+        '<div class="btn-row"><a class="btn btn-green" style="padding:7px 12px;font-size:12px;" href="' + esc(spHref) + '" target="_blank">💸 Launch SplitPulse Pro →</a></div></div>'
+      );
+    }
+    document.getElementById("agentsGrid").innerHTML = cards.join("");
+
+    const specs = st.specialists || [];
+    if (specs.length) {
+      document.getElementById("specRows").innerHTML = specs.map(s =>
+        '<tr><td><b>' + esc(s.name) + '</b></td><td><code>' + esc(s.model) + '</code></td></tr>'
+      ).join("");
+    }
+
+    const feed = st.feed || [];
+    if (feed.length) {
+      document.getElementById("feedRows").innerHTML = feed.map(f =>
+        '<tr><td><span class="pill">' + esc(f.agent) + '</span></td><td>' + esc(f.title) + '</td><td class="muted">' + esc(f.time) + '</td></tr>'
+      ).join("");
+    }
+  } catch (e) {}
+}
+
+refreshPortal();
+setInterval(refreshPortal, 12000);
+</script>
+</body>
+</html>

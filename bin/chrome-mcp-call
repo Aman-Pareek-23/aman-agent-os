@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""
+Call the persistent Playwright MCP daemon at http://127.0.0.1:8931/mcp
+using a shared session ID (so Chrome never re-prompts for remote debugging).
+
+Usage:
+  chrome-mcp-call browser_tabs '{"action":"list"}'
+  chrome-mcp-call browser_navigate '{"url":"https://example.com"}'
+  chrome-mcp-call browser_snapshot '{}'
+"""
+from __future__ import annotations
+
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+MCP_URL = "http://127.0.0.1:8931/mcp"
+SID_FILE = Path("/tmp/chrome_mcp_session_id")
+
+
+def _post(payload: dict, sid: str | None = None, timeout: int = 65) -> tuple[str | None, str]:
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
+    if sid:
+        headers["mcp-session-id"] = sid
+    req = urllib.request.Request(
+        MCP_URL,
+        data=json.dumps(payload).encode(),
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.headers.get("mcp-session-id") or sid, resp.read().decode("utf-8", errors="replace")
+
+
+def _parse_sse(body: str) -> dict:
+    for line in reversed(body.splitlines()):
+        if line.startswith("data: "):
+            try:
+                return json.loads(line[6:])
+            except json.JSONDecodeError:
+                pass
+    try:
+        return json.loads(body)
+    except json.JSONDecodeError:
+        return {"raw": body}
+
+
+def get_session() -> str:
+    if SID_FILE.is_file():
+        sid = SID_FILE.read_text().strip()
+        if sid:
+            return sid
+    sid, _ = _post({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {},
+            "clientInfo": {"name": "chrome-mcp-call", "version": "1.0"},
+        },
+    })
+    if not sid:
+        raise RuntimeError("No mcp-session-id returned from Playwright MCP daemon")
+    SID_FILE.write_text(sid)
+    return sid
+
+
+def call_tool(name: str, args: dict) -> dict:
+    sid = get_session()
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": args},
+    }
+    try:
+        _, body = _post(payload, sid=sid)
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404):
+            SID_FILE.unlink(missing_ok=True)
+            sid = get_session()
+            _, body = _post(payload, sid=sid)
+        else:
+            raise
+    return _parse_sse(body)
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        print("Usage: chrome-mcp-call <tool_name> ['<json_args>']", file=sys.stderr)
+        sys.exit(2)
+    name = sys.argv[1]
+    args = json.loads(sys.argv[2]) if len(sys.argv) >= 3 else {}
+    res = call_tool(name, args)
+    content = res.get("result", {}).get("content")
+    if isinstance(content, list):
+        for item in content:
+            if item.get("type") == "text":
+                print(item.get("text", ""))
+    else:
+        print(json.dumps(res, indent=2))
+
+
+if __name__ == "__main__":
+    main()

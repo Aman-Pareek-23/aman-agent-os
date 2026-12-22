@@ -1,0 +1,223 @@
+#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+"""
+Unified SDE-3 -> SDE-2 -> SDE-1 Universal Orchestrator for AmanAgent Desktop App & Phone Bridge.
+
+Tiers:
+  - sde3 : Google Antigravity Python SDK (frontier cloud architect) -> delegates to sde2-worker & job_engine.py
+  - sde2 : Local M6 Ollama MLX via sde2-worker (qwen3.6:27b-coding-16k / qwen3.5:9b-32k, $0)
+  - sde1 : Fast deterministic job_engine.py commands
+  - auto : Picks SDE-1 for direct job commands, SDE-3 (with SDE-2 fallback) for open-ended / bug-fix tasks
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+JOB_AGENT_DIR = Path("/Users/amanpareek/Desktop/job-apply-agent")
+LOCAL_AGENT_DIR = Path("/Users/amanpareek/Desktop/local-agent")
+JOB_ENGINE = JOB_AGENT_DIR / "job_engine.py"
+SDE2_WORKER = Path.home() / ".local" / "bin" / "sde2-worker"
+VENV_PY = JOB_AGENT_DIR / "smart-job-apply-mcp" / ".venv" / "bin" / "python"
+
+SDE3_SYSTEM_INSTRUCTIONS = """You are Aman Pareek's SDE-3 Frontier Orchestrator running on his 24 GB Apple M6 Mac mini.
+Follow the strict 3-tier SDE-3 -> SDE-2 -> SDE-1 engineering hierarchy:
+1. SDE-1 (Deterministic Scripts first, $0, fastest):
+   - Job applications: /Users/amanpareek/Desktop/job-apply-agent/job_engine.py
+     * discover --company "<company>" [--location "<city>"] [--recent-hours 24]
+     * auto-apply --job-id <id> --submit --no-restart-chrome
+     * autopilot --count <N> --no-login-only [--company "<company>"] [--discover] --no-restart-chrome
+   - Browser (zero-popup Playwright Extension): ~/.local/bin/chrome-mcp-call <tool> '<json>'
+   - Video editing: /Users/amanpareek/Desktop/local-agent/video-editor/video_engine.py
+2. SDE-2 (Local M6 Builder, $0 tokens):
+   - Delegate heavy coding, refactoring, tests, and ATS script fixes to:
+     ~/.local/bin/sde2-worker --coder --prompt "<clear spec>" --verify "<test cmd>"
+3. SDE-3 (You):
+   - Plan, orchestrate, verify results, and whenever an ATS portal hits a real bug, fix it universally in job_engine.py / job_discovery.py / autofill_universal.js without asking!
+Guardrails:
+- Job applications are STRICT INDIA-ONLY. NEVER apply to Amazon.
+- NEVER fabricate government IDs (PAN/Aadhaar/Passport) or print raw passwords.
+- Keep final responses concise and structured so they read cleanly on both desktop and phone.
+"""
+
+
+def _stream_subprocess(cmd: list[str], cwd: Path) -> int:
+    print(f"$ {' '.join(cmd)}", flush=True)
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(cwd),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+    )
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+    return proc.wait()
+
+
+def run_sde2(prompt: str, cwd: Path, fast: bool = False) -> int:
+    print("[SDE-2] Dispatching to local M6 sde2-worker...", flush=True)
+    mode_flag = "--fast" if fast else "--coder"
+    cmd = [str(SDE2_WORKER), mode_flag, "--prompt", prompt]
+    return _stream_subprocess(cmd, cwd=cwd)
+
+
+GEMINI_KEY_FILE = Path.home() / ".local-agent" / "gemini_api_key"
+
+
+def _load_gemini_key() -> str:
+    env_k = os.environ.get("GEMINI_API_KEY", "").strip()
+    if env_k:
+        return env_k
+    if GEMINI_KEY_FILE.is_file():
+        return GEMINI_KEY_FILE.read_text(encoding="utf-8").strip()
+    return ""
+
+
+async def run_sde3_async(prompt: str, cwd: Path) -> int:
+    try:
+        from google.antigravity import Agent, CapabilitiesConfig, LocalAgentConfig
+        from google.antigravity.hooks import policy
+    except Exception as exc:
+        print(f"[SDE-3] google-antigravity SDK unavailable ({exc}). Falling back to SDE-2...", flush=True)
+        return run_sde2(prompt, cwd=cwd)
+
+    safe_policies = [
+        policy.allow_all(),
+        policy.deny(
+            "run_command",
+            when=lambda args: any(bad in str(args) for bad in ("rm -rf /", "rm -rf ~", "mkfs.", ":(){ :|:& };:")),
+            reason="Blocked destructive root/home command",
+        ),
+    ]
+
+    api_key = _load_gemini_key()
+    if not api_key:
+        print(
+            "[SDE-3] GEMINI_API_KEY not set yet (get a free key at https://aistudio.google.com/apikey "
+            "and save via: aman-agent-run --set-gemini-key <KEY>).",
+            flush=True,
+        )
+        print("[SDE-3 -> SDE-2] Routing smoothly to your local M6 SDE-2 worker (qwen3.6:27b-coding-16k, $0)...", flush=True)
+        return run_sde2(prompt, cwd=cwd)
+
+    print("[SDE-3] Connecting to Google Antigravity SDK...", flush=True)
+    os.chdir(str(cwd))
+
+    # Use highest-quota free-tier Gemini model first, with automatic fallback on 429/503 -> local M6 SDE-2
+    candidate_models = [
+        os.environ.get("AMAN_SDE3_MODEL", "").strip() or "gemini-flash-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+    ]
+    seen_m: list[str] = []
+    for m in candidate_models:
+        if m and m not in seen_m:
+            seen_m.append(m)
+
+    last_exc: Exception | None = None
+    for model_name in seen_m:
+        try:
+            print(f"[SDE-3] Leasing Antigravity agent (model={model_name})...", flush=True)
+            cfg_kwargs = {
+                "system_instructions": SDE3_SYSTEM_INSTRUCTIONS,
+                "capabilities": CapabilitiesConfig(),
+                "policies": safe_policies,
+                "workspaces": [str(cwd), str(LOCAL_AGENT_DIR)],
+                "app_data_dir": str(Path.home() / ".gemini" / "antigravity"),
+                "api_key": api_key,
+                "model": model_name,
+            }
+            config = LocalAgentConfig(**cfg_kwargs)
+
+            async with Agent(config) as agent:
+                print("[SDE-3] Agent leased. Executing prompt...", flush=True)
+                response = await agent.chat(prompt)
+
+                async def _pump_tools() -> None:
+                    if hasattr(response, "tool_calls"):
+                        try:
+                            async for call in response.tool_calls:
+                                cname = getattr(call, "name", str(call))
+                                cargs = getattr(call, "args", "")
+                                print(f"\n[SDE-3 Tool] {cname} {str(cargs)[:180]}", flush=True)
+                        except Exception:
+                            pass
+
+                tool_task = asyncio.create_task(_pump_tools())
+                got_text = False
+                async for token in response:
+                    got_text = True
+                    sys.stdout.write(str(token))
+                    sys.stdout.flush()
+                print("", flush=True)
+                try:
+                    await asyncio.wait_for(tool_task, timeout=2.0)
+                except Exception:
+                    tool_task.cancel()
+                if got_text:
+                    return 0
+        except Exception as exc:
+            last_exc = exc
+            print(f"\n[SDE-3] {model_name} failed ({str(exc)[:140]}), trying next...", flush=True)
+
+    print(f"\n[SDE-3] All cloud models busy ({last_exc}). Falling back to local M6 SDE-2 worker ($0)...", flush=True)
+    return run_sde2(prompt, cwd=cwd)
+
+
+def run_auto(prompt: str, cwd: Path) -> int:
+    low = prompt.strip().lower()
+    # Fast path: simple deterministic job-apply intents run SDE-1 first
+    m_batch = re.match(r"^(?:auto[- ]?apply|apply|batch)\s+(\d+)(?:\s+jobs?)?$", low)
+    if m_batch:
+        n = max(1, min(25, int(m_batch.group(1))))
+        print(f"[AUTO -> SDE-1] Running deterministic zero-login batch ({n} jobs)...", flush=True)
+        return _stream_subprocess(
+            [str(VENV_PY), str(JOB_ENGINE), "autopilot", "--count", str(n), "--no-login-only", "--no-restart-chrome"],
+            cwd=JOB_AGENT_DIR,
+        )
+    # Otherwise escalate straight to SDE-3 (Antigravity SDK -> SDE-2 -> SDE-1)
+    return asyncio.run(run_sde3_async(prompt, cwd=cwd))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="AmanAgent Universal SDE-3 -> SDE-2 -> SDE-1 Orchestrator")
+    parser.add_argument("--tier", default="sde3", choices=["auto", "sde3", "sde2", "sde2-fast", "sde1"])
+    parser.add_argument("--prompt", default="", help="Task or natural-language instruction")
+    parser.add_argument("--cwd", default=str(JOB_AGENT_DIR), help="Working directory")
+    parser.add_argument("--set-gemini-key", metavar="KEY", help="Save GEMINI_API_KEY to ~/.local-agent/gemini_api_key (0600)")
+    args = parser.parse_args()
+
+    if args.set_gemini_key:
+        GEMINI_KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        GEMINI_KEY_FILE.write_text(args.set_gemini_key.strip() + "\n", encoding="utf-8")
+        os.chmod(GEMINI_KEY_FILE, 0o600)
+        print(f"Saved GEMINI_API_KEY to {GEMINI_KEY_FILE} (SDE-3 Antigravity SDK ready!)")
+        return
+
+    if not args.prompt:
+        parser.error("--prompt is required unless --set-gemini-key is provided")
+
+    cwd = Path(args.cwd).resolve()
+    if args.tier == "sde2":
+        rc = run_sde2(args.prompt, cwd=cwd, fast=False)
+    elif args.tier == "sde2-fast":
+        rc = run_sde2(args.prompt, cwd=cwd, fast=True)
+    elif args.tier == "sde3":
+        rc = asyncio.run(run_sde3_async(args.prompt, cwd=cwd))
+    elif args.tier == "sde1":
+        rc = run_auto(args.prompt, cwd=cwd)
+    else:
+        rc = run_auto(args.prompt, cwd=cwd)
+    sys.exit(rc)
+
+
+if __name__ == "__main__":
+    main()

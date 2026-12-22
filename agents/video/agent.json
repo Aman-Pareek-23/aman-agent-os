@@ -1,0 +1,12 @@
+{
+  "id": "video",
+  "name": "Video & Reels Studio",
+  "icon": "🎬",
+  "tagline": "HyperFrames HTML-to-MP4 • FFmpeg • MLX-Whisper (M6 GPU) • Edge-TTS • CapCut Drafts",
+  "route": "/agent/video",
+  "workspace": "/Users/amanpareek/Desktop/local-agent/agents/video/workspace",
+  "default_tier": "sde2",
+  "color": "#a855f7",
+  "skills_dir": "/Users/amanpareek/Desktop/local-agent/agents/video",
+  "tools": ["hyperframes", "ffmpeg", "mlx-whisper", "edge-tts", "yt-dlp", "capcut-draft"]
+}

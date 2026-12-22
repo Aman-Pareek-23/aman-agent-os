@@ -1,0 +1,33 @@
+#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+"""
+Switch AmanAgent OS's active SDE-3 AI Brain Provider in 1 command (zero restart needed!).
+Usage:
+  aman-brain                # Show active brain & installed providers
+  aman-brain claude         # Switch to Claude Code CLI (Claude Pro/Max or ANTHROPIC_API_KEY)
+  aman-brain gemini         # Switch to Google Gemini (Antigravity SDK)
+  aman-brain local          # Switch to 100% Local Apple M6 Qwen3.6-27B ($0)
+  aman-brain opencode       # Switch to OpenCode CLI
+  aman-brain codex          # Switch to OpenAI Codex CLI
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/Users/amanpareek/Desktop/local-agent/hub")
+import orchestrator  # noqa: E402
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        print(json.dumps(orchestrator.get_provider_status(), indent=2))
+        return
+    prov = sys.argv[1].strip().lower()
+    model = sys.argv[2].strip() if len(sys.argv) >= 3 else ""
+    cfg = orchestrator.save_brain_config(prov, model)
+    print(f"Switched AmanAgent OS SDE-3 brain -> {cfg['provider']}" + (f" (model={cfg['model']})" if cfg["model"] else ""))
+
+
+if __name__ == "__main__":
+    main()

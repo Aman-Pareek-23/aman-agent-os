@@ -1,0 +1,12 @@
+{
+  "id": "social",
+  "name": "Social Publisher",
+  "icon": "📣",
+  "tagline": "YouTube Shorts • Instagram Reels • LinkedIn • Postiz MCP/CLI (Draft-First Safe Publishing)",
+  "route": "/agent/social",
+  "workspace": "/Users/amanpareek/Desktop/local-agent/agents/social",
+  "default_tier": "sde2-fast",
+  "color": "#f59e0b",
+  "skills_dir": "/Users/amanpareek/Desktop/local-agent/agents/social",
+  "tools": ["chrome-mcp-call", "youtube-api-v3", "postiz-connector", "ollama-hooks"]
+}

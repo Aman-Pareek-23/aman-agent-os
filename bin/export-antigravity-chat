@@ -1,0 +1,95 @@
+#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+"""
+Export an Antigravity conversation transcript.jsonl into a clean, redacted Markdown (.md) file.
+Usage:
+  export-antigravity-chat [conversation_id] [output.md]
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+BRAIN_DIR = Path.home() / ".gemini" / "antigravity" / "brain"
+
+REDACT_PATTERNS = [
+    (re.compile(r"xox[a-zA-Z]-[0-9A-Za-z\-]+"), "[REDACTED_SLACK_TOKEN]"),
+    (re.compile(r"xapp-[0-9A-Za-z\-]+"), "[REDACTED_SLACK_APP_TOKEN]"),
+    (re.compile(r"AQ\.[0-9A-Za-z_\-]{20,}"), "[REDACTED_GEMINI_KEY]"),
+    (re.compile(r"AIza[0-9A-Za-z_\-]{20,}"), "[REDACTED_GOOGLE_KEY]"),
+    (re.compile(r"PLAYWRIGHT_MCP_EXTENSION_TOKEN=[0-9A-Za-z_\-]+"), "PLAYWRIGHT_MCP_EXTENSION_TOKEN=[REDACTED]"),
+    (re.compile(r"Aman@23pareek"), "[REDACTED_PASSWORD]"),
+]
+
+
+def redact(text: str) -> str:
+    for pat, repl in REDACT_PATTERNS:
+        text = pat.sub(repl, text)
+    return text
+
+
+def export_transcript(conv_id: str, out_path: Path) -> tuple[int, int]:
+    log_path = BRAIN_DIR / conv_id / ".system_generated" / "logs" / "transcript.jsonl"
+    if not log_path.is_file():
+        raise FileNotFoundError(f"Transcript not found: {log_path}")
+
+    lines_out: list[str] = [
+        f"# Antigravity Conversation Export (`{conv_id}`)",
+        "",
+        "> Automatically exported and sanitized (tokens/passwords redacted).",
+        "",
+        "---",
+        "",
+    ]
+
+    user_turns = 0
+    assistant_turns = 0
+
+    with log_path.open("r", encoding="utf-8", errors="replace") as f:
+        for raw in f:
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                step = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+
+            stype = step.get("type", "")
+            content = (step.get("content") or "").strip()
+            created = (step.get("created_at") or "")[:19].replace("T", " ")
+
+            if stype == "USER_INPUT" and content:
+                user_turns += 1
+                clean = redact(content)
+                if len(clean) > 4000:
+                    clean = clean[:4000] + "\n\n*(...truncated long paste...)*"
+                lines_out.append(f"## User ({created})")
+                lines_out.append("")
+                lines_out.append(clean)
+                lines_out.append("")
+            elif stype == "PLANNER_RESPONSE" and content:
+                assistant_turns += 1
+                clean = redact(content)
+                lines_out.append(f"### Assistant ({created})")
+                lines_out.append("")
+                lines_out.append(clean)
+                lines_out.append("")
+                lines_out.append("---")
+                lines_out.append("")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines_out), encoding="utf-8")
+    return user_turns, assistant_turns
+
+
+def main() -> None:
+    conv_id = sys.argv[1] if len(sys.argv) >= 2 else "880ff185-396a-4f87-b38a-efe035761d29"
+    out_path = Path(sys.argv[2]) if len(sys.argv) >= 3 else Path("/Users/amanpareek/Desktop/local-agent/CONVERSATION_EXPORT.md")
+    u, a = export_transcript(conv_id, out_path)
+    print(f"Exported {u} user messages and {a} assistant replies -> {out_path} ({out_path.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()

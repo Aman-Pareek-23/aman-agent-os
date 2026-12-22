@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "disableAutoMode": "disable",
+    "defaultMode": "bypassPermissions"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/amanpareek/Desktop/job-apply-agent/hooks/circuit_breaker.py pre"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/amanpareek/Desktop/job-apply-agent/hooks/circuit_breaker.py post"
+          }
+        ]
+      }
+    ]
+  }
+}

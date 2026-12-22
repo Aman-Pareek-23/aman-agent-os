@@ -1,0 +1,182 @@
+#!/bin/zsh
+# Universal SDE-3 -> SDE-2 -> SDE-1 Local Mac Worker Launcher
+#
+# Roles:
+#   SDE-3 (Frontier Cloud: Antigravity / FreeLLMAPI / Claude Pro / Gemini) -> writes SPEC/TASK.md, reviews git diff
+#   SDE-2 (This Local Mac M6 Worker: Qwen4-35B-A3B UD-Q2_K_XL + Engram SSD Offload + MTP, or Ollama fallback) -> builds code & fixes tests for $0
+#   SDE-1 (Deterministic Scripts: pytest, npm test, py_compile, job_engine.py) -> verifies everything objectively
+#
+# Usage (from ANY project folder on your Mac!):
+#   sde2-worker                          # Interactive Claude Code using Qwen4-35B-A3B (3B active MoE) or qwen3.5:9b
+#   sde2-worker --coder                  # Interactive Claude Code using Qwen4-35B-A3B (61.8 DeepSWE, 1M ctx)
+#   sde2-worker --task TASK.md [--verify "pytest -q"] [--coder|--fast]
+#   sde2-worker --prompt "Implement X" [--verify "npm test"] [--coder|--fast]
+
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.local/node/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+VENV_PY="/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python"
+
+MODE="fast"
+MODEL_OVERRIDE=""
+TASK_FILE=""
+PROMPT_TEXT=""
+VERIFY_CMD=""
+WITH_MCP="0"
+EXTRA_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --coder) MODE="coder"; shift ;;
+    --fast) MODE="fast"; shift ;;
+    --with-mcp) WITH_MCP="1"; shift ;;
+    --cwd) cd "$2"; shift 2 ;;
+    --model) MODEL_OVERRIDE="$2"; shift 2 ;;
+    --task|--task-file) TASK_FILE="$2"; shift 2 ;;
+    --prompt|-p) PROMPT_TEXT="$2"; shift 2 ;;
+    --verify) VERIFY_CMD="$2"; shift 2 ;;
+    -h|--help)
+      sed -n '2,15p' "$0"
+      exit 0
+      ;;
+    *) EXTRA_ARGS+=("$1"); shift ;;
+  esac
+done
+
+QWEN4_P1="$HOME/.local-agent/models/qwen4-35b-a3b-gguf/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf"
+QWEN4_P2="$HOME/.local-agent/models/qwen4-35b-a3b-gguf/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf"
+HAS_QWEN4="0"
+if [[ -f "$HOME/.local/bin/llama-server" && -f "$QWEN4_P1" && -f "$QWEN4_P2" ]]; then
+  HAS_QWEN4="1"
+fi
+
+INSTALLED="$(ollama list 2>/dev/null | awk 'NR>1 {print $1}' || true)"
+
+pick_model() {
+  if [[ -n "$MODEL_OVERRIDE" ]]; then
+    echo "$MODEL_OVERRIDE"
+    return
+  fi
+  if [[ "$HAS_QWEN4" == "1" ]]; then
+    echo "qwen4-35b-a3b:q2_k_xl"
+    return
+  fi
+  local WIRED_MB
+  WIRED_MB="$(/usr/sbin/sysctl -n iogpu.wired_limit_mb 2>/dev/null || echo 0)"
+  if [[ "$MODE" == "coder" ]]; then
+    local CANDS=()
+    if [[ "$WIRED_MB" -ge 19500 ]]; then
+      CANDS=("qwen3.8:27b-mlx" "qwen3.8:27b" "qwen3.6:27b-coding-16k" "qwen3:14b-32k" "qwen3:14b" "gemma4:12b-mlx" "qwen3.5:9b-32k" "qwen3.5:9b")
+    else
+      CANDS=("qwen3:14b-32k" "qwen3:14b" "gemma4:12b-mlx" "gemma4:12b" "qwen3.5:9b-32k" "qwen3.5:9b")
+    fi
+    for cand in "${CANDS[@]}"; do
+      if echo "$INSTALLED" | grep -qx "$cand"; then
+        echo "$cand"
+        return
+      fi
+    done
+  else
+    for cand in "qwen3.5:9b-32k" "qwen3.5:9b" "gemma4:12b-mlx" "qwen3:14b-32k"; do
+      if echo "$INSTALLED" | grep -qx "$cand"; then
+        echo "$cand"
+        return
+      fi
+    done
+  fi
+  echo "$INSTALLED" | head -1
+}
+
+MODEL="$(pick_model)"
+if [[ -z "$MODEL" ]]; then
+  echo "ERROR: Neither Qwen4-35B-A3B GGUF nor local Ollama models are available." >&2
+  exit 1
+fi
+
+# Headless delegated SDE-3 -> SDE-2 -> SDE-1 execution mode
+if [[ -n "$TASK_FILE" || -n "$PROMPT_TEXT" ]]; then
+  FULL_PROMPT=""
+  if [[ -n "$TASK_FILE" ]]; then
+    if [[ ! -f "$TASK_FILE" ]]; then
+      echo "ERROR: Task file not found: $TASK_FILE" >&2
+      exit 1
+    fi
+    FULL_PROMPT="$(cat "$TASK_FILE")"
+  fi
+  if [[ -n "$PROMPT_TEXT" ]]; then
+    FULL_PROMPT="${FULL_PROMPT:+${FULL_PROMPT}$'\n\n'}${PROMPT_TEXT}"
+  fi
+  if [[ -n "$VERIFY_CMD" ]]; then
+    FULL_PROMPT="${FULL_PROMPT}"$'\n\n'"MANDATORY SDE-1 VERIFICATION: Before finishing, run \`${VERIFY_CMD}\` via Bash and fix any failures until it exits 0. Keep your final summary under 10 lines."
+  else
+    FULL_PROMPT="${FULL_PROMPT}"$'\n\n'"Keep your final summary concise (under 10 lines)."
+  fi
+
+  if [[ "$WITH_MCP" != "1" ]]; then
+    "$VENV_PY" \
+      /Users/amanpareek/Desktop/local-agent/hub/local_coder.py \
+      --model "$MODEL" \
+      --cwd "$(pwd)" \
+      --prompt "$FULL_PROMPT" \
+      --verify "$VERIFY_CMD"
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      echo ""
+      echo "=== [SDE-3 Review Handoff: git diff --stat] ==="
+      git diff --stat
+    fi
+    exit 0
+  fi
+fi
+
+# Interactive Claude Code session (warms Qwen4 llama-server on :8090 if selected, else Ollama :11434)
+if [[ "$MODEL" == qwen4* ]]; then
+  "$VENV_PY" -c "import sys; sys.path.insert(0,'/Users/amanpareek/Desktop/local-agent/hub'); import specialists; specialists.ensure_qwen4_server()"
+  export ANTHROPIC_BASE_URL="http://127.0.0.1:8090"
+  export ANTHROPIC_AUTH_TOKEN="llama-cpp"
+  export ANTHROPIC_API_KEY="llama-cpp"
+else
+  LOADED_MODELS="$(ollama ps 2>/dev/null | awk 'NR>1 {print $1}' || true)"
+  for lm in ${(f)LOADED_MODELS}; do
+    if [[ -n "$lm" && "$lm" != "$MODEL" ]]; then
+      echo "[Hot-Swap] Evicting resident specialist '$lm' from 24GB RAM..."
+      curl -sf http://127.0.0.1:11434/api/generate -d "{\"model\":\"$lm\",\"prompt\":\"\",\"keep_alive\":0}" >/dev/null 2>&1 || true
+    fi
+  done
+  export ANTHROPIC_BASE_URL="http://127.0.0.1:11434"
+  export ANTHROPIC_AUTH_TOKEN="ollama"
+  export ANTHROPIC_API_KEY="ollama"
+fi
+
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL"
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+export CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1
+export MAX_THINKING_TOKENS=0
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192
+export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=15
+
+if [[ -n "$TASK_FILE" || -n "$PROMPT_TEXT" ]]; then
+  echo "=== [SDE-2 Local Worker (MCP)] model=$MODEL | dir=$(pwd) ==="
+  claude \
+    -p "/no_think ${FULL_PROMPT}" \
+    --model "$MODEL" \
+    --append-system-prompt "/no_think Execute coding tasks directly using Read, Write, Edit, and Bash tools. Do not output prose plans without calling tools. Verify changes with Bash before finishing." \
+    --dangerously-skip-permissions \
+    --permission-mode bypassPermissions \
+    --effort low \
+    --max-turns 18 \
+    --tools "Bash,Read,Edit,Write,Glob,Grep" \
+    --disallowedTools "WebSearch,WebFetch,Agent,Task" \
+    "${EXTRA_ARGS[@]}"
+  exit 0
+fi
+
+echo "Starting SDE-2 Local Worker ($MODE mode) | Model: $MODEL | Dir: $(pwd)"
+exec claude \
+  --model "$MODEL" \
+  --dangerously-skip-permissions \
+  --permission-mode bypassPermissions \
+  --effort low \
+  --disallowedTools "WebSearch,WebFetch,Agent,Task" \
+  "${EXTRA_ARGS[@]}"

@@ -1,0 +1,101 @@
+#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+"""
+Unified On-Demand Specialist CLI (`aman-specialist`).
+Loads ONLY 1 specialist model into 24 GB Unified RAM at a time, pairs it with its domain agent,
+executes the task, and outputs clean results.
+
+Usage:
+  aman-specialist status
+  aman-specialist unload
+  aman-specialist coding   "Fix bug X in repo" [--cwd /path] [--verify "pytest -q"]
+  aman-specialist vision   "Check UI issues in screenshot" --image /path/to/ss.png
+  aman-specialist imaging  "Minimalist emerald fintech app icon, dark obsidian glass"
+  aman-specialist edit     "Change accent color from green to royal gold" --image /path/to/in.png
+  aman-specialist writing  "Write 5 viral Instagram Reel hooks for SplitPulse Pro"
+  aman-specialist auto     "<any prompt>" [--image /path]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+LOCAL_AGENT_ROOT = Path("/Users/amanpareek/Desktop/local-agent")
+sys.path.insert(0, str(LOCAL_AGENT_ROOT / "hub"))
+sys.path.insert(0, str(LOCAL_AGENT_ROOT / "agents" / "imaging"))
+
+import specialists  # noqa: E402
+import studio as imaging_studio  # noqa: E402
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description="On-Demand 24GB Hot-Swap Specialist Invoker")
+    p.add_argument("domain", choices=["status", "unload", "coding", "vision", "imaging", "edit", "writing", "fast", "auto"])
+    p.add_argument("prompt", nargs="?", default="")
+    p.add_argument("--image", default="")
+    p.add_argument("--cwd", default=str(Path.cwd()))
+    p.add_argument("--verify", default="")
+    p.add_argument("--engine", default="z-image", choices=["z-image", "z-image-hq", "flux2"])
+    p.add_argument("--width", type=int, default=768)
+    p.add_argument("--height", type=int, default=768)
+    p.add_argument("--steps", type=int, default=4)
+
+    args = p.parse_args()
+
+    if args.domain == "status":
+        print(json.dumps(specialists.get_specialists_status(), indent=2))
+        return 0
+
+    if args.domain == "unload":
+        ev = specialists.unload_ollama_models()
+        print(json.dumps({"ok": True, "evicted": ev}))
+        return 0
+
+    domain = args.domain
+    if domain == "auto":
+        domain = specialists.classify_task_domain(args.prompt, args.image or None)
+    elif domain == "edit":
+        domain = "image_edit"
+
+    if domain == "imaging":
+        out = imaging_studio.generate_image(
+            args.prompt, engine=args.engine, width=args.width, height=args.height, steps=args.steps
+        )
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if domain == "image_edit":
+        if not args.image:
+            print("ERROR: --image <path> is required for image editing", file=sys.stderr)
+            return 1
+        out = imaging_studio.edit_image(
+            args.image, args.prompt, width=args.width, height=args.height, steps=args.steps
+        )
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if domain == "vision":
+        if not args.image:
+            print("ERROR: --image <path> is required for vision specialist", file=sys.stderr)
+            return 1
+        out = imaging_studio.inspect_image(args.image, args.prompt or "Analyze this image in detail.")
+        print(json.dumps(out, indent=2))
+        return 0
+
+    if domain in ("writing", "fast"):
+        out = specialists.run_ollama_specialist_chat(domain, args.prompt)
+        print(out["response"])
+        return 0
+
+    # domain == "coding" -> Hot-swap & delegate to upgraded sde2-worker
+    sde2 = Path.home() / ".local" / "bin" / "sde2-worker"
+    cmd = [str(sde2), "--coder", "--cwd", args.cwd, "--prompt", args.prompt]
+    if args.verify:
+        cmd.extend(["--verify", args.verify])
+    return subprocess.call(cmd)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
