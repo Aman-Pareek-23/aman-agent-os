@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="AmanAgent OS">
 <meta name="theme-color" content="#070c18">
 <link rel="manifest" href="./manifest.json">
-<title>AmanAgent OS — Permanent Global Control Plane</title>
+<title>AmanAgent OS — Global Cloud Control &amp; Live Sessions</title>
 <style>
   :root {
     --bg: #070c18;
-    --surface: #0f172a;
+    --surface: #0d1424;
     --card: #162033;
     --border: #283750;
     --text: #e2e8f0;
@@ -21,6 +21,7 @@
     --success: #22c55e;
     --amber: #f59e0b;
     --purple: #9333ea;
+    --danger: #ef4444;
   }
   * { box-sizing: border-box; }
   body {
@@ -30,16 +31,16 @@
   }
   a { color: #60a5fa; text-decoration: none; }
   code { background: #090f1d; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 64px; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 68px; }
   .hero {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
   }
-  .brand h1 { margin: 0; font-size: 22px; color: #fff; display: flex; align-items: center; gap: 9px; }
-  .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .brand h1 { margin: 0; font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
   .live-pill {
-    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
-    border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
     background: #0d1526; border: 1px solid var(--border);
   }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
@@ -48,50 +49,134 @@
   .live-pill.offline { border-color: rgba(245,158,11,.5); color: #fde68a; background: rgba(245,158,11,.12); }
   .live-pill.offline .dot { background: var(--amber); }
 
-  .banner {
+  .auth-bar {
     background: linear-gradient(135deg, #1b1738 0%, #13223b 100%);
-    border: 1px solid rgba(96,165,250,.45); border-radius: 14px; padding: 18px;
-    margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    border: 1px solid rgba(96,165,250,.45); border-radius: 13px; padding: 14px 16px;
+    margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 10px 15px; border-radius: 10px; border: 1px solid transparent;
-    font-size: 13.5px; font-weight: 700; cursor: pointer; color: #fff;
-    background: #24344d; text-decoration: none !important; transition: all .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 9px; border: 1px solid transparent;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; color: #fff;
+    background: #24344d; text-decoration: none !important; transition: all .15s; white-space: nowrap;
   }
   .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .btn.disabled { opacity: .45; pointer-events: none; }
+  .btn:disabled, .btn.disabled { opacity: .45; pointer-events: none; transform: none; }
   .btn-primary { background: var(--primary); }
   .btn-purple { background: var(--purple); }
   .btn-green { background: #16a34a; }
-  .btn-ghost { background: rgba(15,23,42,.7); border-color: var(--border); color: var(--text); font-size: 12.5px; padding: 8px 12px; }
+  .btn-danger { background: var(--danger); }
+  .btn-amber { background: #b45309; }
+  .btn-ghost { background: rgba(15,23,42,.75); border-color: var(--border); color: var(--text); }
+  .input, .select {
+    padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: #080e1c; color: #fff; font-size: 13px; font-family: inherit;
+  }
+  .input:focus, .select:focus { outline: none; border-color: var(--primary); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  /* Native Built-in Interactive Chat Stage */
+  .chat-card {
+    background: var(--surface); border: 1px solid #33486b; border-radius: 14px;
+    overflow: hidden; margin-bottom: 18px; display: flex; flex-direction: column;
+    height: 540px; box-shadow: 0 12px 34px rgba(0,0,0,.4);
+  }
+  .chat-top {
+    padding: 10px 14px; background: #111b30; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .apills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+  .apill {
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: #09101f; color: var(--muted); font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .apill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .msg-stream {
+    flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.assistant { align-self: flex-start; align-items: flex-start; width: 100%; }
+  .bubble {
+    padding: 11px 14px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; word-break: break-word;
+  }
+  .msg-row.user .bubble {
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+    border-bottom-right-radius: 4px; white-space: pre-wrap;
+  }
+  .msg-row.assistant .bubble {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-bottom-left-radius: 4px; width: 100%;
+  }
+  .bubble pre {
+    background: #070c17; border: 1px solid #223049; border-radius: 8px;
+    padding: 10px; overflow-x: auto; font-size: 12px; margin: 8px 0;
+  }
+  .bubble ul { margin: 6px 0; padding-left: 20px; }
+  .bubble p { margin: 0 0 7px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .trace-box {
+    margin-bottom: 6px; width: 100%; background: #09101f; border: 1px solid #223049;
+    border-radius: 8px; font-size: 11.5px; overflow: hidden;
+  }
+  .trace-sum {
+    padding: 6px 10px; cursor: pointer; color: #93c5fd; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .trace-body {
+    padding: 8px 10px; border-top: 1px solid #1e293b; display: none;
+    flex-direction: column; gap: 5px; color: #94a3b8; font-family: ui-monospace, monospace;
+  }
+  .trace-box.open .trace-body { display: flex; }
+  .t-step { padding: 5px 8px; background: #0f172a; border-radius: 6px; border-left: 3px solid #3b82f6; }
+  .composer {
+    padding: 10px 12px; background: #111b30; border-top: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  .composer textarea {
+    flex: 1; min-height: 42px; max-height: 120px; resize: none; padding: 10px 12px;
+    border-radius: 9px; border: 1px solid var(--border); background: #080e1c;
+    color: #fff; font-size: 14px; font-family: inherit;
+  }
+  .composer textarea:focus { outline: none; border-color: var(--primary); }
+  .chip {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #131d31; color: #cbd5e1; font-size: 12px; cursor: pointer; margin: 3px;
+  }
+  .chip:hover { border-color: #60a5fa; color: #fff; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 16px; }
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px;
     display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   }
-  .card h2 { margin: 0; font-size: 15.5px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .kpi { font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px; }
-  .muted { color: var(--muted); font-size: 12.5px; }
+  .card h2 { margin: 0; font-size: 15px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi { font-size: 23px; font-weight: 800; color: #fff; margin-top: 3px; }
+  .muted { color: var(--muted); font-size: 12.2px; }
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #0a1020; border: 1px solid var(--border); color: #cbd5e1; }
   .pill-green { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.12); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 
-  .embed-box {
-    display: none; margin-bottom: 18px; background: #0a1020; border: 1px solid #3b82f6;
-    border-radius: 14px; overflow: hidden;
+  .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+  .proof-card { background: #0b1222; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; font-size: 11.5px; }
+  .proof-card img { width: 100%; height: 145px; object-fit: cover; cursor: pointer; display: block; }
+  .proof-meta { padding: 8px; color: var(--muted); word-break: break-all; }
+
+  .toast {
+    position: fixed; top: 16px; right: 16px; z-index: 200; background: #162033;
+    border: 1px solid var(--success); color: #fff; padding: 10px 15px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,.6); display: none;
   }
-  .embed-box.show { display: block; }
-  .embed-head {
-    padding: 9px 14px; background: #111c33; display: flex; justify-content: space-between; align-items: center;
-    font-size: 12.5px; font-weight: 700;
+  .toast.show { display: block; }
+
+  @media (max-width: 760px) {
+    .chat-card { height: 70dvh; min-height: 430px; }
+    .msg-row { max-width: 96%; }
   }
-  .embed-box iframe { width: 100%; height: 76vh; min-height: 520px; border: none; display: block; background: #070c18; }
 </style>
 </head>
 <body>
@@ -99,32 +184,80 @@
   <header class="hero">
     <div class="brand">
       <h1>⚡ AmanAgent OS — Global Cloud Control</h1>
-      <p>Permanent Always-On Portal · Auto-Routes to Apple M6 Mac Mini (`Qwen4-35B-A3B` · `SplitPulse Pro` · 5 Isolated Agents)</p>
+      <p>Permanent Always-Live Portal · Direct CORS Session Chat &amp; Control Plane for Your Apple M6 Mac Mini</p>
     </div>
-    <div id="connPill" class="live-pill"><span class="dot"></span><span id="connText">Checking M6 Mac Mini…</span></div>
+    <div id="connPill" class="live-pill"><span class="dot"></span><span id="connText">Connecting to M6 Mac…</span></div>
   </header>
 
-  <section class="banner">
-    <div style="max-width:620px;">
-      <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;">💬 Interactive Multi-Turn Sessions &amp; Live Apps</div>
-      <div id="tunnelSub" class="muted">Auto-discovering latest encrypted HTTPS tunnel from your M6 Mac mini (survives Wi-Fi drops, tunnel rotations &amp; reboots automatically)…</div>
+  <!-- Session Code Unlock + Global Quick Controls -->
+  <section class="auth-bar">
+    <div id="pinLockedBox" class="btn-row">
+      <strong style="font-size:13px;color:#fff;">🔑 Enter Session Code to Unlock Live Chat &amp; Actions:</strong>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" class="input" style="width:130px;letter-spacing:.2em;text-align:center;" placeholder="••••••" onkeydown="if(event.key==='Enter') unlockWithPin()">
+      <button class="btn btn-primary" onclick="unlockWithPin()">Unlock →</button>
+    </div>
+    <div id="pinUnlockedBox" class="btn-row" style="display:none;">
+      <span class="pill pill-green" style="padding:5px 10px;">🔓 Live Control Unlocked</span>
+      <button class="btn btn-green" onclick="triggerQuickAction('/api/autopilot',{count:5,no_login_only:true},'⚡ Started 5 zero-login job applications!')">⚡ Auto-Apply 5 Jobs</button>
+      <button class="btn btn-primary" onclick="triggerQuickAction('/api/discover',{recent_hours:24},'🔍 Discovering fresh 24h India jobs…')">🔍 Discover 24h Jobs</button>
+      <button class="btn btn-ghost" onclick="loadProofGallery()">🖼️ Proof Screenshots</button>
+      <button class="btn btn-ghost" onclick="triggerQuickAction('/api/specialists/unload',{},'🧹 Freed 24GB Unified M6 RAM!')">🧹 Free 24GB RAM</button>
+      <button class="btn btn-amber" onclick="restartServicesLive()">🔄 Restart Services</button>
+      <button class="btn btn-ghost" onclick="lockPin()">🔒 Lock</button>
     </div>
     <div class="btn-row">
-      <a id="btnChat" class="btn btn-purple disabled" href="#" target="_blank">💬 Open Session Chat</a>
-      <a id="btnHub" class="btn btn-primary disabled" href="#" target="_blank">⚡ Full Dashboard</a>
       <a id="btnSplit" class="btn btn-green disabled" href="#" target="_blank">💸 SplitPulse Pro</a>
-      <button id="btnEmbed" class="btn btn-ghost" onclick="toggleInlineChat()" style="display:none;">🖥️ Open Inline Here</button>
-      <a class="btn btn-ghost" href="https://github.com/Aman-Pareek-23/aman-agent-os/issues/new?title=%5BREMOTE-RESTART%5D+Restart+All+M6+Services+%26+Tunnels&amp;body=Triggered+from+Global+Cloud+Portal.+M6+Watchdog+executes+within+45s+and+auto-closes+this+issue." target="_blank" title="Works even if tunnels froze! Watchdog polls GitHub every 45s and restarts everything.">🔄 GitHub Restart</a>
+      <a id="btnHub" class="btn btn-primary disabled" href="#" target="_blank">⚡ Full Mac Dashboard ↗</a>
+      <a class="btn btn-ghost" href="https://github.com/Aman-Pareek-23/aman-agent-os/issues/new?title=%5BREMOTE-RESTART%5D+Restart+All+M6+Services+%26+Tunnels&amp;body=Triggered+from+Global+Cloud+Portal.+M6+Watchdog+executes+within+45s+and+auto-closes+this+issue." target="_blank" title="Emergency restart via GitHub API polling if tunnel ever freezes">🆘 GitHub Restart</a>
     </div>
   </section>
 
-  <div id="embedWrap" class="embed-box">
-    <div class="embed-head">
-      <span>💬 Live M6 Agent Session (Protected by 6-Digit PIN)</span>
-      <button class="btn btn-ghost" style="padding:4px 10px;" onclick="toggleInlineChat(false)">Close ✕</button>
+  <!-- Native Multi-Turn Persistent Session Chat Right Inside GitHub Pages! -->
+  <section class="chat-card">
+    <div class="chat-top">
+      <div class="apills" id="agentPills">
+        <button class="apill active" data-agent="jobs" onclick="selectAgent('jobs')">💼 Jobs</button>
+        <button class="apill" data-agent="appdev" onclick="selectAgent('appdev')">🛠️ App Dev</button>
+        <button class="apill" data-agent="video" onclick="selectAgent('video')">🎬 Video</button>
+        <button class="apill" data-agent="social" onclick="selectAgent('social')">📣 Social</button>
+        <button class="apill" data-agent="imaging" onclick="selectAgent('imaging')">🎨 Imaging</button>
+        <button class="apill" data-agent="system" onclick="selectAgent('system')">⚙️ System</button>
+      </div>
+      <div class="btn-row">
+        <select id="sessSelect" class="select" style="max-width:210px;font-size:12px;" onchange="switchSession(this.value)">
+          <option value="">Unlock to load threads…</option>
+        </select>
+        <button class="btn btn-ghost" style="padding:6px 10px;" onclick="createNewSession()">＋ New</button>
+        <select id="brainSelect" class="select" style="font-size:12px;" onchange="changeBrain(this.value)">
+          <option value="local">🟢 Qwen4-35B M6 ($0)</option>
+          <option value="gemini">🔵 Gemini SDE-3</option>
+          <option value="glm5">💠 GLM-5 AWS</option>
+          <option value="freellmapi">🟣 FreeLLMAPI</option>
+          <option value="claude">🟠 Claude Code</option>
+        </select>
+      </div>
     </div>
-    <iframe id="embedFrame" src="about:blank"></iframe>
-  </div>
+
+    <div id="msgStream" class="msg-stream">
+      <div style="margin:auto;text-align:center;max-width:480px;padding:20px;">
+        <div style="font-size:28px;margin-bottom:8px;">💬</div>
+        <strong style="color:#fff;font-size:16px;">Interactive Multi-Turn M6 Session Chat</strong>
+        <p class="muted">Enter your 6-digit Session Code above once to chat directly with all 5 isolated agents on your Mac mini (no iframes, no third-party cookies, full persistent memory).</p>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="chatInp" rows="1" placeholder="Message your M6 agent session (Enter to send, Shift+Enter newline)…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button id="stopBtn" class="btn btn-danger" style="display:none;height:42px;" onclick="stopMsg()">⏹ Stop</button>
+      <button id="sendBtn" class="btn btn-primary" style="height:42px;padding:0 18px;" onclick="sendMsg()">Send ↑</button>
+    </div>
+  </section>
+
+  <!-- Live Proof Screenshots Drawer (hidden until clicked) -->
+  <section id="proofSection" class="card" style="display:none;margin-bottom:16px;">
+    <h2><span>🖼️ Submitted Job Application Proof Screenshots</span><button class="btn btn-ghost" style="padding:4px 10px;" onclick="document.getElementById('proofSection').style.display='none'">Close ✕</button></h2>
+    <div id="proofGrid" class="proof-grid"></div>
+  </section>
 
   <div id="agentsGrid" class="grid"></div>
 
@@ -142,8 +275,8 @@
 
     <div class="card">
       <h2>📴 Zero-Internet / Home Wi-Fi Direct Access</h2>
-      <div class="muted">When your ISP internet is completely down, your Mac mini runs <b>100% offline</b> (`Qwen4-35B-A3B` Metal + `mflux` MLX + `Ollama` + `SplitPulse Pro` + local `playwright-mcp`). Connect directly on home Wi-Fi or Mac:</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+      <div class="muted">Even if your ISP internet cable is unplugged, your Mac mini runs <b>100% offline</b> (`Qwen4-35B-A3B` Metal + `mflux` MLX + `Ollama` + `SplitPulse Pro` + local `playwright-mcp`):</div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;font-size:12.5px;">
         <div><b>Home Wi-Fi Session Chat:</b> <a href="http://192.168.68.104:8787/chat"><code>http://192.168.68.104:8787/chat</code></a></div>
         <div><b>Home Wi-Fi Universal Hub:</b> <a href="http://192.168.68.104:8787/"><code>http://192.168.68.104:8787/</code></a></div>
         <div><b>Home Wi-Fi SplitPulse Pro:</b> <a href="http://192.168.68.104:8891/"><code>http://192.168.68.104:8891/</code></a></div>
@@ -153,7 +286,7 @@
   </div>
 
   <div class="card">
-    <h2>⚡ Recent Cross-Agent Activity Snapshot <span id="syncTime" class="muted" style="font-weight:400;font-size:12px;"></span></h2>
+    <h2>⚡ Recent Cross-Agent Activity <span id="syncTime" class="muted" style="font-weight:400;font-size:12px;"></span></h2>
     <div style="overflow-x:auto;">
       <table>
         <thead><tr><th>Agent</th><th>Activity</th><th>Time</th></tr></thead>
@@ -163,23 +296,138 @@
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-let _liveTunnel = "";
+const GH_RAW_API = "https://api.github.com/repos/Aman-Pareek-23/aman-agent-os/contents/docs/live-state.json";
+const PIN_KEY = "aman_os_session_pin_v1";
+
+let _tunnel = "";
+let _splitTunnel = "";
+let _online = false;
+let _pin = localStorage.getItem(PIN_KEY) || "";
+let _unlocked = false;
+let _agent = "jobs";
+let _sessionId = "";
+let _pollTimer = null;
+let _openTraces = new Set();
+
+const STARTERS = {
+  jobs: [
+    "How many unapplied jobs are in Delhi, Noida, or Bengaluru right now?",
+    "Show the last 5 jobs we applied to and their ATS status",
+    "Discover fresh Microsoft & Atlassian India SDE-2 jobs from last 24h"
+  ],
+  appdev: [
+    "Run the SplitPulse Pro API pytest suite and report test count",
+    "List active repos and open Kanban tasks in App Dev Studio"
+  ],
+  video: ["List our rendered videos and voiceovers in Video Studio"],
+  social: ["Show all queued social drafts across Instagram, YouTube & LinkedIn"],
+  imaging: ["List all generated Apple MLX images and recent Qwen3-VL vision audits"],
+  system: ["Check health of all 24GB M6 specialists, FreeLLMAPI, and LaunchAgents"]
+};
+
 function esc(s) {
   return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-function toggleInlineChat(force) {
-  const box = document.getElementById("embedWrap");
-  const frame = document.getElementById("embedFrame");
-  const open = typeof force === "boolean" ? force : !box.classList.contains("show");
-  box.classList.toggle("show", open);
-  if (open && _liveTunnel && frame.src !== _liveTunnel + "/chat") {
-    frame.src = _liveTunnel + "/chat";
+function toast(msg, err=false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.borderColor = err ? "#ef4444" : "#22c55e";
+  el.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove("show"), 3600);
+}
+
+function jumpHref(path) {
+  if (!_tunnel) return "http://192.168.68.104:8787" + path;
+  if (_unlocked && _pin) {
+    return _tunnel + "/auth/jump?pin=" + encodeURIComponent(_pin) + "&next=" + encodeURIComponent(path);
+  }
+  return _tunnel + path;
+}
+
+async function tunnelFetch(path, opts={}) {
+  if (!_tunnel) throw new Error("Mac mini tunnel not reachable yet");
+  const headers = Object.assign({"Content-Type": "application/json"}, opts.headers || {});
+  if (_pin) headers["X-Aman-Pin"] = _pin;
+  const res = await fetch(_tunnel + path, Object.assign({}, opts, {headers, cache: "no-store"}));
+  if (res.status === 401) {
+    _unlocked = false;
+    renderAuthUI();
+    throw new Error("Invalid or changed Session Code — please enter your 6-digit code");
+  }
+  return res;
+}
+
+function renderAuthUI() {
+  document.getElementById("pinLockedBox").style.display = _unlocked ? "none" : "flex";
+  document.getElementById("pinUnlockedBox").style.display = _unlocked ? "flex" : "none";
+  updateTopLinks();
+}
+
+function updateTopLinks() {
+  const btnHub = document.getElementById("btnHub");
+  const btnSplit = document.getElementById("btnSplit");
+  if (_tunnel) {
+    btnHub.href = jumpHref("/");
+    btnHub.classList.remove("disabled");
+  }
+  if (_splitTunnel) {
+    btnSplit.href = _splitTunnel + "/";
+    btnSplit.classList.remove("disabled");
   }
 }
 
-async function checkTunnelAlive(url) {
+async function unlockWithPin() {
+  const candidate = (document.getElementById("pinInput").value || "").trim();
+  if (!candidate) { toast("Enter your 6-digit Session Code", true); return; }
+  _pin = candidate;
+  if (!_online) {
+    localStorage.setItem(PIN_KEY, _pin);
+    toast("Saved Session Code locally — will connect as soon as Mac mini tunnel is online");
+    return;
+  }
+  try {
+    const r = await tunnelFetch("/api/auth/verify");
+    if (r.ok) {
+      _unlocked = true;
+      localStorage.setItem(PIN_KEY, _pin);
+      document.getElementById("pinInput").value = "";
+      renderAuthUI();
+      toast("🔓 Unlocked live M6 control & persistent sessions!");
+      await syncBrainAndSessions(true);
+    }
+  } catch (e) {
+    toast(e.message || "Incorrect Session Code", true);
+  }
+}
+
+function lockPin() {
+  localStorage.removeItem(PIN_KEY);
+  _pin = "";
+  _unlocked = false;
+  renderAuthUI();
+  toast("🔒 Locked session on this browser");
+}
+
+async function fetchLatestState() {
+  // 1) Zero-lag GitHub Contents API (instant 0.0s after tunnel rotation!)
+  try {
+    const r = await fetch(GH_RAW_API + "?t=" + Date.now(), {
+      headers: {"Accept": "application/vnd.github.raw+json"},
+      cache: "no-store"
+    });
+    if (r.ok) return await r.json();
+  } catch (e) {}
+  // 2) Fallback to GitHub Pages static JSON
+  const r2 = await fetch("./live-state.json?t=" + Date.now(), {cache: "no-store"});
+  return await r2.json();
+}
+
+async function pingTunnel(url) {
   if (!url) return false;
   try {
     const ctrl = new AbortController();
@@ -192,92 +440,304 @@ async function checkTunnelAlive(url) {
   }
 }
 
+function renderMarkdown(md) {
+  if (!md) return "";
+  const blocks = [];
+  let s = String(md).replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, _l, code) => {
+    const i = blocks.length;
+    blocks.push("<pre><code>" + esc(code.replace(/\n$/, "")) + "</code></pre>");
+    return "\x00CB" + i + "\x00";
+  });
+  s = esc(s);
+  s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank">$1</a>');
+  const lines = s.split("\n");
+  let out = [], inUl = false;
+  for (const ln of lines) {
+    const m = ln.match(/^\s*(?:[-*•]|\d+\.)\s+(.+)$/);
+    if (m) {
+      if (!inUl) { out.push("<ul>"); inUl = true; }
+      out.push("<li>" + m[1] + "</li>");
+    } else {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      if (ln.trim()) out.push("<p>" + ln + "</p>");
+    }
+  }
+  if (inUl) out.push("</ul>");
+  return out.join("").replace(/\x00CB(\d+)\x00/g, (_, i) => blocks[Number(i)] || "");
+}
+
+function toggleTrace(id) {
+  const el = document.getElementById("tr_" + id);
+  if (!el) return;
+  if (el.classList.toggle("open")) _openTraces.add(id); else _openTraces.delete(id);
+}
+
+async function selectAgent(aid) {
+  _agent = aid;
+  _sessionId = "";
+  document.querySelectorAll("#agentPills .apill").forEach(b => b.classList.toggle("active", b.dataset.agent === aid));
+  if (_unlocked && _online) await loadSessions(true);
+}
+
+async function syncBrainAndSessions(autoPick=false) {
+  if (!_unlocked || !_online) return;
+  try {
+    const br = await tunnelFetch("/api/brain");
+    if (br.ok) {
+      const bd = await br.json();
+      if (bd.active_provider) document.getElementById("brainSelect").value = bd.active_provider;
+    }
+  } catch (e) {}
+  await loadSessions(autoPick);
+}
+
+async function changeBrain(prov) {
+  if (!_unlocked) { toast("Unlock with your 6-digit Session Code first", true); return; }
+  try {
+    const r = await tunnelFetch("/api/brain", {method: "POST", body: JSON.stringify({provider: prov})});
+    if (r.ok) toast("🧠 Switched active Brain → " + prov);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadSessions(autoPick=false) {
+  if (!_unlocked || !_online) return;
+  try {
+    const r = await tunnelFetch("/api/sessions?agent=" + encodeURIComponent(_agent));
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = d.sessions || [];
+    const sel = document.getElementById("sessSelect");
+    if (!list.length) {
+      sel.innerHTML = '<option value="">New ' + esc(_agent) + ' session</option>';
+      _sessionId = "";
+      renderStarters();
+      return;
+    }
+    if (autoPick || !_sessionId || !list.some(s => s.id === _sessionId)) {
+      _sessionId = list[0].id;
+    }
+    sel.innerHTML = list.map(s =>
+      '<option value="' + esc(s.id) + '"' + (s.id === _sessionId ? " selected" : "") + '>' +
+      (s.running ? "⚡ " : "💬 ") + esc(s.title.slice(0, 38)) + "</option>"
+    ).join("");
+    await loadMessages(true);
+  } catch (e) {}
+}
+
+function renderStarters() {
+  const chips = (STARTERS[_agent] || []).map(q =>
+    '<button class="chip" onclick="document.getElementById(\'chatInp\').value=this.textContent;sendMsg();">' + esc(q) + "</button>"
+  ).join("");
+  document.getElementById("msgStream").innerHTML =
+    '<div style="margin:auto;text-align:center;max-width:520px;padding:18px;">' +
+    '<strong style="color:#fff;font-size:15px;">⚡ New Isolated ' + esc(_agent.toUpperCase()) + ' Session</strong>' +
+    '<p class="muted">Tap a starter below or type any instruction:</p>' +
+    '<div>' + chips + '</div></div>';
+}
+
+async function switchSession(sid) {
+  _sessionId = sid;
+  await loadMessages(true);
+}
+
+async function createNewSession() {
+  if (!_unlocked) { toast("Enter your 6-digit Session Code first", true); return; }
+  try {
+    const r = await tunnelFetch("/api/sessions/new", {method: "POST", body: JSON.stringify({agent_id: _agent})});
+    if (r.ok) {
+      const s = await r.json();
+      _sessionId = s.id;
+      await loadSessions(false);
+    }
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadMessages(scrollEnd=false) {
+  if (!_unlocked || !_online || !_sessionId) return;
+  try {
+    const r = await tunnelFetch("/api/sessions/detail?session_id=" + encodeURIComponent(_sessionId));
+    if (!r.ok) return;
+    const sess = await r.json();
+    const msgs = sess.messages || [];
+    const box = document.getElementById("msgStream");
+    const nearEnd = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+    if (!msgs.length) {
+      renderStarters();
+    } else {
+      box.innerHTML = msgs.map(m => {
+        if (m.role === "user") {
+          return '<div class="msg-row user"><div class="bubble">' + esc(m.content) + "</div></div>";
+        }
+        const steps = m.tool_steps || [];
+        const running = m.status === "running";
+        const open = running || _openTraces.has(m.id);
+        let tr = "";
+        if (steps.length || running) {
+          const badge = (m.model ? esc(m.model) : "working") + (m.duration_sec ? " · " + m.duration_sec + "s" : "");
+          const lbl = (running ? "⚡ Running (" : "🔧 ") + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + (running ? ") · " : " · ") + badge;
+          const rows = steps.map(st =>
+            '<div class="t-step"><b>' + esc(st.tool) + "</b>(<code>" + esc(st.arg || "") + "</code>)" +
+            (st.preview ? '<div style="margin-top:3px;color:#64748b;white-space:pre-wrap;">' + esc(st.preview.slice(0, 170)) + "</div>" : "") +
+            "</div>"
+          ).join("") || '<div class="muted">Planning &amp; executing tools…</div>';
+          tr = '<div id="tr_' + m.id + '" class="trace-box' + (open ? " open" : "") + '">' +
+               '<div class="trace-sum" onclick="toggleTrace(' + m.id + ')"><span>' + lbl + "</span><span>▾</span></div>" +
+               '<div class="trace-body">' + rows + "</div></div>";
+        }
+        const body = m.content ? renderMarkdown(m.content) : '<span class="muted">Thinking…</span>';
+        return '<div class="msg-row assistant">' + tr + '<div class="bubble">' + body + "</div></div>";
+      }).join("");
+    }
+    if (scrollEnd || nearEnd || sess.running) box.scrollTop = box.scrollHeight;
+    document.getElementById("stopBtn").style.display = sess.running ? "inline-flex" : "none";
+    document.getElementById("sendBtn").disabled = !!sess.running;
+    clearTimeout(_pollTimer);
+    if (sess.running) _pollTimer = setTimeout(() => loadMessages(false), 800);
+  } catch (e) {}
+}
+
+async function sendMsg() {
+  if (!_unlocked) { toast("Enter your 6-digit Session Code at the top first!", true); document.getElementById("pinInput").focus(); return; }
+  const inp = document.getElementById("chatInp");
+  const prompt = (inp.value || "").trim();
+  if (!prompt) return;
+  const prov = document.getElementById("brainSelect").value;
+  inp.value = "";
+  try {
+    const r = await tunnelFetch("/api/sessions/send", {
+      method: "POST",
+      body: JSON.stringify({agent_id: _agent, session_id: _sessionId, prompt, provider: prov})
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error || "Send failed", true); return; }
+    _sessionId = d.session_id;
+    await loadSessions(false);
+    await loadMessages(true);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function stopMsg() {
+  if (!_sessionId) return;
+  await tunnelFetch("/api/sessions/stop", {method: "POST", body: JSON.stringify({session_id: _sessionId})});
+  toast("⏹ Stopping active turn…");
+}
+
+async function triggerQuickAction(path, payload, okMsg) {
+  try {
+    const r = await tunnelFetch(path, {method: "POST", body: JSON.stringify(payload)});
+    const d = await r.json();
+    if (!r.ok) { toast(d.error || "Action failed", true); return; }
+    toast(okMsg);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function restartServicesLive() {
+  try {
+    const r = await tunnelFetch("/api/system/restart", {method: "POST", body: "{}"});
+    if (r.ok) toast("🔄 Restarting M6 services (tunnel stays live — back in ~3s)!");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadProofGallery() {
+  const sec = document.getElementById("proofSection");
+  const grid = document.getElementById("proofGrid");
+  sec.style.display = "flex";
+  grid.innerHTML = '<div class="muted">Loading proof screenshots from M6 Mac…</div>';
+  try {
+    const r = await tunnelFetch("/api/proofs");
+    const d = await r.json();
+    const list = d.proofs || [];
+    if (!list.length) { grid.innerHTML = '<div class="muted">No proof screenshots yet.</div>'; return; }
+    grid.innerHTML = list.slice(0, 16).map(p => {
+      const fullUrl = _tunnel + p.url + "?pin=" + encodeURIComponent(_pin);
+      return '<div class="proof-card">' +
+        '<a href="' + esc(fullUrl) + '" target="_blank"><img loading="lazy" src="' + esc(fullUrl) + '" alt="' + esc(p.name) + '"></a>' +
+        '<div class="proof-meta"><b>' + esc(p.name) + '</b><br>' + esc(p.modified) + ' · ' + esc(p.size_kb) + ' KB</div></div>';
+    }).join("");
+  } catch (e) {
+    grid.innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
+  }
+}
+
 async function refreshPortal() {
   try {
-    const r = await fetch("./live-state.json?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) return;
-    const st = await r.json();
+    const st = await fetchLatestState();
     const hubUrl = (st.tunnel_url || "").replace(/\/$/, "");
     const splitUrl = (st.splitpulse_url || "").replace(/\/$/, "");
-    const alive = await checkTunnelAlive(hubUrl);
+    const wasOnline = _online;
+
+    _tunnel = hubUrl;
+    _splitTunnel = splitUrl;
+    _online = await pingTunnel(hubUrl);
 
     const pill = document.getElementById("connPill");
     const txt = document.getElementById("connText");
-    const sub = document.getElementById("tunnelSub");
-    const btnChat = document.getElementById("btnChat");
-    const btnHub = document.getElementById("btnHub");
-    const btnSplit = document.getElementById("btnSplit");
-    const btnEmbed = document.getElementById("btnEmbed");
-
-    if (hubUrl) {
-      _liveTunnel = hubUrl;
-      btnChat.href = hubUrl + "/chat";
-      btnHub.href = hubUrl + "/";
-      btnChat.classList.remove("disabled");
-      btnHub.classList.remove("disabled");
-      btnEmbed.style.display = "inline-flex";
-    }
-    if (splitUrl) {
-      btnSplit.href = splitUrl + "/";
-      btnSplit.classList.remove("disabled");
-    }
-
-    if (alive) {
+    if (_online) {
       pill.className = "live-pill online";
       txt.textContent = "🟢 Apple M6 Mac Mini LIVE";
-      sub.innerHTML = "Connected to live TLS tunnel <code>" + esc(hubUrl) + "</code> (6-digit PIN protected · synced " + esc(st.updated_at || "") + ")";
+      if (_pin && !_unlocked) {
+        try {
+          const vr = await tunnelFetch("/api/auth/verify");
+          if (vr.ok) {
+            _unlocked = true;
+            renderAuthUI();
+            await syncBrainAndSessions(true);
+          }
+        } catch (e) {}
+      } else if (_unlocked && !wasOnline) {
+        await syncBrainAndSessions(true);
+      }
     } else {
       pill.className = "live-pill offline";
-      txt.textContent = "🟠 M6 Offline / Local-Only Mode";
-      sub.innerHTML = "Mac mini internet is offline (or tunnel rotating). Last synced: <code>" + esc(st.updated_at || "unknown") + "</code>. On home Wi-Fi, tap the LAN links below!";
+      txt.textContent = "🟠 M6 Offline / Local Wi-Fi Mode";
     }
 
-    document.getElementById("syncTime").textContent = st.updated_at ? ("Last synced: " + st.updated_at) : "";
+    updateTopLinks();
+    document.getElementById("syncTime").textContent = st.updated_at ? ("Synced: " + st.updated_at) : "";
     if (st.gpu_note) document.getElementById("gpuNote").textContent = st.gpu_note;
 
     const agents = st.agents || [];
     const cards = agents.map(a => {
-      const targetHref = hubUrl ? (hubUrl + "/chat?agent=" + encodeURIComponent(a.id)) : ("http://192.168.68.104:8787/chat?agent=" + encodeURIComponent(a.id));
-      const dashHref = hubUrl ? (hubUrl + (a.route || "/")) : ("http://192.168.68.104:8787" + (a.route || "/"));
+      const dashHref = jumpHref(a.route || "/");
       return '<div class="card">' +
-        '<div><h2><span>' + esc(a.icon || "⚡") + ' ' + esc(a.name) + '</span><span class="pill pill-green">Isolated</span></h2>' +
-        '<div class="kpi">' + esc(a.primary || "Ready") + '</div>' +
-        '<div class="muted" style="margin-top:3px;">' + esc(a.secondary || "") + '</div></div>' +
+        '<div><h2><span>' + esc(a.icon || "⚡") + " " + esc(a.name) + '</span><span class="pill pill-green">Isolated</span></h2>' +
+        '<div class="kpi">' + esc(a.primary || "Ready") + "</div>" +
+        '<div class="muted" style="margin-top:3px;">' + esc(a.secondary || "") + "</div></div>" +
         '<div class="btn-row">' +
-          '<a class="btn btn-primary" style="padding:7px 12px;font-size:12px;" href="' + esc(targetHref) + '" target="_blank">💬 Session</a>' +
-          '<a class="btn btn-ghost" style="padding:7px 12px;font-size:12px;" href="' + esc(dashHref) + '" target="_blank">Dashboard →</a>' +
-        '</div></div>';
+          '<button class="btn btn-primary" style="padding:7px 11px;font-size:12px;" onclick="selectAgent(\'' + esc(a.id) + '\');window.scrollTo({top:0,behavior:\'smooth\'});">💬 Chat Here</button>' +
+          '<a class="btn btn-ghost" style="padding:7px 11px;font-size:12px;" href="' + esc(dashHref) + '" target="_blank">Dashboard ↗</a>' +
+        "</div></div>";
     });
-    if (splitUrl || true) {
-      const spHref = splitUrl || "http://192.168.68.104:8891";
-      cards.push(
-        '<div class="card" style="border-color:rgba(34,197,94,.45);">' +
-        '<div><h2><span>💸 SplitPulse Pro</span><span class="pill pill-green">Live App</span></h2>' +
-        '<div class="kpi">Axio + Splitwise</div>' +
-        '<div class="muted" style="margin-top:3px;">Cross-platform Expense Tracker, Indian Bank/UPI SMS Parser &amp; Min-Cash-Flow Debt Simplifier</div></div>' +
-        '<div class="btn-row"><a class="btn btn-green" style="padding:7px 12px;font-size:12px;" href="' + esc(spHref) + '" target="_blank">💸 Launch SplitPulse Pro →</a></div></div>'
-      );
-    }
+    const spHref = splitUrl || "http://192.168.68.104:8891";
+    cards.push(
+      '<div class="card" style="border-color:rgba(34,197,94,.45);">' +
+      '<div><h2><span>💸 SplitPulse Pro</span><span class="pill pill-green">Live App</span></h2>' +
+      '<div class="kpi">Axio + Splitwise</div>' +
+      '<div class="muted" style="margin-top:3px;">Cross-platform Expense Tracker, Indian Bank/UPI SMS Parser &amp; Debt Simplifier</div></div>' +
+      '<div class="btn-row"><a class="btn btn-green" style="padding:7px 11px;font-size:12px;" href="' + esc(spHref) + '" target="_blank">💸 Open SplitPulse Pro ↗</a></div></div>'
+    );
     document.getElementById("agentsGrid").innerHTML = cards.join("");
 
     const specs = st.specialists || [];
     if (specs.length) {
       document.getElementById("specRows").innerHTML = specs.map(s =>
-        '<tr><td><b>' + esc(s.name) + '</b></td><td><code>' + esc(s.model) + '</code></td></tr>'
+        "<tr><td><b>" + esc(s.name) + "</b></td><td><code>" + esc(s.model) + "</code></td></tr>"
       ).join("");
     }
-
     const feed = st.feed || [];
     if (feed.length) {
       document.getElementById("feedRows").innerHTML = feed.map(f =>
-        '<tr><td><span class="pill">' + esc(f.agent) + '</span></td><td>' + esc(f.title) + '</td><td class="muted">' + esc(f.time) + '</td></tr>'
+        '<tr><td><span class="pill">' + esc(f.agent) + "</span></td><td>" + esc(f.title) + '</td><td class="muted">' + esc(f.time) + "</td></tr>"
       ).join("");
     }
   } catch (e) {}
 }
 
+renderAuthUI();
 refreshPortal();
-setInterval(refreshPortal, 12000);
+setInterval(refreshPortal, 15000);
 </script>
 </body>
 </html>

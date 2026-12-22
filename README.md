@@ -1,42 +1,33 @@
-# Universal Local Mac + Chrome + Video + Job AI Agent OS
+# ⚡ AmanAgent OS — Apple M6 Local Multi-Agent Control Plane
 
-A 100% local, zero-paid-API AI agent operating system built for your **24 GB Apple M6 Mac mini** combining **deterministic Python engines** with **Claude Code + Ollama MLX + 6 Universal MCP servers**.
+**Permanent Live Cloud Control Portal:** [**`https://aman-pareek-23.github.io/aman-agent-os/`**](https://aman-pareek-23.github.io/aman-agent-os/)
 
-## Launch Your Universal Agent
-```zsh
-cd /Users/amanpareek/Desktop/local-agent
-./start-agent.sh
-```
-*(Automatically selects `qwen3.5:9b-32k` once installed, or falls back to `qwen3.5:4b-32k` — both 100% GPU MLX.)*
+A **100% offline-capable**, privacy-first Multi-Agent Operating System built for a **24 GB Apple M6 Mac mini**, pairing **3-tier engineering (`SDE-3 → SDE-2 → SDE-1`)** with **24 GB Unified-Memory Specialist Hot-Swapping** and a permanent **GitHub Pages Global Control Portal** that survives ISP drops, tunnel rotations, and reboots automatically.
 
-## Integrated Engines & Skills
-1. **Job Applications (`/Users/amanpareek/Desktop/job-apply-agent/job_engine.py`)**
-   - AIHawk 5.6M-job DuckDB/Parquet index + HTTP liveness + 17 ATS playbooks + persistent Chrome + hard circuit-breaker hooks
-2. **ATS Resume Tailor (`resume-tailor/resume_tailor.py`)**
-   - Deterministic ATS keyword gap analyzer + **RenderCV** Typst PDF compiler (`master_resume.yaml` → tailored PDF in < 1s)
-3. **AI Video Editing & CapCut Engine (`video-editor/video_engine.py`)**
-   - Apple Silicon native `ffmpeg` / `ffprobe` / `yt-dlp`
-   - `cut-silence`: automatic dead-air rough cutting
-   - `transcribe`: Apple M6 GPU **`mlx-whisper`** word-level timestamps → JSON, SRT, and **Hormozi-style animated `.ass` karaoke captions**
-   - `reel`: 16:9 → 9:16 vertical Short/Reel (`1080x1920`, `-14 LUFS` loudnorm, optional silence trim + burned-in animated captions)
-   - `highlights`: local Ollama viral clip timestamp selector
-   - `capcut-draft`: one-way CapCut International macOS draft generator (`~/Movies/CapCut/User Data/Projects/com.lveditor.draft/`)
-4. **Persistent SQLite FTS5 Memory (`memory/memory_store.py` + `local-memory` MCP)**
-   - Inspired by `NousResearch/hermes-agent` + `basic-memory`; BM25 search + auto-synced `memory/MEMORY.md`
-5. **Universal MCP Stack (`.mcp.json`)**
-   - `playwright` (real Chrome + shared persistent profile `~/.local-agent/chrome-profile`)
-   - `ddg-search` (local DuckDuckGo search — replaces cloud-only WebSearch!)
-   - `markitdown` (PDF/DOCX/PPTX/XLSX → Markdown)
-   - `macos-automator` (native AppleScript/JXA + macOS Shortcuts + Finder + Notifications)
-   - `local-memory` (SQLite FTS5 episodic/skill memory)
-   - `smart-job-apply-mcp` (8 Indian job boards)
-6. **Overnight Self-Improvement & Morning Prep (`overnight/overnight_loop.py`)**
-   - `benchmark`: Karpathy `autoresearch`-style multi-ATS dry-run benchmark logged to `data/autoresearch_results.tsv`
-   - `sync-and-prep`: Refreshes live jobs + ATS keyword match + writes `data/morning_digest.md` + macOS Notification
+---
 
-## Verify Everything Anytime
-```zsh
-/Users/amanpareek/Desktop/job-apply-agent/test_e2e.py
-/Users/amanpareek/Desktop/local-agent/video-editor/test_video_e2e.py
-/Users/amanpareek/Desktop/local-agent/test_universal_e2e.py
-```
+## Architecture Highlights
+
+1. **Always-On Global Control Website (`docs/index.html`)**
+   - Bookmark **`https://aman-pareek-23.github.io/aman-agent-os/`** once on iPhone, iPad, or Mac.
+   - Features **native built-in Multi-Turn Session Chat**, **1-click Brain Switcher**, **Quick Job Autopilot**, **Proof Screenshot Gallery**, and **SplitPulse Pro Launcher** directly on the GitHub Pages site via CORS + `X-Aman-Pin` header auth (zero third-party cookie or iframe issues on iOS Safari / Chrome).
+   - Queries GitHub's live raw Contents API (`0.0s` zero-CDN-lag discovery) whenever `hub/remote_tunnel.py` rotates Cloudflare Edge HTTPS tunnels.
+
+2. **24 GB Unified-Memory Specialist Hot-Swap (`hub/specialists.py`)**
+   - Enforces **1 specialist model in M6 GPU RAM at a time** (`0 MB` idle footprint):
+     - **Coding & Fast Agentic Ops:** `Qwen4-35B-A3B` (`UD-Q2_K_XL` Dynamic 2-bit + `11.5 GB` Engram SSD Offload + MTP Speculative Decoding via `llama-server` Metal — `53–70 tok/s`, `64k` active context).
+     - **Image Generation & Editing:** Apple MLX `mflux` (`Z-Image-Turbo` 4-bit & `FLUX.2 Klein Edit` 4-bit).
+     - **Vision QA & OCR:** `qwen3-vl:8b`.
+     - **Editorial & Social Hooks:** `gemma4:12b-mlx`.
+     - **Video & Voice:** `mlx-whisper` + `HyperFrames` + `Edge-TTS` + `FFmpeg`.
+
+3. **5 Strictly Isolated Domain Agents (`agents/*`) + SplitPulse Pro**
+   - **Jobs (`/agent/jobs`):** India SDE-2 Discovery, Tailored PDF Resume Renderer & Zero-Popup Playwright Extension MCP Auto-Apply.
+   - **App Dev (`/agent/appdev`):** Multi-Repo Kanban + Lean Local SDE-2 Coder (`hub/local_coder.py` with automatic `py_compile` syntax rollback guard).
+   - **Video (`/agent/video`):** Programmatic Shorts/Reels, Karaoke Captions & CapCut Drafts.
+   - **Social (`/agent/social`):** Instagram, YouTube & LinkedIn Draft Queue.
+   - **Imaging (`/agent/imaging`):** Local Apple MLX Studio & Vision Inspector.
+
+4. **Self-Healing 45s Watchdog & Zero-Internet Offline Mode (`hub/watchdog.py`)**
+   - `launchd` runs `watchdog.py` every 45 seconds to auto-heal any stopped port/daemon and execute owner-verified `[REMOTE-RESTART]` GitHub Issue triggers.
+   - When internet is disconnected, all agents switch in `0.0s` to **100% local M6 offline execution**.

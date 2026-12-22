@@ -89,15 +89,16 @@ def _kickstart_label(label: str) -> bool:
     return False
 
 
-def restart_all_services(include_dashboard: bool = True) -> list[str]:
+def restart_all_services(include_dashboard: bool = True, include_tunnel: bool = False) -> list[str]:
     restarted: list[str] = []
     labels = [
         "com.amanpareek.playwright-mcp",
         "com.amanpareek.freellmapi",
         "com.amanpareek.splitpulse-pro",
         "com.amanpareek.slack-bridge",
-        "com.amanpareek.remote-tunnel",
     ]
+    if include_tunnel:
+        labels.append("com.amanpareek.remote-tunnel")
     if include_dashboard:
         labels.append("com.amanpareek.aman-agent-dashboard")
 
@@ -173,7 +174,7 @@ def check_github_remote_triggers() -> None:
         if "[remote-restart]" in title.lower() or "remote-restart" in labels:
             num = iss["number"]
             _log(f"GitHub Remote-Restart Issue #{num} by {author} detected -> restarting all services & tunnels!")
-            restarted = restart_all_services(include_dashboard=True)
+            restarted = restart_all_services(include_dashboard=True, include_tunnel=True)
             time.sleep(8)
             # Force fresh GitHub Pages sync
             subprocess.run(

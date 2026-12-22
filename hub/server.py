@@ -180,11 +180,27 @@ def make_handler(runner: HubRunner):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
+        def _add_cors_headers(self) -> None:
+            origin = self.headers.get("Origin", "")
+            self.send_header("Access-Control-Allow-Origin", origin if origin else "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Aman-Pin, Authorization")
+            if origin:
+                self.send_header("Access-Control-Allow-Credentials", "true")
+                self.send_header("Vary", "Origin")
+
+        def do_OPTIONS(self) -> None:
+            self.send_response(204)
+            self._add_cors_headers()
+            self.send_header("Access-Control-Max-Age", "86400")
+            self.end_headers()
+
         def _send_bytes(self, raw: bytes, ctype: str, status: int = 200) -> None:
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            self._add_cors_headers()
             self.end_headers()
             self.wfile.write(raw)
 
@@ -225,6 +241,7 @@ def make_handler(runner: HubRunner):
                 self.send_header("Accept-Ranges", "bytes")
                 self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
                 self.send_header("Content-Length", str(length))
+                self._add_cors_headers()
                 self.end_headers()
                 with open(fpath, "rb") as f:
                     f.seek(start)
@@ -234,6 +251,7 @@ def make_handler(runner: HubRunner):
                 self.send_header("Content-Type", ctype)
                 self.send_header("Accept-Ranges", "bytes")
                 self.send_header("Content-Length", str(size))
+                self._add_cors_headers()
                 self.end_headers()
                 self.wfile.write(fpath.read_bytes())
 
@@ -241,13 +259,19 @@ def make_handler(runner: HubRunner):
             return bool(self.headers.get("CF-Connecting-IP") or self.headers.get("X-Forwarded-For"))
 
         def _require_remote_auth(self, is_api: bool = False) -> bool:
-            """Returns True if authorized; sends 401/login HTML and returns False if blocked."""
+            """Returns True if authorized via local LAN, X-Aman-Pin header, query pin, or signed cookie."""
             if not self._is_remote_tunnel_request():
+                return True
+            hdr_pin = (self.headers.get("X-Aman-Pin") or "").strip()
+            if hdr_pin and remote_tunnel.verify_pin(hdr_pin):
+                return True
+            qs_pin = (parse_qs(urlparse(self.path).query).get("pin") or [""])[0].strip()
+            if qs_pin and remote_tunnel.verify_pin(qs_pin):
                 return True
             if remote_tunnel.verify_cookie(self.headers.get("Cookie", "")):
                 return True
             if is_api:
-                self._send_json({"error": "Remote PIN required"}, status=401)
+                self._send_json({"error": "Valid 6-digit Session Code required"}, status=401)
             else:
                 self._send_html(ui.render_remote_login_page())
             return False
@@ -288,7 +312,43 @@ def make_handler(runner: HubRunner):
                 self._send_html(ui.render_remote_login_page())
                 return
 
+            if path == "/auth/jump":
+                pin_q = (qs.get("pin") or [""])[0].strip()
+                nxt = (qs.get("next") or ["/chat"])[0].strip()
+                if not nxt.startswith("/"):
+                    nxt = "/chat"
+                if remote_tunnel.verify_pin(pin_q):
+                    tok = remote_tunnel.make_session_token()
+                    cookie_flags = "SameSite=None; Secure; Partitioned" if self._is_remote_tunnel_request() else "SameSite=Lax"
+                    self.send_response(302)
+                    self._add_cors_headers()
+                    self.send_header("Set-Cookie", f"aman_remote_session={tok}; Path=/; Max-Age=2592000; HttpOnly; {cookie_flags}")
+                    self.send_header("Location", nxt)
+                    self.end_headers()
+                else:
+                    self._send_html(ui.render_remote_login_page("Invalid Session Code."))
+                return
+
             if not self._require_remote_auth(is_api=path.startswith("/api/")):
+                return
+
+            if path == "/api/auth/verify":
+                self._send_json({"ok": True, "authenticated": True})
+                return
+
+            if path == "/api/proofs":
+                pdir = JOB_AGENT_ROOT / "data" / "proofs"
+                items = []
+                if pdir.is_dir():
+                    for pf in sorted(pdir.glob("*.png"), key=lambda x: x.stat().st_mtime, reverse=True)[:40]:
+                        st_f = pf.stat()
+                        items.append({
+                            "name": pf.name,
+                            "url": f"/agent/proof/{pf.name}",
+                            "size_kb": round(st_f.st_size / 1024, 1),
+                            "modified": datetime.fromtimestamp(st_f.st_mtime).strftime("%Y-%m-%d %H:%M"),
+                        })
+                self._send_json({"proofs": items})
                 return
 
             if path == "/api/remote":
@@ -367,6 +427,9 @@ def make_handler(runner: HubRunner):
             if path.startswith("/media/imaging/"):
                 self._serve_media(imaging_studio.OUT_DIR, path[len("/media/imaging/"):])
                 return
+            if path.startswith("/agent/proof/"):
+                self._serve_media(JOB_AGENT_ROOT / "data" / "proofs", path[len("/agent/proof/"):])
+                return
 
             # HTML Dashboards
             if path in ("/", "/index.html"):
@@ -418,8 +481,9 @@ def make_handler(runner: HubRunner):
                     pin = (parse_qs(raw).get("pin") or [""])[0]
                 if remote_tunnel.verify_pin(pin):
                     tok = remote_tunnel.make_session_token()
-                    cookie_flags = "SameSite=None; Secure" if self._is_remote_tunnel_request() else "SameSite=Lax"
+                    cookie_flags = "SameSite=None; Secure; Partitioned" if self._is_remote_tunnel_request() else "SameSite=Lax"
                     self.send_response(302)
+                    self._add_cors_headers()
                     self.send_header("Set-Cookie", f"aman_remote_session={tok}; Path=/; Max-Age=2592000; HttpOnly; {cookie_flags}")
                     self.send_header("Location", "/chat")
                     self.end_headers()
@@ -816,6 +880,23 @@ def make_handler(runner: HubRunner):
                 self._send_json(result)
                 return
 
+            self._send_json({"error": "Not found"}, status=404)
+
+        def do_DELETE(self) -> None:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            if not self._require_remote_auth(is_api=True):
+                return
+            if path.startswith("/agent/delete/"):
+                safe_name = Path(unquote(path[len("/agent/delete/"):])).name
+                pfile = (JOB_AGENT_ROOT / "data" / "proofs" / safe_name).resolve()
+                pdir = (JOB_AGENT_ROOT / "data" / "proofs").resolve()
+                if pfile.is_file() and pdir in pfile.parents:
+                    pfile.unlink()
+                    self._send_json({"ok": True, "deleted": safe_name})
+                else:
+                    self._send_json({"error": "Proof image not found"}, status=404)
+                return
             self._send_json({"error": "Not found"}, status=404)
 
     return AmanOSHandler
