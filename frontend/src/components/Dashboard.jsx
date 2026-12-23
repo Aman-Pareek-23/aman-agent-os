@@ -23,8 +23,19 @@ export default function Dashboard({ user, onLogout }) {
   const [model, setModel] = useState('gemini'); // Model selector: gemini, claude, gpt4
   const [isThinking, setIsThinking] = useState(false);
 
+  // discover state
+  const [company, setCompany] = useState('');
+  const [location, setLocation] = useState('');
+
   // chat ref for auto-scroll
   const chatRef = useRef(null);
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight;
+    }
+  }, [chat, isThinking]);
 
   useEffect(() => {
     loadJobs();
@@ -41,13 +52,13 @@ export default function Dashboard({ user, onLogout }) {
   };
 
   const discover = async () => {
-    if (!chatInput.trim()) return;
+    if (!company.trim()) return;
     setLoading(true);
     setNotice('');
     try {
       const res = await apiFetch('/api/discover', {
         method: 'POST',
-        body: JSON.stringify({ company: chatInput.trim() }),
+        body: JSON.stringify({ company: company.trim(), location: location.trim() }),
       });
       const data = await res.json();
       setResults(data.jobs || []);
@@ -62,13 +73,20 @@ export default function Dashboard({ user, onLogout }) {
   const [results, setResults] = useState([]);
 
   const sendChat = async () => {
-    if (!chatInput.trim() || isThinking) return; // Don't send if thinking
-    setIsThinking(true);
+    if (!chatInput.trim()) return; // Allow queuing even when thinking
+    
     const msg = chatInput;
     setChatInput('');
 
     // Add user message immediately
     setChat((c) => [...c, { role: 'user', content: msg }]);
+
+    // If already thinking, queue the message (don't send yet)
+    if (isThinking) {
+      return;
+    }
+
+    setIsThinking(true);
 
     try {
       const res = await apiFetch('/api/chat', {
@@ -229,20 +247,26 @@ export default function Dashboard({ user, onLogout }) {
         {/* Discover Tab */}
         {tab === 'discover' && (
           <div className="space-y-4">
-            <div className={`${card} p-4`}>
-              <h2 className="text-lg font-semibold mb-3">Discover jobs</h2>
+            <div className={`${card} p-5`}>
+              <h2 className="text-lg font-semibold mb-3">Discover Jobs</h2>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
-                  value={chatInput}
+                  value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && discover()}
                   placeholder="Company (e.g. Microsoft)"
-                  className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                />
+                <input
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Location (optional)"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
                 <button
                   onClick={discover}
                   disabled={loading}
-                  className="px-4 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium disabled:opacity-50 transition-colors"
                 >
                   {loading ? 'Searching…' : 'Search'}
                 </button>
@@ -251,14 +275,14 @@ export default function Dashboard({ user, onLogout }) {
             {results.length > 0 && (
               <div className={`${card} divide-y divide-gray-200`}>
                 {results.map((j) => (
-                  <div key={j.id} className="p-3 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium truncate">{j.title}</p>
-                      <p className="text-xs text-gray-500 truncate">{j.company} · {j.location}</p>
+                  <div key={j.id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{j.title}</p>
+                      <p className="text-xs text-gray-500 truncate mt-0.5">{j.company} · {j.location}</p>
                     </div>
                     <button
                       onClick={() => setTab('jobs')}
-                      className="text-sm px-3 py-1.5 rounded-lg bg-gray-700 hover:bg-gray-600 shrink-0"
+                      className="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium shrink-0 transition-colors"
                     >
                       Apply
                     </button>
@@ -271,15 +295,18 @@ export default function Dashboard({ user, onLogout }) {
 
         {/* Chat Tab - Fully Responsive & Usable */}
         {tab === 'chat' && (
-          <div className={`${card} flex flex-col h-screen`}>
+          <div className={`${card} flex flex-col`} style={{ height: 'calc(100vh - 200px)', minHeight: '400px' }}>
             {/* Chat Area with auto-scroll */}
             <div
               ref={chatRef}
-              className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-end:scrollbar-thumb-color-blue-500 scrollbar-end:scrollbar-thumb-rounded-full"
+              className="flex-1 overflow-y-auto p-4 space-y-3"
               style={{ scrollBehavior: 'smooth' }}
             >
               {chat.length === 0 && (
-                <p className="text-center text-gray-500 text-sm py-8">Ask anything about your job search.</p>
+                <div className="text-center text-gray-500 text-sm py-8">
+                  <p className="mb-2">Ask anything about your job search.</p>
+                  <p className="text-xs text-gray-400">Try: "Find Microsoft jobs in Noida" or "Apply to 3 backend roles"</p>
+                </div>
               )}
               {chat.map((m, i) => (
                 <div
@@ -287,10 +314,10 @@ export default function Dashboard({ user, onLogout }) {
                   className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} mb-3`}
                 >
                   <div
-                    className={`max-w-[90%] px-3.5 py-2 rounded-2xl text-sm ${
-                      m.role === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-100'
-                    } ${
-                      m.role === 'user' ? 'self-end' : 'self-start'
+                    className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                      m.role === 'user' 
+                        ? 'bg-blue-600 text-white rounded-br-md' 
+                        : 'bg-gray-100 text-gray-900 rounded-bl-md border border-gray-200'
                     }`}
                   >
                     {m.content}
@@ -301,11 +328,11 @@ export default function Dashboard({ user, onLogout }) {
               {/* Typing indicator when agent is thinking */}
               {isThinking && (
                 <div className="flex items-start text-sm text-gray-500">
-                  <div className="bg-gray-800 text-gray-100 rounded-2xl px-3 py-1.5 self-start max-w-[90%]">
-                    <div className="flex gap-2">
-                      <span className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" />
-                      <span className="w-3 h-2 rounded-full bg-gray-400 animate-bounce" />
-                      <span className="w-4 h-2 rounded-full bg-gray-400 animate-bounce" />
+                  <div className="bg-gray-100 border border-gray-200 rounded-2xl px-4 py-3 self-start max-w-[85%] rounded-bl-md">
+                    <div className="flex gap-1.5 items-center">
+                      <span className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 </div>
@@ -313,24 +340,44 @@ export default function Dashboard({ user, onLogout }) {
             </div>
 
             {/* Input Area - ALWAYS visible, never blocks the chat */}
-            <div className="border-t border-gray-200 p-3 flex gap-2">
-              <input
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && sendChat()}
-                placeholder="Message…"
-                className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-                disabled={isThinking}
-                aria-label="Chat input"
-              />
-              <button
-                onClick={sendChat}
-                className="px-4 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
-                disabled={isThinking}
-                aria-label="Send message"
-              >
-                Send
-              </button>
+            <div className="border-t border-gray-200 p-3 bg-white">
+              <div className="flex gap-2 items-end">
+                {/* Model Selector */}
+                <select
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  aria-label="Select AI model"
+                >
+                  <option value="gemini">Gemini</option>
+                  <option value="claude">Claude</option>
+                  <option value="gpt4">GPT-4</option>
+                </select>
+                
+                {/* Message Input */}
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      sendChat();
+                    }
+                  }}
+                  placeholder="Message… (queue multiple messages)"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  aria-label="Chat input"
+                />
+                
+                {/* Send Button */}
+                <button
+                  onClick={sendChat}
+                  className="px-4 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                  aria-label="Send message"
+                >
+                  Send
+                </button>
+              </div>
             </div>
           </div>
         )}
