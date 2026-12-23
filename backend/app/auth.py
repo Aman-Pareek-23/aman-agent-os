@@ -119,8 +119,8 @@ def init_db():
     cursor.execute("SELECT id FROM users WHERE email = ?", (ADMIN_EMAIL,))
     if not cursor.fetchone():
         cursor.execute(
-            "INSERT INTO users (email, password_hash, role, full_name) VALUES (?, ?, ?, ?)",
-            (ADMIN_EMAIL, ADMIN_PASSWORD_HASH, "admin", "Aman Pareek")
+            "INSERT INTO users (username, email, password_hash, role, full_name) VALUES (?, ?, ?, ?, ?)",
+            (ADMIN_EMAIL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, "admin", "Aman Pareek")
         )
 
     conn.commit()
@@ -189,8 +189,8 @@ def register_user(email: str, password: str, full_name: str = "") -> dict:
         raise ValueError("Email already registered")
 
     cursor.execute(
-        "INSERT INTO users (email, password_hash, role, full_name) VALUES (?, ?, ?, ?)",
-        (email, _hash_pw(password), "user", full_name)
+        "INSERT INTO users (username, email, password_hash, role, full_name) VALUES (?, ?, ?, ?, ?)",
+        (email, email, _hash_pw(password), "user", full_name)
     )
     user_id = cursor.lastrowid
     conn.commit()
