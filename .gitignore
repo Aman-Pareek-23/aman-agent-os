@@ -1,2 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
 
+# Node
+node_modules/
+frontend/node_modules/
+
+# Database (keep schema, not data)
+data/jobs.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# Environment
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+job_log.txt
+
+# Vercel
+.vercel
+
+# Cloudflare tunnel binary
+cloudflared
+
+# MCP config (contains secrets)
 .mcp.json
