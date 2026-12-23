@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "processed": 1,
+  "results": [
+    {
+      "ok": true,
+      "engine": "playwright_extension_mcp",
+      "url": "https://apply.careers.microsoft.com/careers/apply?pid=1970393557113347",
+      "title": "Submit application for Software Engineering",
+      "sso_triggered": true,
+      "fill_log": {
+        "location": "India, Multiple Locations, Multiple Locations",
+        "combos": [],
+        "radios": 0,
+        "checkboxes": 3
+      },
+      "ready_to_submit": true,
+      "submitted": false,
+      "confirm_msg": "",
+      "screenshot": "/Users/amanpareek/Desktop/job-apply-agent/data/proofs/20261222_215315_371_Microsoft_filled.png",
+      "job_id": 371,
+      "company": "Microsoft",
+      "job_title": "Software Engineering",
+      "location": "India, Multiple Locations, Multiple Locations; India, Karnataka, Bangalore; India, Telangana, Hyderabad",
+      "ats_vendor": "eightfold"
+    }
+  ]
+}

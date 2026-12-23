@@ -1,0 +1,4 @@
+usage: job_engine.py [-h]
+                     {sync,list,show,login,apply,fill-current,ensure-chrome,auto-apply,discover,discover-linkedin,autopilot,search,status,mark,block-company,learn}
+                     ...
+job_engine.py: error: unrecognized arguments: --submit

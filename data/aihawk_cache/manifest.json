@@ -1,0 +1,1700 @@
+{
+ "schema": 3,
+ "built_at": "2026-11-26T01:04:02+00:00",
+ "rows_in": 18799561,
+ "rows_out": 5659715,
+ "seconds": 1158,
+ "columns": [
+  "url",
+  "title",
+  "company",
+  "location",
+  "country",
+  "posted_at",
+  "description"
+ ],
+ "chunks": [
+  {
+   "name": "jobs_0.parquet",
+   "bytes": 30696402,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-26T00:54:24.765126",
+   "oldest": "2026-11-25T08:31:35"
+  },
+  {
+   "name": "jobs_1.parquet",
+   "bytes": 24894691,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-25T08:31:33.875000",
+   "oldest": "2026-11-25T00:00:00"
+  },
+  {
+   "name": "jobs_2.parquet",
+   "bytes": 31020677,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-25T00:00:00",
+   "oldest": "2026-11-24T20:39:57.713174"
+  },
+  {
+   "name": "jobs_3.parquet",
+   "bytes": 31164470,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T20:39:57.713174",
+   "oldest": "2026-11-24T15:48:02"
+  },
+  {
+   "name": "jobs_4.parquet",
+   "bytes": 22516298,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T15:48:02",
+   "oldest": "2026-11-24T12:34:13"
+  },
+  {
+   "name": "jobs_5.parquet",
+   "bytes": 27648393,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T12:34:13",
+   "oldest": "2026-11-24T03:31:00"
+  },
+  {
+   "name": "jobs_6.parquet",
+   "bytes": 24072543,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T03:31:00",
+   "oldest": "2026-11-24T00:00:00"
+  },
+  {
+   "name": "jobs_7.parquet",
+   "bytes": 34861238,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T00:00:00",
+   "oldest": "2026-11-24T00:00:00"
+  },
+  {
+   "name": "jobs_8.parquet",
+   "bytes": 29012873,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-24T00:00:00",
+   "oldest": "2026-11-23T16:03:00"
+  },
+  {
+   "name": "jobs_9.parquet",
+   "bytes": 29627607,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-23T16:03:00",
+   "oldest": "2026-11-23T07:00:51"
+  },
+  {
+   "name": "jobs_10.parquet",
+   "bytes": 23777067,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-23T07:00:49",
+   "oldest": "2026-11-23T00:00:00"
+  },
+  {
+   "name": "jobs_11.parquet",
+   "bytes": 32289474,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-23T00:00:00",
+   "oldest": "2026-11-23T00:00:00"
+  },
+  {
+   "name": "jobs_12.parquet",
+   "bytes": 22468460,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-23T00:00:00",
+   "oldest": "2026-11-22T20:36:38.270140"
+  },
+  {
+   "name": "jobs_13.parquet",
+   "bytes": 25893156,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-22T20:36:38.270140",
+   "oldest": "2026-11-22T05:33:57.924138"
+  },
+  {
+   "name": "jobs_14.parquet",
+   "bytes": 20871967,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-22T05:33:57.924138",
+   "oldest": "2026-11-21T20:42:54.995644"
+  },
+  {
+   "name": "jobs_15.parquet",
+   "bytes": 20212280,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-21T20:42:54.995644",
+   "oldest": "2026-11-21T20:42:54.995644"
+  },
+  {
+   "name": "jobs_16.parquet",
+   "bytes": 23915467,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-21T20:42:54.995644",
+   "oldest": "2026-11-21T03:13:52.788000"
+  },
+  {
+   "name": "jobs_17.parquet",
+   "bytes": 22368141,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-21T03:13:52.785000",
+   "oldest": "2026-11-20T21:35:27.768000"
+  },
+  {
+   "name": "jobs_18.parquet",
+   "bytes": 31783932,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T21:35:23.424000",
+   "oldest": "2026-11-20T14:37:06.204158"
+  },
+  {
+   "name": "jobs_19.parquet",
+   "bytes": 29953635,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T14:37:05",
+   "oldest": "2026-11-20T10:36:29.706828"
+  },
+  {
+   "name": "jobs_20.parquet",
+   "bytes": 25230365,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T10:36:29.706828",
+   "oldest": "2026-11-20T10:28:02"
+  },
+  {
+   "name": "jobs_21.parquet",
+   "bytes": 23665443,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T10:28:00.233000",
+   "oldest": "2026-11-20T04:24:00"
+  },
+  {
+   "name": "jobs_22.parquet",
+   "bytes": 23770714,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T04:24:00",
+   "oldest": "2026-11-20T00:00:00"
+  },
+  {
+   "name": "jobs_23.parquet",
+   "bytes": 32196839,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-20T00:00:00",
+   "oldest": "2026-11-19T22:24:46.813000"
+  },
+  {
+   "name": "jobs_24.parquet",
+   "bytes": 32921124,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T22:24:46.805000",
+   "oldest": "2026-11-19T13:51:33"
+  },
+  {
+   "name": "jobs_25.parquet",
+   "bytes": 29993171,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T13:51:33",
+   "oldest": "2026-11-19T05:31:32.111113"
+  },
+  {
+   "name": "jobs_26.parquet",
+   "bytes": 20926654,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T05:31:32.111113",
+   "oldest": "2026-11-19T00:52:53.291449"
+  },
+  {
+   "name": "jobs_27.parquet",
+   "bytes": 18944087,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T00:52:53.291449",
+   "oldest": "2026-11-19T00:52:53.291449"
+  },
+  {
+   "name": "jobs_28.parquet",
+   "bytes": 19712458,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T00:52:53.291449",
+   "oldest": "2026-11-19T00:00:00"
+  },
+  {
+   "name": "jobs_29.parquet",
+   "bytes": 29407031,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T00:00:00",
+   "oldest": "2026-11-19T00:00:00"
+  },
+  {
+   "name": "jobs_30.parquet",
+   "bytes": 28400573,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-19T00:00:00",
+   "oldest": "2026-11-18T15:36:33.727787"
+  },
+  {
+   "name": "jobs_31.parquet",
+   "bytes": 34162853,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-18T15:36:33.727787",
+   "oldest": "2026-11-18T10:08:22"
+  },
+  {
+   "name": "jobs_32.parquet",
+   "bytes": 26748347,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-18T10:08:22",
+   "oldest": "2026-11-18T01:45:02.541000"
+  },
+  {
+   "name": "jobs_33.parquet",
+   "bytes": 27452275,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-18T01:45:00",
+   "oldest": "2026-11-18T00:00:00"
+  },
+  {
+   "name": "jobs_34.parquet",
+   "bytes": 27784904,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-18T00:00:00",
+   "oldest": "2026-11-17T20:32:45.596963"
+  },
+  {
+   "name": "jobs_35.parquet",
+   "bytes": 14670710,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T20:32:45.596963",
+   "oldest": "2026-11-17T20:32:45.596963"
+  },
+  {
+   "name": "jobs_36.parquet",
+   "bytes": 21424107,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T20:32:45.596963",
+   "oldest": "2026-11-17T20:32:45.596963"
+  },
+  {
+   "name": "jobs_37.parquet",
+   "bytes": 20011740,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T20:32:45.596963",
+   "oldest": "2026-11-17T20:32:45.596963"
+  },
+  {
+   "name": "jobs_38.parquet",
+   "bytes": 27575106,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T20:32:45.596963",
+   "oldest": "2026-11-17T20:32:45.596963"
+  },
+  {
+   "name": "jobs_39.parquet",
+   "bytes": 33764695,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T20:32:45.596963",
+   "oldest": "2026-11-17T12:15:20.841000"
+  },
+  {
+   "name": "jobs_40.parquet",
+   "bytes": 27040150,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T12:15:20.839000",
+   "oldest": "2026-11-17T03:12:44.867000"
+  },
+  {
+   "name": "jobs_41.parquet",
+   "bytes": 18055848,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T03:12:44.866000",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_42.parquet",
+   "bytes": 21008715,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_43.parquet",
+   "bytes": 24873886,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_44.parquet",
+   "bytes": 25460138,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_45.parquet",
+   "bytes": 18831166,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_46.parquet",
+   "bytes": 23631478,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_47.parquet",
+   "bytes": 13276137,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_48.parquet",
+   "bytes": 24794564,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_49.parquet",
+   "bytes": 21247083,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_50.parquet",
+   "bytes": 25675267,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_51.parquet",
+   "bytes": 24115623,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_52.parquet",
+   "bytes": 24183085,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "jobs_53.parquet",
+   "bytes": 19964751,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:00:00"
+  },
+  {
+   "name": "jobs_54.parquet",
+   "bytes": 29595192,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-17T00:00:00",
+   "oldest": "2026-11-16T23:11:52.787000"
+  },
+  {
+   "name": "jobs_55.parquet",
+   "bytes": 25051682,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T23:11:52.770000",
+   "oldest": "2026-11-16T21:06:52.737943"
+  },
+  {
+   "name": "jobs_56.parquet",
+   "bytes": 22443673,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T21:06:52.737943",
+   "oldest": "2026-11-16T21:06:52.737943"
+  },
+  {
+   "name": "jobs_57.parquet",
+   "bytes": 25056569,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T21:06:52.737943",
+   "oldest": "2026-11-16T21:06:52.737943"
+  },
+  {
+   "name": "jobs_58.parquet",
+   "bytes": 25238681,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T21:06:52.737943",
+   "oldest": "2026-11-16T21:06:52.737943"
+  },
+  {
+   "name": "jobs_59.parquet",
+   "bytes": 30177245,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T21:06:52.737943",
+   "oldest": "2026-11-16T17:07:46.791000"
+  },
+  {
+   "name": "jobs_60.parquet",
+   "bytes": 29990758,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T17:07:45.056000",
+   "oldest": "2026-11-16T03:13:24.130000"
+  },
+  {
+   "name": "jobs_61.parquet",
+   "bytes": 27303330,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T03:13:24.126000",
+   "oldest": "2026-11-16T00:00:00"
+  },
+  {
+   "name": "jobs_62.parquet",
+   "bytes": 23436168,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-16T00:00:00",
+   "oldest": "2026-11-14T03:13:54.152000"
+  },
+  {
+   "name": "jobs_63.parquet",
+   "bytes": 27524034,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-14T03:13:54.151000",
+   "oldest": "2026-11-13T13:58:06"
+  },
+  {
+   "name": "jobs_64.parquet",
+   "bytes": 20405231,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-13T13:58:05",
+   "oldest": "2026-11-13T05:32:49.735159"
+  },
+  {
+   "name": "jobs_65.parquet",
+   "bytes": 24608305,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-13T05:32:49.735159",
+   "oldest": "2026-11-13T00:00:00"
+  },
+  {
+   "name": "jobs_66.parquet",
+   "bytes": 30413632,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-13T00:00:00",
+   "oldest": "2026-11-12T15:33:46.119094"
+  },
+  {
+   "name": "jobs_67.parquet",
+   "bytes": 33326909,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-12T15:33:46.119094",
+   "oldest": "2026-11-12T06:23:49.385000"
+  },
+  {
+   "name": "jobs_68.parquet",
+   "bytes": 25790637,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-12T06:23:36",
+   "oldest": "2026-11-12T00:00:00"
+  },
+  {
+   "name": "jobs_69.parquet",
+   "bytes": 30191141,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-12T00:00:00",
+   "oldest": "2026-11-11T15:49:43.050476"
+  },
+  {
+   "name": "jobs_70.parquet",
+   "bytes": 14382679,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-11T15:49:43.050476",
+   "oldest": "2026-11-11T15:49:43.050476"
+  },
+  {
+   "name": "jobs_71.parquet",
+   "bytes": 29639701,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-11T15:49:43.050476",
+   "oldest": "2026-11-11T03:13:38.315000"
+  },
+  {
+   "name": "jobs_72.parquet",
+   "bytes": 27998269,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-11T03:13:38.313000",
+   "oldest": "2026-11-10T23:02:45.287000"
+  },
+  {
+   "name": "jobs_73.parquet",
+   "bytes": 32896874,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-10T23:02:45.280000",
+   "oldest": "2026-11-10T13:10:03"
+  },
+  {
+   "name": "jobs_74.parquet",
+   "bytes": 27240857,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-10T13:10:00.280000",
+   "oldest": "2026-11-10T00:50:00.799256"
+  },
+  {
+   "name": "jobs_75.parquet",
+   "bytes": 28586673,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-10T00:50:00.799256",
+   "oldest": "2026-11-09T23:05:26.163000"
+  },
+  {
+   "name": "jobs_76.parquet",
+   "bytes": 31017539,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-09T23:05:25.975000",
+   "oldest": "2026-11-09T09:12:10"
+  },
+  {
+   "name": "jobs_77.parquet",
+   "bytes": 26192049,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-09T09:12:08.254000",
+   "oldest": "2026-11-09T00:00:00"
+  },
+  {
+   "name": "jobs_78.parquet",
+   "bytes": 19456823,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-09T00:00:00",
+   "oldest": "2026-11-07T00:00:00"
+  },
+  {
+   "name": "jobs_79.parquet",
+   "bytes": 30766653,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-07T00:00:00",
+   "oldest": "2026-11-06T09:27:38.248000"
+  },
+  {
+   "name": "jobs_80.parquet",
+   "bytes": 27957925,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-06T09:27:38",
+   "oldest": "2026-11-05T23:36:26"
+  },
+  {
+   "name": "jobs_81.parquet",
+   "bytes": 30406644,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-05T23:36:25",
+   "oldest": "2026-11-05T09:22:00"
+  },
+  {
+   "name": "jobs_82.parquet",
+   "bytes": 27892599,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-05T09:22:00",
+   "oldest": "2026-11-05T00:00:00"
+  },
+  {
+   "name": "jobs_83.parquet",
+   "bytes": 32391684,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-05T00:00:00",
+   "oldest": "2026-11-04T09:23:39"
+  },
+  {
+   "name": "jobs_84.parquet",
+   "bytes": 28607886,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-04T09:23:39",
+   "oldest": "2026-11-03T23:50:00"
+  },
+  {
+   "name": "jobs_85.parquet",
+   "bytes": 30217594,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-03T23:49:57.832000",
+   "oldest": "2026-11-03T09:21:55"
+  },
+  {
+   "name": "jobs_86.parquet",
+   "bytes": 25646783,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-03T09:21:55",
+   "oldest": "2026-11-03T00:00:00"
+  },
+  {
+   "name": "jobs_87.parquet",
+   "bytes": 25618200,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-03T00:00:00",
+   "oldest": "2026-11-02T14:11:43"
+  },
+  {
+   "name": "jobs_88.parquet",
+   "bytes": 27765268,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-02T14:11:41",
+   "oldest": "2026-11-02T00:00:00"
+  },
+  {
+   "name": "jobs_89.parquet",
+   "bytes": 25453474,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-11-02T00:00:00",
+   "oldest": "2026-10-31T00:00:00"
+  },
+  {
+   "name": "jobs_90.parquet",
+   "bytes": 29312922,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-10-31T00:00:00",
+   "oldest": "2026-10-30T03:14:07.398000"
+  },
+  {
+   "name": "jobs_91.parquet",
+   "bytes": 30164619,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-10-30T03:14:07.381000",
+   "oldest": "2026-10-29T17:34:02"
+  },
+  {
+   "name": "jobs_92.parquet",
+   "bytes": 31379720,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-10-29T17:34:02",
+   "oldest": "2026-10-29T00:00:00"
+  },
+  {
+   "name": "jobs_93.parquet",
+   "bytes": 32572627,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-10-29T00:00:00",
+   "oldest": "2026-10-28T10:06:16"
+  },
+  {
+   "name": "jobs_94.parquet",
+   "bytes": 28608028,
+   "rows": 50000,
+   "titles_only": false,
+   "newest": "2026-10-28T10:06:16",
+   "oldest": "2026-10-27T23:04:25.392000"
+  },
+  {
+   "name": "jobs_95.parquet",
+   "bytes": 31273366,
+   "rows": 49953,
+   "titles_only": false,
+   "newest": "2026-10-27T23:04:25.343000",
+   "oldest": "2026-10-27T00:54:38.735000"
+  },
+  {
+   "name": "titles_0.parquet",
+   "bytes": 1647498,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-26T00:54:24.765126",
+   "oldest": "2026-11-25T00:00:00"
+  },
+  {
+   "name": "titles_1.parquet",
+   "bytes": 1707958,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-25T00:00:00",
+   "oldest": "2026-11-23T20:35:11.290770"
+  },
+  {
+   "name": "titles_2.parquet",
+   "bytes": 1532414,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-23T20:35:11.290770",
+   "oldest": "2026-11-21T10:34:17.791741"
+  },
+  {
+   "name": "titles_3.parquet",
+   "bytes": 1381125,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-21T10:34:17.791741",
+   "oldest": "2026-11-20T10:36:29.706828"
+  },
+  {
+   "name": "titles_4.parquet",
+   "bytes": 1577983,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-20T10:36:29.706828",
+   "oldest": "2026-11-19T03:13:59.491000"
+  },
+  {
+   "name": "titles_5.parquet",
+   "bytes": 1818107,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-19T03:13:56.939000",
+   "oldest": "2026-11-18T05:31:31.122740"
+  },
+  {
+   "name": "titles_6.parquet",
+   "bytes": 1369484,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-18T05:31:31.122740",
+   "oldest": "2026-11-17T17:00:51"
+  },
+  {
+   "name": "titles_7.parquet",
+   "bytes": 1255562,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-17T17:00:37",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "titles_8.parquet",
+   "bytes": 1367165,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-17T00:53:22.373351"
+  },
+  {
+   "name": "titles_9.parquet",
+   "bytes": 1610845,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-17T00:53:22.373351",
+   "oldest": "2026-11-16T21:06:52.737943"
+  },
+  {
+   "name": "titles_10.parquet",
+   "bytes": 1695494,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-16T21:06:52.737943",
+   "oldest": "2026-11-13T21:11:38.797000"
+  },
+  {
+   "name": "titles_11.parquet",
+   "bytes": 1685581,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-13T21:11:10.241000",
+   "oldest": "2026-11-12T05:36:22.821001"
+  },
+  {
+   "name": "titles_12.parquet",
+   "bytes": 1772481,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-12T05:36:22.821001",
+   "oldest": "2026-11-10T00:00:00"
+  },
+  {
+   "name": "titles_13.parquet",
+   "bytes": 1813684,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-10T00:00:00",
+   "oldest": "2026-11-05T11:38:00"
+  },
+  {
+   "name": "titles_14.parquet",
+   "bytes": 1887156,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-05T11:36:55.141000",
+   "oldest": "2026-11-03T00:00:00"
+  },
+  {
+   "name": "titles_15.parquet",
+   "bytes": 1795980,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-11-03T00:00:00",
+   "oldest": "2026-10-30T00:00:00"
+  },
+  {
+   "name": "titles_16.parquet",
+   "bytes": 1733143,
+   "rows": 50000,
+   "titles_only": true,
+   "newest": "2026-10-30T00:00:00",
+   "oldest": "2026-10-28T00:00:00"
+  },
+  {
+   "name": "titles_17.parquet",
+   "bytes": 465877,
+   "rows": 9762,
+   "titles_only": true,
+   "newest": "2026-10-28T00:00:00",
+   "oldest": "2026-10-27T00:55:00"
+  }
+ ],
+ "first_seen": 2,
+ "sources": [
+  {
+   "name": "jobhive",
+   "home": "https://github.com/kalil0321/ats-scrapers",
+   "license": "not stated",
+   "rows": 8590765,
+   "seconds": 27,
+   "reused": true
+  },
+  {
+   "name": "riley",
+   "home": "https://github.com/Riley-Dorrington/job-board-aggregator",
+   "license": "MIT (code)",
+   "rows": 481795,
+   "seconds": 3
+  },
+  {
+   "name": "rolebase",
+   "home": "https://github.com/chandranshB/roleBase",
+   "license": "AGPL-3.0",
+   "rows": 4434748,
+   "seconds": 121
+  },
+  {
+   "name": "scholarweave",
+   "home": "https://huggingface.co/datasets/scholarweave/Jobs-Dataset-v2",
+   "license": "Apache-2.0",
+   "rows": 1637649,
+   "seconds": 8,
+   "reused": true
+  },
+  {
+   "name": "headcount-pay",
+   "home": "https://huggingface.co/datasets/HeadcountLabs/pay-transparency-jobs",
+   "license": "ODbL",
+   "rows": 3145181,
+   "seconds": 2,
+   "reused": true
+  },
+  {
+   "name": "headcount-tech",
+   "home": "https://huggingface.co/datasets/HeadcountLabs/tech-jobs",
+   "license": "ODbL",
+   "rows": 300257,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "headcount-remote",
+   "home": "https://huggingface.co/datasets/HeadcountLabs/remote-jobs",
+   "license": "ODbL",
+   "rows": 185583,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "headcount-internships",
+   "home": "https://huggingface.co/datasets/HeadcountLabs/internships",
+   "license": "ODbL",
+   "rows": 149932,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "headcount-healthcare",
+   "home": "https://huggingface.co/datasets/HeadcountLabs/healthcare-jobs",
+   "license": "ODbL",
+   "rows": 729396,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "eu-tech-jobs",
+   "home": "https://huggingface.co/datasets/Aramente/eu-tech-jobs",
+   "license": "CC-BY-4.0",
+   "rows": 14776,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "minmaxxxer",
+   "home": "https://huggingface.co/datasets/minmaxxxer/job-postings-with-salaries",
+   "license": "research use, no republishing as listings",
+   "rows": 6039,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "lookin4jobs",
+   "home": "https://github.com/lookin4jobs/open-jobs-data",
+   "license": "MIT (code)",
+   "rows": 41639,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "conorscode",
+   "home": "https://github.com/ConorsCode/open-jobs-data",
+   "license": "MIT (code)",
+   "rows": 37621,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "fecklesspleb",
+   "home": "https://github.com/fecklesspleb/ats-new-jobs-feed",
+   "license": "MIT (code)",
+   "rows": 691,
+   "seconds": 0
+  },
+  {
+   "name": "simplify-new-grad",
+   "home": "https://github.com/SimplifyJobs/New-Grad-Positions",
+   "license": "not stated",
+   "rows": 3078,
+   "seconds": 1
+  },
+  {
+   "name": "simplify-internships",
+   "home": "https://github.com/SimplifyJobs/Summer2027-Internships",
+   "license": "not stated",
+   "rows": 5095,
+   "seconds": 1
+  },
+  {
+   "name": "vanshb03-new-grad",
+   "home": "https://github.com/vanshb03/New-Grad-2027",
+   "license": "MIT",
+   "rows": 874,
+   "seconds": 0
+  },
+  {
+   "name": "vanshb03-internships",
+   "home": "https://github.com/vanshb03/Summer2026-Internships",
+   "license": "MIT",
+   "rows": 2503,
+   "seconds": 0
+  },
+  {
+   "name": "simplify-trabaho",
+   "home": "https://github.com/yanicells/SimplifyTrabaho",
+   "license": "CC0-1.0 (data), MIT (code)",
+   "rows": 27581,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "headcount-engineering-interns",
+   "home": "https://github.com/HeadcountLabs/engineering-internships",
+   "license": "ODbL",
+   "rows": 159,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "headcount-software-interns",
+   "home": "https://github.com/HeadcountLabs/software-engineering-internships",
+   "license": "ODbL",
+   "rows": 20,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "applyguy",
+   "home": "https://github.com/ApplyGuy/2027-New-Grad-Jobs",
+   "license": "not stated",
+   "rows": 207,
+   "seconds": 0
+  },
+  {
+   "name": "fde-jobs",
+   "home": "https://github.com/stephanelx88/forward-deployed-engineer-jobs",
+   "license": "CC-BY-4.0",
+   "rows": 913,
+   "seconds": 0
+  },
+  {
+   "name": "remote-india",
+   "home": "https://github.com/raghavendra81422-boop/remote-jobs-open-to-india",
+   "license": "MIT",
+   "rows": 300,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "open-apply",
+   "home": "https://huggingface.co/datasets/edwarddgao/open-apply-jobs",
+   "license": "MIT",
+   "rows": 1188071,
+   "seconds": 4,
+   "reused": true
+  },
+  {
+   "name": "shifat",
+   "home": "https://huggingface.co/datasets/Shifat2110724169/job-market-intel-corpus",
+   "license": "CC-BY-4.0",
+   "rows": 278815,
+   "seconds": 78
+  },
+  {
+   "name": "dtunkelang-paylocity",
+   "home": "https://huggingface.co/datasets/dtunkelang/jobs-demo",
+   "license": "CC-BY-4.0",
+   "rows": 888,
+   "seconds": 3
+  },
+  {
+   "name": "dtunkelang-adp",
+   "home": "https://huggingface.co/datasets/dtunkelang/jobs-demo",
+   "license": "CC-BY-4.0",
+   "rows": 959,
+   "seconds": 5
+  },
+  {
+   "name": "nexus",
+   "home": "https://huggingface.co/datasets/Yash514311/nexus-jobs",
+   "license": "MIT (tag, no card)",
+   "rows": 69305,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "weio",
+   "home": "https://huggingface.co/datasets/weio-ops/career-jobs-index",
+   "license": "other",
+   "rows": 46669,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "veritahire",
+   "home": "https://huggingface.co/datasets/VeritaHire/verified-jobs-feed-open-sample",
+   "license": "CC-BY-NC-4.0",
+   "rows": 100000,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "thejobsapi",
+   "home": "https://huggingface.co/datasets/thejobsapi/employer-career-site-jobs-us-canada-2026-11",
+   "license": "CC-BY-4.0",
+   "rows": 10000,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "cleanfeeds",
+   "home": "https://huggingface.co/datasets/cleanfeeds/tech-jobs-daily",
+   "license": "CC-BY-4.0",
+   "rows": 6858,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "jobicy",
+   "home": "https://huggingface.co/datasets/jobicy/remote-jobs",
+   "license": "jobicy terms: redistribution allowed",
+   "rows": 3076,
+   "seconds": 1
+  },
+  {
+   "name": "mauritius",
+   "home": "https://huggingface.co/datasets/goated69/mauritius-it-jobs",
+   "license": "CC-BY-4.0",
+   "rows": 10061,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "bangladeshi",
+   "home": "https://huggingface.co/datasets/swadhinbiswas/bangladeshi-jobs",
+   "license": "CC-BY-4.0",
+   "rows": 493,
+   "seconds": 1,
+   "reused": true
+  },
+  {
+   "name": "pennydata",
+   "home": "https://huggingface.co/datasets/pennydata/greenhouse-jobs-snapshot-2026-10",
+   "license": "CC0-1.0",
+   "rows": 4230,
+   "seconds": 0,
+   "reused": true
+  }
+ ],
+ "build": "jobs-20261126-010402",
+ "base_url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/builds/jobs-20261126-010402",
+ "deltas": [
+  {
+   "build": "jobs-20261110-204109",
+   "after": "jobs-20261110-153902",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261110-204109.parquet",
+   "bytes": 3741288,
+   "adds": 47482,
+   "drops": 30134
+  },
+  {
+   "build": "jobs-20261111-010336",
+   "after": "jobs-20261110-204109",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261111-010336.parquet",
+   "bytes": 70858068,
+   "adds": 81269,
+   "drops": 74763
+  },
+  {
+   "build": "jobs-20261111-054550",
+   "after": "jobs-20261111-010336",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261111-054550.parquet",
+   "bytes": 11959168,
+   "adds": 83350,
+   "drops": 65385
+  },
+  {
+   "build": "jobs-20261111-104015",
+   "after": "jobs-20261111-054550",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261111-104015.parquet",
+   "bytes": 3040256,
+   "adds": 21792,
+   "drops": 12446
+  },
+  {
+   "build": "jobs-20261111-155706",
+   "after": "jobs-20261111-104015",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261111-155706.parquet",
+   "bytes": 365921137,
+   "adds": 779743,
+   "drops": 278358
+  },
+  {
+   "build": "jobs-20261111-212745",
+   "after": "jobs-20261111-155706",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261111-212745.parquet",
+   "bytes": 2776706,
+   "adds": 24497,
+   "drops": 14791
+  },
+  {
+   "build": "jobs-20261112-010917",
+   "after": "jobs-20261111-212745",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261112-010917.parquet",
+   "bytes": 2482209,
+   "adds": 8633,
+   "drops": 40391
+  },
+  {
+   "build": "jobs-20261112-054418",
+   "after": "jobs-20261112-010917",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261112-054418.parquet",
+   "bytes": 10763435,
+   "adds": 32152,
+   "drops": 4143
+  },
+  {
+   "build": "jobs-20261112-104128",
+   "after": "jobs-20261112-054418",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261112-104128.parquet",
+   "bytes": 3087751,
+   "adds": 70363,
+   "drops": 72662
+  },
+  {
+   "build": "jobs-20261112-154004",
+   "after": "jobs-20261112-104128",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261112-154004.parquet",
+   "bytes": 379775731,
+   "adds": 866418,
+   "drops": 254028
+  },
+  {
+   "build": "jobs-20261112-203932",
+   "after": "jobs-20261112-154004",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261112-203932.parquet",
+   "bytes": 2494828,
+   "adds": 4550,
+   "drops": 1009
+  },
+  {
+   "build": "jobs-20261113-005945",
+   "after": "jobs-20261112-203932",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261113-005945.parquet",
+   "bytes": 2764793,
+   "adds": 26110,
+   "drops": 84317
+  },
+  {
+   "build": "jobs-20261113-053843",
+   "after": "jobs-20261113-005945",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261113-053843.parquet",
+   "bytes": 8041979,
+   "adds": 45514,
+   "drops": 7499
+  },
+  {
+   "build": "jobs-20261113-104128",
+   "after": "jobs-20261113-053843",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261113-104128.parquet",
+   "bytes": 2019818,
+   "adds": 19107,
+   "drops": 16250
+  },
+  {
+   "build": "jobs-20261116-211122",
+   "after": "jobs-20261113-104128",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261116-211122.parquet",
+   "bytes": 684222565,
+   "adds": 1497213,
+   "drops": 4176352
+  },
+  {
+   "build": "jobs-20261117-005838",
+   "after": "jobs-20261116-211122",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261117-005838.parquet",
+   "bytes": 338642042,
+   "adds": 1020956,
+   "drops": 41745
+  },
+  {
+   "build": "jobs-20261117-054117",
+   "after": "jobs-20261117-005838",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261117-054117.parquet",
+   "bytes": 8357190,
+   "adds": 27585,
+   "drops": 6263
+  },
+  {
+   "build": "jobs-20261117-104050",
+   "after": "jobs-20261117-054117",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261117-104050.parquet",
+   "bytes": 1805097,
+   "adds": 17200,
+   "drops": 13247
+  },
+  {
+   "build": "jobs-20261117-154154",
+   "after": "jobs-20261117-104050",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261117-154154.parquet",
+   "bytes": 31548987,
+   "adds": 86520,
+   "drops": 25328
+  },
+  {
+   "build": "jobs-20261117-204006",
+   "after": "jobs-20261117-154154",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261117-204006.parquet",
+   "bytes": 476524481,
+   "adds": 1086660,
+   "drops": 198024
+  },
+  {
+   "build": "jobs-20261118-010006",
+   "after": "jobs-20261117-204006",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261118-010006.parquet",
+   "bytes": 6251403,
+   "adds": 34947,
+   "drops": 73189
+  },
+  {
+   "build": "jobs-20261118-053711",
+   "after": "jobs-20261118-010006",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261118-053711.parquet",
+   "bytes": 9901396,
+   "adds": 23316,
+   "drops": 6105
+  },
+  {
+   "build": "jobs-20261118-104441",
+   "after": "jobs-20261118-053711",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261118-104441.parquet",
+   "bytes": 2171724,
+   "adds": 15889,
+   "drops": 18156
+  },
+  {
+   "build": "jobs-20261118-154506",
+   "after": "jobs-20261118-104441",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261118-154506.parquet",
+   "bytes": 463328842,
+   "adds": 990056,
+   "drops": 200213
+  },
+  {
+   "build": "jobs-20261118-204721",
+   "after": "jobs-20261118-154506",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261118-204721.parquet",
+   "bytes": 90942371,
+   "adds": 112811,
+   "drops": 114463
+  },
+  {
+   "build": "jobs-20261119-005923",
+   "after": "jobs-20261118-204721",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261119-005923.parquet",
+   "bytes": 163160943,
+   "adds": 477180,
+   "drops": 236548
+  },
+  {
+   "build": "jobs-20261119-053805",
+   "after": "jobs-20261119-005923",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261119-053805.parquet",
+   "bytes": 11104415,
+   "adds": 23583,
+   "drops": 9610
+  },
+  {
+   "build": "jobs-20261119-104725",
+   "after": "jobs-20261119-053805",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261119-104725.parquet",
+   "bytes": 2582648,
+   "adds": 50280,
+   "drops": 50169
+  },
+  {
+   "build": "jobs-20261119-154017",
+   "after": "jobs-20261119-104725",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261119-154017.parquet",
+   "bytes": 1402535,
+   "adds": 6603,
+   "drops": 15474
+  },
+  {
+   "build": "jobs-20261119-204516",
+   "after": "jobs-20261119-154017",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261119-204516.parquet",
+   "bytes": 150109610,
+   "adds": 233238,
+   "drops": 115412
+  },
+  {
+   "build": "jobs-20261120-010049",
+   "after": "jobs-20261119-204516",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261120-010049.parquet",
+   "bytes": 3606159,
+   "adds": 29240,
+   "drops": 95309
+  },
+  {
+   "build": "jobs-20261120-054843",
+   "after": "jobs-20261120-010049",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261120-054843.parquet",
+   "bytes": 13794556,
+   "adds": 39433,
+   "drops": 15614
+  },
+  {
+   "build": "jobs-20261120-104505",
+   "after": "jobs-20261120-054843",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261120-104505.parquet",
+   "bytes": 326778692,
+   "adds": 778552,
+   "drops": 434090
+  },
+  {
+   "build": "jobs-20261120-154301",
+   "after": "jobs-20261120-104505",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261120-154301.parquet",
+   "bytes": 26682653,
+   "adds": 74465,
+   "drops": 32979
+  },
+  {
+   "build": "jobs-20261120-204611",
+   "after": "jobs-20261120-154301",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261120-204611.parquet",
+   "bytes": 169620398,
+   "adds": 300908,
+   "drops": 89360
+  },
+  {
+   "build": "jobs-20261121-010055",
+   "after": "jobs-20261120-204611",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261121-010055.parquet",
+   "bytes": 2457986,
+   "adds": 25947,
+   "drops": 75726
+  },
+  {
+   "build": "jobs-20261121-054113",
+   "after": "jobs-20261121-010055",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261121-054113.parquet",
+   "bytes": 39003338,
+   "adds": 53385,
+   "drops": 40025
+  },
+  {
+   "build": "jobs-20261121-104223",
+   "after": "jobs-20261121-054113",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261121-104223.parquet",
+   "bytes": 3117493,
+   "adds": 43066,
+   "drops": 42660
+  },
+  {
+   "build": "jobs-20261121-154942",
+   "after": "jobs-20261121-104223",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261121-154942.parquet",
+   "bytes": 85111061,
+   "adds": 163071,
+   "drops": 70309
+  },
+  {
+   "build": "jobs-20261121-205303",
+   "after": "jobs-20261121-154942",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261121-205303.parquet",
+   "bytes": 533326849,
+   "adds": 1094756,
+   "drops": 222872
+  },
+  {
+   "build": "jobs-20261122-011141",
+   "after": "jobs-20261121-205303",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261122-011141.parquet",
+   "bytes": 2505381,
+   "adds": 5244,
+   "drops": 58916
+  },
+  {
+   "build": "jobs-20261122-054213",
+   "after": "jobs-20261122-011141",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261122-054213.parquet",
+   "bytes": 7176746,
+   "adds": 20520,
+   "drops": 14846
+  },
+  {
+   "build": "jobs-20261122-104541",
+   "after": "jobs-20261122-054213",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261122-104541.parquet",
+   "bytes": 2393324,
+   "adds": 11217,
+   "drops": 17854
+  },
+  {
+   "build": "jobs-20261122-204723",
+   "after": "jobs-20261122-104541",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261122-204723.parquet",
+   "bytes": 907028564,
+   "adds": 1915333,
+   "drops": 208057
+  },
+  {
+   "build": "jobs-20261123-010716",
+   "after": "jobs-20261122-204723",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261123-010716.parquet",
+   "bytes": 1504543,
+   "adds": 3602,
+   "drops": 27485
+  },
+  {
+   "build": "jobs-20261123-054718",
+   "after": "jobs-20261123-010716",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261123-054718.parquet",
+   "bytes": 11750239,
+   "adds": 21146,
+   "drops": 10317
+  },
+  {
+   "build": "jobs-20261123-104449",
+   "after": "jobs-20261123-054718",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261123-104449.parquet",
+   "bytes": 2202017,
+   "adds": 12905,
+   "drops": 11612
+  },
+  {
+   "build": "jobs-20261123-154637",
+   "after": "jobs-20261123-104449",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261123-154637.parquet",
+   "bytes": 19030438,
+   "adds": 54158,
+   "drops": 11644
+  },
+  {
+   "build": "jobs-20261123-204532",
+   "after": "jobs-20261123-154637",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261123-204532.parquet",
+   "bytes": 51873713,
+   "adds": 95770,
+   "drops": 34929
+  },
+  {
+   "build": "jobs-20261124-005836",
+   "after": "jobs-20261123-204532",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261124-005836.parquet",
+   "bytes": 4190429,
+   "adds": 36674,
+   "drops": 38640
+  },
+  {
+   "build": "jobs-20261124-054019",
+   "after": "jobs-20261124-005836",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261124-054019.parquet",
+   "bytes": 7508809,
+   "adds": 21127,
+   "drops": 2696
+  },
+  {
+   "build": "jobs-20261124-104351",
+   "after": "jobs-20261124-054019",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261124-104351.parquet",
+   "bytes": 2245575,
+   "adds": 4781,
+   "drops": 966
+  },
+  {
+   "build": "jobs-20261124-154424",
+   "after": "jobs-20261124-104351",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261124-154424.parquet",
+   "bytes": 307508,
+   "adds": 651,
+   "drops": 1386
+  },
+  {
+   "build": "jobs-20261124-205203",
+   "after": "jobs-20261124-154424",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261124-205203.parquet",
+   "bytes": 259747386,
+   "adds": 581105,
+   "drops": 362206
+  },
+  {
+   "build": "jobs-20261125-010529",
+   "after": "jobs-20261124-205203",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261125-010529.parquet",
+   "bytes": 3090924,
+   "adds": 33653,
+   "drops": 67875
+  },
+  {
+   "build": "jobs-20261125-054242",
+   "after": "jobs-20261125-010529",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261125-054242.parquet",
+   "bytes": 6483388,
+   "adds": 16585,
+   "drops": 5404
+  },
+  {
+   "build": "jobs-20261125-104741",
+   "after": "jobs-20261125-054242",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261125-104741.parquet",
+   "bytes": 3523745,
+   "adds": 54972,
+   "drops": 20696
+  },
+  {
+   "build": "jobs-20261125-155020",
+   "after": "jobs-20261125-104741",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261125-155020.parquet",
+   "bytes": 624993,
+   "adds": 671,
+   "drops": 15413
+  },
+  {
+   "build": "jobs-20261125-204100",
+   "after": "jobs-20261125-155020",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261125-204100.parquet",
+   "bytes": 384416923,
+   "adds": 698843,
+   "drops": 287794
+  },
+  {
+   "build": "jobs-20261126-010402",
+   "after": "jobs-20261125-204100",
+   "url": "https://huggingface.co/datasets/feder-cr/jobs/resolve/main/library/deltas/delta-jobs-20261126-010402.parquet",
+   "bytes": 3617055,
+   "adds": 32079,
+   "drops": 72880
+  }
+ ]
+}

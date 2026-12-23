@@ -1,131 +1,77 @@
-# Universal Local Mac + Chrome AI Agent OS
+# Universal Job Apply Agent Workspace (Live Chrome Extension + AIHawk + Playwright MCP)
 
-You are running locally on Aman Pareek's **24 GB Apple M6 Mac mini** via **Ollama MLX** + **Claude Code**, equipped with deterministic Python engines and universal MCP servers.
+You are running locally on Aman Pareek's Mac via **Claude Code + Ollama (`qwen3.5:9b-32k`)**.
 
-## Golden Rule: SDE-3 → SDE-2 → SDE-1 Engineering Hierarchy
-- **SDE-3 (Frontier Cloud Architect — Antigravity / Claude Pro / Gemini):** Designs architecture, writes `SPEC.md`/`TASK.md` + acceptance tests, reviews diffs, fixes subtle edge cases, teaches rules into `CLAUDE.md` & `local-memory`.
-- **SDE-2 (You — Local Mac M6 Builder: `qwen3.6:27b-coding` via `--coder` or `qwen3.5:9b-32k` via `--fast`):** Implement features, edit code, run tests until green, and answer novel questions (`smart_answerer.py`) for $0 local tokens. Full workflow: `/Users/amanpareek/Desktop/local-agent/SDE_WORKFLOW.md` (`sde2-worker` CLI available globally in `~/.local/bin/sde2-worker`).
-- **SDE-1 (Deterministic Scripts — Zero LLM Cost):** Never guess or loop when a deterministic local script already exists! Call the dedicated Python/JS CLIs via Bash (`job_engine.py`, `autofill_universal.js`, `video_engine.py`, `pytest`, `npm test`), and keep responses concise so context never thrashes.
+## ⚡ AUTONOMOUS SCRIPT-FIRST ARCHITECTURE (ALWAYS DO THIS FIRST!)
+**NEVER manually browse or click 30 fields via Playwright MCP!** Run **ONE single `Bash` shell command** — it handles live India job discovery, autonomous login (SSO / Keychain / Workday Signup / Gmail OTP), full autofill + Workday structured resume, live DuckDuckGo web research + fast AI answers for ANY unknown custom question, 6-point India-only safety gate, **automatic submission without asking**, proof screenshots, and `data/applications_report.md`:
 
-## Available Capabilities & Engines
+| What Aman asks | Run THIS single `Bash` command immediately |
+| :--- | :--- |
+| *"Apply to 5 India backend jobs"* | `./job_engine.py autopilot --count 5 --discover` |
+| *"Apply to 5 zero-login India jobs"* | `./job_engine.py autopilot --count 5 --no-login-only --discover` |
+| *"Apply to `<Company>`"* (e.g. Oracle, Stripe, Walmart, Microsoft, PhonePe, Flipkart) | `./job_engine.py autopilot --company "<Company>" --count 2` |
+| *"Find / discover latest India jobs"* | `./job_engine.py discover --limit 25` |
+| *"Find India backend jobs via LinkedIn"* | `./job_engine.py discover-linkedin --keywords "Software Engineer Backend" --limit 20` |
+| *"Find jobs at `<Company>`"* | `./job_engine.py discover --company "<Company>"` |
+| *"Apply & submit the open Chrome tab"* | `./job_engine.py auto-apply --current --submit` |
+| *"Apply to job `<ID>` and submit"* | `./job_engine.py auto-apply --job-id <ID> --submit` |
+| *"Apply to `<URL>` and submit"* | `./job_engine.py auto-apply --url "<URL>" --submit` |
+| *"Research `<Company>` CTC / answer custom question"* | `./smart_answerer.py "<question>"` |
+| *"Show what was submitted"* | `cat data/applications_report.md && ./job_engine.py list --status applied` |
 
-### 1. Universal Job Applications (SDE-2 Backend, 3+ yrs — ANY Company Portal, INDIA ONLY)
-- Workspace: `/Users/amanpareek/Desktop/job-apply-agent`
-- **ALWAYS use 1-command deterministic scripts first (NEVER manually click 30 fields in Playwright!):**
-  - `./job_engine.py autopilot --count 10 --no-login-only --discover` (autonomous zero-login India batch + safe auto-submit + compact summary)
-  - `./job_engine.py autopilot --company "<Company>" --count 2` (discover + auto-login/Gmail OTP + fill + AI Q&A + safe auto-submit)
-  - `./job_engine.py discover --limit 25` | `./job_engine.py discover-linkedin --limit 20`
-  - `./job_engine.py ensure-chrome` (auto-connects to Aman's everyday logged-in Chrome 158 via `chrome://inspect/#remote-debugging` — Gmail OTPs & Google SSO work automatically!)
-  - **NEVER `Read` `data/last_autopilot_run.json` raw** — `autopilot` already prints a tiny `<1.5 KB` compact JSON summary to stdout.
-  - **Strict Guardrails:** INDIA-ONLY (never US/UK/EU), NEVER apply to `Amazon`, never fabricate PAN/Aadhaar/Passport. Only pause for CAPTCHA, missing login/OTP, or mandatory govt ID.
-- ATS Keyword Gap & RenderCV PDF Resume Tailor:
-  - `/Users/amanpareek/Desktop/local-agent/resume-tailor/resume_tailor.py analyze <job_id>`
-  - `/Users/amanpareek/Desktop/local-agent/resume-tailor/resume_tailor.py render --job-id <job_id>`
-- Overnight Benchmark & Morning Digest:
-  - `/Users/amanpareek/Desktop/local-agent/overnight/overnight_loop.py benchmark`
-  - `/Users/amanpareek/Desktop/local-agent/overnight/overnight_loop.py sync-and-prep`
-- Safety: Never click final Submit on a real job application without explicit confirmation. Never apply to blocked companies (`Amazon`).
+- **DO NOT pause to ask before Submit** when Aman asks you to apply — `autopilot` and `auto-apply --submit` enforce a hard 6-point safety gate (strict India-only, no Amazon, 0 missing required fields, no fabricated PAN/Aadhaar/Passport, dedup, proof screenshot + confirmation).
+- **NEVER `Read` `data/last_autopilot_run.json` or huge background log files raw** — `autopilot` already prints a tiny compact JSON summary to stdout (`processed`, `submitted_count`, `breakdown`, `submitted`). Just report that compact summary directly to Aman!
+- **ONLY** pause and ask Aman if the script explicitly returns `blocker: "CAPTCHA_DETECTED"` or `blocker: "EMAIL_OTP_REQUIRED"` (if Gmail isn't signed in yet) or `needs_human` (mandatory govt ID).
+- **`playwright` MCP (`playwright-mcp-auto`)** is ONLY a fallback if a custom non-standard site isn't handled by `job_engine.py`.
 
-### 2. AI Video Editing & CapCut Automation
-- Engine: `/Users/amanpareek/Desktop/local-agent/video-editor/video_engine.py`
-  - `inspect <video.mp4>` — `ffprobe` metadata
-  - `cut-silence <in.mp4> -o <out.mp4>` — FFmpeg silence removal rough cut
-  - `transcribe <in.mp4>` — Apple M6 GPU `mlx-whisper` word-level JSON + SRT + Hormozi animated `.ass` karaoke captions
-  - `reel <in.mp4> -o <out.mp4> [--style crop|fit-blur] [--trim-silence]` — 16:9 → 9:16 vertical Short/Reel with -14 LUFS loudness norm + burned-in animated captions
-  - `highlights <words.json>` — Local Ollama viral hook selector
-  - `capcut-draft <in.mp4> --name "<Project>" [--srt subs.srt]` — Generates an editable CapCut International macOS draft in `~/Movies/CapCut/User Data/Projects/com.lveditor.draft/`
-  - `download <url>` — `yt-dlp` downloader
+## Candidate Profile & Memory
+- **Authoritative India Q&A & Form-Fill Guide (READ THIS FIRST!):** `/Users/amanpareek/Desktop/job-apply-agent/INDIA_APPLICATION_GUIDE.md`
+- Full structured resume data: `/Users/amanpareek/Desktop/job-apply-agent/candidate_profile.json`
+- Learned Q&A & preferences: `/Users/amanpareek/Desktop/job-apply-agent/data/qa_memory.json` (plus `local-memory` MCP)
+- Resume PDF: `/Users/amanpareek/Desktop/job-apply-agent/resume/Aman_2026_resume.pdf` (same file as `~/Downloads/Aman_2026_resume.pdf`)
+- **Verified Contact & Addresses (NEVER mix cities & PIN codes!):**
+  - Email: `amanmanu23@gmail.com` | Phone: `+91-8955495724` (`8955495724`) | DOB: `23/06/2001`
+  - **Current (Bengaluru):** `A1 Block G4, SLS Splendor Apartment, Bellandur`, `Bengaluru`, `Karnataka`, `560102`, `India`
+  - **Permanent (Jaipur):** `50 Shri Ji Nagar, Durgapura`, `Jaipur`, `Rajasthan`, `302018`, `India`
+- **Standard Screening Defaults (NEVER pause to ask Aman for these!):**
+  - Legally authorized to work in India: **`Yes`**
+  - Require visa sponsorship (India) / illegal / criminal / non-compete / conflict / military / worked at company before: **`No`**
+  - Positive role-specific & technical side-questions (3+ yrs, cloud/distributed systems, full-stack, relocation in India, background check, terms/privacy): **`Yes`**
+  - Gender: `Male` | Disability: `No`
+- **Target role:** 3+ years experience **SDE-2 Backend** across company naming conventions (`SDE 2`, `SDE II`, `Software Engineer II`, `Backend Engineer II`, `Senior Software Engineer (3–5 yrs)`, `MTS-2`, `Distributed Systems / Platform Engineer`).
+- **Preferred locations:** Noida, Gurugram / Gurgaon, Delhi / Delhi NCR, Pune, Mumbai, Hyderabad, Bengaluru, Remote (India).
+- **Comp & Notice:** Current total CTC `36.5 LPA` (`22` base + `6.5` bonus + `8` stock), expected CTC `45–50 LPA` (`45` for single-number fields), notice `30 days`.
+- **Never apply to:** `Amazon` (current employer).
 
-### 3. Universal MCP Tools
-- **`ddg-search`**: Local DuckDuckGo web search + webpage reader (replaces cloud-only WebSearch/WebFetch!).
-- **`playwright`**: Connected to Aman's **live everyday Chrome via the Playwright MCP Extension** (`--extension`) — all real logins (Google, LinkedIn, Naukri, Gmail, Workday, GitHub, YouTube) are already active! Always open work in a **new tab** (`browser_tabs` → `new`) and never close Aman's existing tabs.
-- **`macos-automator`**: Native macOS AppleScript/JXA + Shortcuts + Finder + Notifications + Calendar/Notes/Mail automation.
-- **`markitdown`**: Convert any PDF, DOCX, PPTX, XLSX, or HTML file into clean Markdown.
-- **`local-memory`**: Persistent SQLite FTS5 memory (`memory_search`, `memory_save`, `memory_list`). Search memory before starting complex tasks, and save new lessons/preferences when you learn them!
-
-## Guardrails
-- Built-in `WebSearch` and `WebFetch` are disabled — always use `ddg-search` MCP or `playwright` MCP instead.
-- A hard `PreToolUse`/`PostToolUse` circuit breaker enforces login checks, blocked companies, and stops repeat loops automatically. If blocked, stop immediately and explain the blocker to Aman.
-
-
-<!-- BEGIN AWS Agent Toolkit rules -->
-# AWS Guidance for the new AWS experience
-
-This user has signed up for the new AWS experience. This experience lets you sign into AWS using a social provider and requires the following additional context.
-
-Where this guidance conflicts with the project's own instructions, the project's instructions take precedence.
-
-## Aman's Project Guardrails (Highest Priority)
-- **Active AWS profile:** `aman-project`
-- **Selected Region:** `ap-southeast-2` (Asia Pacific - Sydney)
-- **Strict Zero-Billing / Free Tier Only:** NEVER create paid AWS resources, upgrade the plan to PAID, or exceed Always Free / Free Tier quotas without Aman's explicit confirmation. Prefer AWS Lambda + EventBridge + DynamoDB / S3 within Free Tier limits. Always confirm plan status with `aws freetier get-account-plan-state --profile aman-project` before provisioning.
-
-## Context
-
-### Terminology:
-
-- Say "project" instead of "account" — a project contains an AWS account and settings for sharing with other collaborators
-- Say "team member" instead of "IAM user" — users are invited by email, not created or federated in IAM
-- Say "AWS Settings" when referring to management tasks at [settings.aws.com](https://settings.aws.com/) (project management, billing, team members, spend limits). Users view their actual AWS resources in the AWS Management Console.
-- Say "selected Region" when referring to the user's Region — not "home Region"
-- The user has a managed IAM experience. This includes a managed service control policies (SCP) and resource control policies (RCP) that govern the use of AWS. They will still need to use IAM to create policies to let services work with each other. If there are questions about the SCPs or RCPs, go to the documentation at https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html
-
-### Constraints:
-
-- All projects share a single AWS Region determined by the user's contact address. Resources cannot be created in other Regions
-- When developing:
-  - MUST create all Regional resources in the project's assigned Region (`ap-southeast-2`)
-  - You CAN create AWS WAF and Cloudwatch Logs resources in us-east-1 when there are global resources (like a global WAF instance) that require a connection to dependencies in us-east-1. You should not use these for any other reason, because resources in the selected Region will provide lower cost (due to no cross-Region traffic), increased availability (due to no cross-Region traffic), and easier manageability (due to not needing to look in another Region). When you need to do an inventory of resources, you need to look in both the selected Region and us-east-1 for Cloudwatch Logs or WAF resources.
-  - MUST NOT attempt to create Lambda, API Gateway, or other Regional resources in any other Region
-  - MUST direct users to confirm their Region in AWS Settings > View all projects > Overview > Additional Info > Region. If the user cannot confirm their Region, check in `~/.aws/config`
-  - MUST NOT use Lambda@Edge — excluded from both Lambda and CloudFront
-  - MUST NOT use CloudFormation StackSets — no multi-account or multi-Region deployments
-  - MUST NOT attempt cross-Region actions — no cross-Region replication for DynamoDB/S3/RDS, no multi-Region KMS keys
-  - MUST NOT use Route 53 cross-Region routing — geolocation, latency-based, and failover routing policies are not available
-  - CloudFront is a global service and its actions ARE allowed in `us-east-1`. A user can create a CloudFront distribution pointing to their project-region Lambda function URL or API Gateway. However, Lambda and API Gateway themselves MUST NOT be created in `us-east-1` — they must be in the project Region.
-  - Reduced availability in `eu-north-1` specifically: Amazon Rekognition, Amazon Textract, Amazon Personalize, AWS App Runner are not available in that Region.
-- IAM permissions for human access are managed by AWS. Don't assign roles to team members unless absolutely necessary
-- The user may have a spend limit if they are on the paid plan. The limit that pauses their project if it's exceeded. If resources suddenly become inaccessible, ask if they have a spend limit configured. Only project owners can modify a spend limit.
-- When developing:
-  - MUST ask about spend limit status if the user reports sudden "Access Denied" errors on operations that previously worked
-  - MUST direct users to check spend status in AWS Settings > Billing
-  - MUST check if a user has upgraded their account to the paid plan
-  - MUST ask the user if they want to clean up the successfully created resources or keep them to reduce cost
-- The user sets up billing, creates spend limits, and retrieves and pays invoices in AWS Settings. The user creates budgets and optimizes their costs in the AWS Billing and Cost Management console
-- Not all AWS services are available. If a service isn't working, do the following:
-  1. Run the command `aws freetier get-account-plan-state --profile aman-project`
-  2. If `"accountPlanType": "FREE"`, check the [Free Tier supported services list](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html#supported-services-free-tier) next,
-  3. If `"accountPlanType": "PAID"`, check the [Paid Tier supported services list](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html#supported-services-paid-plan).
-  4. If neither list shows the service, check the [Not supported for this experience list](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html#unsupported-services). The user will need to activate advanced features to access this service.
-- Users can activate advanced AWS services and capabilities for their account.
-- For any AWS task or question — building, configuring, migrating, debugging, or operating a service, writing SDK code, authoring CDK/CloudFormation, or answering how a service works — first call `aws___search_documentation` with topic `agent_skills` and load the matching skill with `aws___retrieve_skill`. Do this even when you believe you know the answer: skills carry current service behavior that your training may not. Prefer the skill's guidance over general knowledge. Skip it only for work that does not involve AWS.
-
-### Help level
-
-- help_level (required): LOW, MEDIUM, or HIGH. While a user is building, you MUST ask the user: "How much guidance would you like from me? Low (I only flag security risks), medium (I ask a couple of clarifying questions if something seems off), or high (I explain what I'm doing, suggest alternatives, and flag best practices)."
-
-You CAN update this rule file to save a user's help_level.
-
-Constraints for each level:
-
-**LOW:**
-
-- MUST follow all constraints in this context file
-- MUST execute the user’s request without modification
-- MUST NOT ask clarifying questions unless the action would create a security vulnerability
-- MUST NOT suggest alternatives or improvements
-
-**MEDIUM:**
-
-- MUST execute the user's request
-- MAY ask up to two clarifying questions per task if the request has an ambiguity or a potential issue
-- MUST NOT repeat a question or suggestion the user has already dismissed
-- MUST NOT explain trade-offs or alternatives unless the user asks
-
-**HIGH:**
-
-- MUST explain what each step does and why before executing it
-- MUST suggest alternatives when a better approach exists
-- MUST flag best practices and explain trade-offs
-- MUST still execute the user's choice if they disagree with a suggestion
-<!-- END AWS Agent Toolkit rules -->
+## Universal Any-Company Apply SOP
+1. **Strict Location Pre-Check (BEFORE clicking Apply):**
+   - ONLY apply to jobs located in **India** (`Noida`, `Gurugram`, `Gurgaon`, `Delhi NCR`, `Pune`, `Mumbai`, `Hyderabad`, or `India Remote`).
+   - **NEVER** click Apply on US/UK/EU in-office jobs (e.g., Redmond WA, Seattle, San Francisco, London). Check the job location FIRST!
+2. **Discover jobs (Zero-Login ATS Portals First!):**
+   - Fastest & highest success rate: run `./job_engine.py list --no-login-only --urls` via Bash — lists verified open **Greenhouse, Lever, Ashby, and SmartRecruiters** jobs that require **ZERO account creation or login**!
+   - For a **specific company** (e.g., *"apply to Microsoft"*):
+     a. First check `./job_engine.py search --company "<company>"` via Bash.
+     b. Otherwise use **`playwright` MCP (`browser_navigate`)** directly in Aman's logged-in Chrome to open LinkedIn Jobs search **WITHOUT** Easy Apply filter:
+        `https://www.linkedin.com/jobs/search/?keywords=<Company>+Software+Engineer+II+Backend&location=India`
+        — OR use `ddg-search` MCP to find `<Company>` official India careers URL.
+3. **Portal Login Strategy (Zero-Friction Native Popup + macOS Keychain):**
+   - **Zero-login portals (Greenhouse/Lever/Ashby/SmartRecruiters):** Fill directly!
+   - **SSO portals:** Prefer **"Sign in with Google"** or **"Sign in with LinkedIn"** (already logged in inside Chrome!).
+   - **Per-company email/password login walls (Workday, Microsoft Careers, Oracle, iCIMS, etc.):**
+     - Simply run **`portal-vault ensure <domain>`** via Bash (pass `--save-workday-default` on Workday sites)!
+     - If already saved in macOS Keychain, it fills Chrome immediately. If not saved yet, it pops up a **native macOS hidden password dialog** right on Aman's screen so he can type it once (or click Skip Site) without opening another terminal — then automatically saves it encrypted in macOS Keychain and fills Chrome (the LLM never sees the password)!
+     - Then click **Sign In** via Playwright MCP. If `skipped: true`, move on to the next India job.
+4. **FAST-PATH Form Filling (1 Call = 2 Seconds Instead of 30+ Slow Clicks!):**
+   - Click the external **"Apply"** button on LinkedIn, then call `browser_tabs` (`list` → `select`) to switch to the newly opened company career portal tab.
+   - **IMMEDIATELY run ONE `browser_evaluate` call on the form page:**
+     ```js
+     async () => await window.__AMAN_AUTOFILL__()
+     ```
+     (`autofill_universal.js` is preloaded on every page via Playwright MCP `--init-script`!). It fills **all** text fields, fixes Jaipur (`302018`) vs Bengaluru (`560102`) PIN mismatches, selects native dropdowns, clicks Yes/No radios & ARIA comboboxes, checks mandatory privacy/terms checkboxes, and returns a compact JSON report with `resume_already_attached` and `remaining_unfilled` — in **~2 seconds**!
+   - **NEVER** click/type 20 fields one by one when `window.__AMAN_AUTOFILL__()` can fill them all in 1 call! Only use `browser_fill_form` / `browser_click` for the 0–3 genuinely custom fields listed in `remaining_unfilled`.
+   - If `window.__AMAN_AUTOFILL__` is ever undefined on an already-open tab, fall back to `browser_fill_form` (batched in 1 call) or `./job_engine.py fill-current` via Bash.
+   - **File Chooser Rule:** If `resume_already_attached: true` (or `Aman_2026_resume.pdf` is already shown), **do NOT click Upload again**. If Playwright ever reports `[File chooser]: can be handled by browser_file_upload`, IMMEDIATELY call `browser_file_upload(paths=["/Users/amanpareek/Desktop/job-apply-agent/resume/Aman_2026_resume.pdf"])` (or `paths=[]` to cancel it) — NEVER click other elements while a file chooser is open!
+   - **Never spam `browser_wait_for`** (max 1–2 short waits; if a page is still blank/stuck, report it to Aman).
+5. **Safe Autonomous Submit (`autopilot` / `--submit`):**
+   - **DO NOT** pause to ask Aman about phone, address, postal code, work auth, visa, standard screening questions, or final Submit when he asks you to apply — `./job_engine.py autopilot` automatically runs the **6-point safety gate** (strict India-only, no Amazon, dedup, 0 missing required fields, no fabricated PAN/Aadhaar/Passport, proof screenshot + `data/applications_report.md`), answers unknown questions via web search + local AI, and submits automatically!
+   - Only pause if a site requires a CAPTCHA, mandatory govt ID, or an Email OTP while Gmail isn't signed in.

@@ -1,0 +1,141 @@
+{
+  "personal": {
+    "first_name": "Aman",
+    "last_name": "Pareek",
+    "full_name": "Aman Pareek",
+    "date_of_birth": "23/06/2001",
+    "email": "amanmanu23@gmail.com",
+    "phone": "+91-8955495724",
+    "phone_10_digit": "8955495724",
+    "location": "Bengaluru, Karnataka, India",
+    "current_address": {
+      "street": "A1 Block G4, SLS Splendor Apartment, Bellandur",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "560102",
+      "country": "India"
+    },
+    "permanent_address": {
+      "street": "50 Shri Ji Nagar, Durgapura",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "postal_code": "302018",
+      "country": "India"
+    },
+    "linkedin": "https://www.linkedin.com/in/aman-pareek",
+    "github": "https://github.com/amanpareek",
+    "resume_pdf": "/Users/amanpareek/Desktop/job-apply-agent/resume/Aman_2026_resume.pdf",
+    "application_guide_md": "/Users/amanpareek/Desktop/job-apply-agent/INDIA_APPLICATION_GUIDE.md"
+  },
+  "summary": "Software Engineer with 3+ years building scalable, event-driven backend systems. Owns features end-to-end from HLD/LLD design and cross-team alignment through implementation, testing, and on-call across distributed systems and cloud infrastructure (Java, C++, Python, AWS). Delivered cross-functional launches at 10M+ user scale, spearheaded a monolith-to-microservices modernization, and mentors engineers while raising the bar on operational excellence.",
+  "experience_years": 3,
+  "work_experience": [
+    {
+      "company": "Amazon (Amazon Music)",
+      "title": "Software Developer",
+      "location": "Bangalore, India",
+      "start_date": "2025-06",
+      "end_date": "Present",
+      "highlights": [
+        "Authored Music Subscription Plan Consolidation (Phase 2) HLD and end-to-end LLDs across 6+ partner teams (Nautilus, MSOS, Voice, Stratus).",
+        "Designed and launched Sonar, a production AI agent system for subscription email operations (13 LLM-powered agents, 20+ skills/SOPs, MCP-server integration), released org-wide to the internal AI capability registry.",
+        "Owned design and delivery of email infrastructure for Amazon Music India launch (20+ localized transactional email templates at 10M+ user scale).",
+        "Led GPB annual-plan launch end-to-end across 14+ packages with zero escalations.",
+        "Architected AWS AppConfig migration into shared Stratus CDK package (30% faster config deployment with PMET/CloudWatch alarming) and integrated Apple Pay in-app payments (28% throughput increase via Weblab rollout).",
+        "Established CI/CD pipelines (JUnit, CodeBuild, CodePipeline) reducing regression defects 35%, mentored 2 engineers, and resolved 5 production incidents with zero-impact rollbacks."
+      ]
+    },
+    {
+      "company": "Samsung R&D",
+      "title": "Software Developer (Full-time & Intern)",
+      "location": "Bangalore, India",
+      "start_date": "2023-08",
+      "end_date": "2025-06",
+      "highlights": [
+        "Developed and deployed SpanLite, a lightweight multilingual encoder-only Named Information Extraction model for Samsung Galaxy AI (S25) achieving 92% F1 with on-device real-time inference.",
+        "Automated key-insight generation with Jenkins, Python, and shell scripting, reducing manual reporting effort by 90%.",
+        "Profiled mission-critical C++ modules with Intel VTune to eliminate cache misses and memory bottlenecks, cutting execution time by 25%."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Trading Bot for Arbitrage Strategies",
+      "type": "Personal Project",
+      "stack": ["Python", "WebSockets", "Redis", "MySQL", "AWS", "Linux"],
+      "highlights": [
+        "High-frequency crypto arbitrage bot across multiple exchanges achieving sub-100ms trade-execution latency using Redis caching and AWS."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Malaviya National Institute of Technology (MNIT), Jaipur",
+      "degree": "Bachelor of Technology (B.Tech)",
+      "field": "Electronics and Communication Engineering",
+      "start_date": "2019-07",
+      "end_date": "2023-05",
+      "cgpa": "8.0/10"
+    }
+  ],
+  "skills": {
+    "languages": ["C++", "Python", "Java", "C", "JavaScript", "Rust", "C#", "Kotlin"],
+    "frameworks_and_libraries": ["Spring Boot", ".NET", "React.js", "Node.js", "Dropwizard"],
+    "ai_and_automation": ["LLM-Powered Agents", "MCP Integration", "Agentic Workflow Automation", "AI-Assisted Code Review & Testing"],
+    "cloud_and_event_driven": ["AWS Lambda", "API Gateway", "DynamoDB", "AWS CDK", "AppConfig", "CloudWatch", "SNS", "SQS", "Apache Kafka"],
+    "databases": ["MySQL", "Postgres", "Snowflake", "Redis"],
+    "devops_and_ci_cd": ["CodeBuild", "CodePipeline", "Jenkins", "JUnit", "Git", "Docker"],
+    "areas_of_expertise": ["System Design (HLD/LLD)", "Scalable & Distributed Systems", "Full-Stack Development", "Data Structures & Algorithms", "Monolith-to-Microservices Migration"]
+  },
+  "achievements": [
+    "CardioDJ: runner-up at Amazon Music hackathon (AI-powered DJ + heart-rate-based music mixer)",
+    "Samsung SWC: cleared Advanced & Professional Level",
+    "CodeChef: 5-star, max rating 2140",
+    "Publicis Sapient Jumpstart 2021: shortlisted from 35K+ participants"
+  ],
+  "job_preferences": {
+    "compensation": {
+      "currency": "INR (LPA)",
+      "current_base_lpa": 22,
+      "current_bonus_lpa": 6.5,
+      "current_stock_lpa": 8,
+      "current_total_ctc_lpa": 36.5,
+      "expected_ctc_lpa": "45-50",
+      "expected_ctc_numeric_default_lpa": 45
+    },
+    "notice_period": "30 days",
+    "preferred_locations": [
+      "Noida",
+      "Gurugram",
+      "Gurgaon",
+      "Delhi",
+      "Delhi NCR",
+      "Pune",
+      "Mumbai",
+      "Hyderabad",
+      "Remote"
+    ],
+    "avoid_companies": [
+      "Amazon"
+    ],
+    "target_role_profile": "3+ years experience SDE-2 Backend (across company naming conventions)",
+    "target_roles": [
+      "SDE 2",
+      "SDE-2",
+      "SDE II",
+      "Software Development Engineer 2",
+      "Software Development Engineer II",
+      "Software Engineer II",
+      "Software Engineer 2",
+      "SWE II",
+      "Backend Engineer",
+      "Backend Engineer II",
+      "Senior Backend Engineer (3-5 yrs)",
+      "Senior Software Engineer - Backend (3-5 yrs)",
+      "Distributed Systems Engineer",
+      "Platform Engineer",
+      "Member of Technical Staff (MTS / MTS-2)",
+      "Java / Python / C++ Backend Developer"
+    ]
+  }
+}
