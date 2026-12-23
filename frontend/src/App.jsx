@@ -6,29 +6,24 @@ export default function App() {
   const [users, setUsers] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [username, setUsername] = useState('');
-  const [sessionToken, setSessionToken] = useState('');
-  const [storyText, setStoryText] = useState('');
-  const [storyImages, setStoryImages] = useState([]);
   const [newUser, setNewUser] = useState('');
-  const [showLogin, setShowLogin] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [registerMode, setRegisterMode] = useState(false);
 
-  // Check auth status on mount
   useEffect(() => {
     checkAuth();
   }, []);
 
   const checkAuth = async () => {
     try {
-      const res = await fetch('/api/auth/status', {
-        credentials: 'include'  // send cookies
-      });
-      const data = await res.json();
-      setIsAdmin(data.isAdmin || false);
-      setUsername(data.username || '');
-      
-      if (data.authenticated) {
-        // Fetch jobs for this user
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setIsAdmin(data.role === 'admin');
+        setUsername(data.email);
         fetchJobs();
+        if (data.role === 'admin') fetchUsers();
       }
     } catch (err) {
       console.error('Auth check failed', err);
@@ -37,294 +32,222 @@ export default function App() {
 
   const fetchJobs = async () => {
     try {
-      const res = await fetch('/api/jobs', {
-        credentials: 'include'
-      });
-      const data = await res.json();
-      setJobs(data.jobs || []);
-    } catch (err) {
-      console.error('Failed to fetch jobs', err);
-    }
-  };
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const username = formData.get('username');
-    const password = formData.get('password');
-    
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-        credentials: 'include'  // IMPORTANT: send cookies
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSessionToken(data.user.username);
-        setIsAdmin(data.user.role === 'admin');
-        setUsername(data.user.username);
-        checkAuth(); // refresh state
-      } else {
-        alert('Login failed: ' + (data.message || 'Invalid credentials'));
+      const res = await fetch('/api/jobs', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setJobs(data.jobs || []);
       }
     } catch (err) {
-      console.error('Login error', err);
-      alert('Login failed. Check console.');
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
-      });
-      setIsAdmin(false);
-      setUsername('');
-      setJobs([]);
-    } catch (err) {
-      console.error('Logout error', err);
-    }
-  };
-
-  const handleApply = async (jobId) => {
-    if (!isAdmin) {
-      alert('Only admin can apply to jobs');
-      return;
-    }
-    try {
-      const res = await fetch('/api/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: jobId }),
-        credentials: 'include'
-      });
-      const data = await res.json();
-      if (data.success) {
-        alert('Job applied successfully!');
-        fetchJobs(); // refresh list
-      } else {
-        alert('Apply failed: ' + (data.message || 'Unknown error'));
-      }
-    } catch (err) {
-      console.error('Apply error', err);
-      alert('Apply failed');
-    }
-  };
-
-  const handleCreateUser = async () => {
-    if (!isAdmin) {
-      alert('Admin only');
-      return;
-    }
-    try {
-      const res = await fetch('/api/admin/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: newUser, role: 'user' }),
-        credentials: 'include'
-      });
-      const data = await res.json();
-      if (data.success) {
-        alert('User created: ' + newUser);
-        setNewUser('');
-        fetchUsers();
-      } else {
-        alert('Failed to create user: ' + (data.message || 'Unknown error'));
-      }
-    } catch (err) {
-      console.error('Create user error', err);
-      alert('Failed to create user');
+      console.error('Fetch jobs error', err);
     }
   };
 
   const fetchUsers = async () => {
-    if (!isAdmin) return;
     try {
-      const res = await fetch('/api/admin/users', {
-        credentials: 'include'
-      });
-      const data = await res.json();
-      setUsers(data.users || []);
+      const res = await fetch('/api/admin/users', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setUsers(data.users || []);
+      }
     } catch (err) {
       console.error('Fetch users error', err);
     }
   };
 
-  // Tab switching
-  const setTab = (tab: string) => {
-    setActiveTab(tab);
-    if (tab === 'dashboard') {
-      fetchJobs();
-    } else if (tab === 'users') {
-      fetchUsers();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const endpoint = registerMode ? '/api/auth/register' : '/api/auth/login';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: loginEmail, password: loginPassword })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setIsAdmin(data.user.role === 'admin');
+        setUsername(data.user.email);
+        fetchJobs();
+      } else {
+        alert(data.detail || 'Login failed');
+      }
+    } catch (err) {
+      alert('Connection error');
     }
   };
 
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    setIsAdmin(false);
+    setUsername('');
+    setJobs([]);
+  };
+
+  const handleCreateUser = async () => {
+    if (!newUser) return;
+    try {
+      await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: newUser, password: 'temp1234', role: 'user' })
+      });
+      setNewUser('');
+      fetchUsers();
+    } catch (err) {
+      console.error('Create user error', err);
+    }
+  };
+
+  // Login/Register screen
+  if (!username) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
+          <h1 className="text-3xl font-bold text-center mb-2">AmanAgent OS</h1>
+          <p className="text-gray-500 text-center mb-6">
+            {registerMode ? 'Create your account' : 'Sign in to your dashboard'}
+          </p>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Email</label>
+              <input
+                type="email"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                required
+                className="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"
+                placeholder="you@example.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Password</label>
+              <input
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                required
+                className="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"
+                placeholder="••••••••"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-medium"
+            >
+              {registerMode ? 'Register' : 'Sign In'}
+            </button>
+          </form>
+
+          <p className="mt-4 text-center text-sm text-gray-500">
+            {registerMode ? 'Already have an account? ' : "Don't have an account? "}
+            <button
+              onClick={() => setRegisterMode(!registerMode)}
+              className="text-blue-600 hover:underline"
+            >
+              {registerMode ? 'Sign In' : 'Register'}
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Main Dashboard
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Auth Overlay if not logged in */}
-      { !isAdmin && !username ? (
-        <div className="min-h-screen flex items-center justify-center p-4">
-          <div className="bg-white p-8 rounded shadow max-w-md w-full">
-            <h2 className="text-2xl font-bold mb-4">Welcome to AmanAgent OS</h2>
-            <p className="text-gray-600 mb-6">Please log in to access the job application dashboard.</p>
-            
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Email</label>
-                <input 
-                  type="email" 
-                  name="username" 
-                  required
-                  className="w-full border p-2 rounded"
-                  placeholder="Enter your email"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Password</label>
-                <input 
-                  type="password" 
-                  name="password" 
-                  required
-                  className="w-full border p-2 rounded"
-                  placeholder="Enter your password"
-                />
-              </div>
-              <button 
-                type="submit"
-                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
-              >
-                Sign In
-              </button>
-            </form>
-            <p className="mt-4 text-sm text-gray-500">
-              <a href="https://keyword-mega-raised-approximately.trycloudflare.com/" target="_blank">Or visit the live demo</a>
-            </p>
-          </div>
+      <header className="bg-white border-b shadow-sm px-6 py-4 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-800">AmanAgent OS</h1>
+        <div className="flex items-center gap-4">
+          <span className="text-gray-600">
+            {username} {isAdmin && <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full ml-1">ADMIN</span>}
+          </span>
+          <button
+            onClick={handleLogout}
+            className="text-sm text-gray-500 hover:text-gray-800 border px-3 py-1 rounded"
+          >
+            Sign Out
+          </button>
         </div>
-      ) : null}
+      </header>
 
-      {/* Main App UI after login */}
-      {isAdmin || username ? (
-        <header className="bg-white border-b shadow flex items-center px-6 py-4">
-          <h1 className="text-2xl font-bold">AmanAgent OS</h1>
-          
-          <div className="ml-auto flex items-center gap-4">
-            <span className="text-gray-700">
-              Welcome, {username}
-            </span>
-            
-            { isAdmin ? (
-              <div className="hidden sm:block">
-                <button 
-                  onClick={() => setTab('users')}
-                  className="text-sm text-blue-600 hover:text-blue-800"
-                >
-                  Admin Portal
-                </button>
-              </div>
-            ) : null}
-            
-            <button 
-              onClick={handleLogout}
-              className="text-sm text-gray-600 hover:text-gray-800"
+      <nav className="bg-white border-b px-6">
+        <div className="flex gap-4">
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`py-3 px-1 border-b-2 text-sm font-medium ${activeTab === 'dashboard' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
+          >
+            Dashboard
+          </button>
+          {isAdmin && (
+            <button
+              onClick={() => setActiveTab('users')}
+              className={`py-3 px-1 border-b-2 text-sm font-medium ${activeTab === 'users' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
             >
-              Sign Out
+              Admin Portal
             </button>
-          </div>
-        </header>
+          )}
+        </div>
+      </nav>
 
-        <main className="p-6">
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4">Dashboard</h2>
-            
-            {activeTab === 'dashboard' && jobs.length === 0 && isAdmin && !username ? (
-              <p className="text-gray-500">No jobs found. Use the job engine to discover roles.</p>
-            ) : null}
-
-            {jobs.map((job) => (
-              <div key={job.id} className="p-4 mb-3 bg-white rounded shadow-sm">
-                <h3 className="font-medium">{job.company} - {job.title}</h3>
-                <p className="text-sm text-gray-500">{job.location}</p>
-                <p className="text-xs text-gray-400">{job.status}</p>
-                {isAdmin && (
-                  <button 
-                    onClick={() => handleApply(job.id)}
-                    className="mt-2 bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600"
-                  >
-                    Apply Now
-                  </button>
-                )}
+      <main className="p-6 max-w-4xl mx-auto">
+        {activeTab === 'dashboard' && (
+          <div>
+            <h2 className="text-xl font-bold mb-4">Your Jobs</h2>
+            {jobs.length === 0 ? (
+              <p className="text-gray-500">No jobs yet. Use the job engine to discover roles.</p>
+            ) : (
+              <div className="space-y-3">
+                {jobs.map((job) => (
+                  <div key={job.id} className="p-4 bg-white rounded shadow-sm border">
+                    <h3 className="font-medium">{job.company} — {job.title}</h3>
+                    <p className="text-sm text-gray-500">{job.location}</p>
+                    <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">{job.status}</span>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
+        )}
 
-          {/* Admin Portal Tab */}
-          {activeTab === 'users' && (
-            <div className="mt-6">
-              <h3 className="text-xl font-bold mb-4">Admin Portal</h3>
-              
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-2">Create New User</label>
-                <input 
-                  type="text" 
+        {activeTab === 'users' && isAdmin && (
+          <div>
+            <h2 className="text-xl font-bold mb-4">Admin Portal — Users</h2>
+            <div className="mb-6 p-4 bg-white rounded shadow-sm border">
+              <label className="block text-sm font-medium mb-2">Create New User</label>
+              <div className="flex gap-2">
+                <input
+                  type="email"
                   value={newUser}
                   onChange={(e) => setNewUser(e.target.value)}
-                  placeholder="Username"
-                  className="w-full border p-2 rounded"
+                  placeholder="user@example.com"
+                  className="flex-1 border rounded p-2"
                 />
-                <button 
+                <button
                   onClick={handleCreateUser}
-                  className="mt-2 bg-purple-600 text-white px-4 py-1 rounded hover:bg-purple-700"
+                  className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
                 >
-                  Create User
+                  Create
                 </button>
               </div>
+            </div>
 
-              <h4 className="text-semibold mb-3">Current Users</h4>
+            <h3 className="font-semibold mb-3">All Users ({users.length})</h3>
+            <div className="space-y-2">
               {users.map((user) => (
-                <div key={user.id} className="p-3 bg-gray-50 rounded mb-2">
-                  <span className="font-medium">{user.username}</span>
-                  <span className="text-gray-500 ml-auto">Role: {user.role}</span>
+                <div key={user.id} className="p-3 bg-white rounded border flex justify-between items-center">
+                  <span className="font-medium">{user.email}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${user.role === 'admin' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
+                    {user.role}
+                  </span>
                 </div>
               ))}
             </div>
-          )}
-
-          {/* Story/Image Tab */}
-          {activeTab === 'stories' && (
-            <div className="mt-6">
-              <h3 className="text-xl font-bold mb-4">Story to Image</h3>
-              <p className="text-gray-500 mb-4">Enter a story and generate scene images.</p>
-              
-              <textarea
-                placeholder="Enter your story here..."
-                value={storyText}
-                onChange={(e) => setStoryText(e.target.value)}
-                className="w-full p-3 border rounded h-40 mb-4"
-              ></textarea>
-              
-              <button 
-                onClick={() => console.log('Generate scenes')}
-                className="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"
-              >
-                Generate Scenes & Images
-              </button>
-              
-              {storyImages.length > 0 && (
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  {storyImages.map((img, i) => (
-                    <img key={i} src={img} alt="Generated" className="rounded w-full" />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </main>
-      ) : null}
+          </div>
+        )}
+      </main>
     </div>
   );
 }
