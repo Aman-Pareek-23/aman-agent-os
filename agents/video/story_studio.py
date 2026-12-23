@@ -409,7 +409,41 @@ def create_story_reel(
 
         clip_path = work_dir / f"scene_{idx:02d}.mp4"
         used_fv = False
-        if visual_engine == "freevideo-h3":
+        if visual_engine == "wan22-turbo":
+            try:
+                import wan_video as _wv
+                if _wv.is_wan22_installed():
+                    # Generate crisp 9:16 Z-Image-Turbo keyframe then animate real motion via Wan 2.2 TI2V-5B Turbo!
+                    img_out = imaging_studio.generate_image(img_prompt, engine="z-image", width=384, height=704, steps=steps)
+                    img_p = Path(img_out["output_path"])
+                    scene_images.append(str(img_p))
+                    raw_wan = work_dir / f"scene_{idx:02d}_wan_raw.mp4"
+                    _wv.generate_wan_video(
+                        vid_prompt,
+                        init_image=str(img_p),
+                        aspect="9:16",
+                        frames=25,
+                        fps=16,
+                        steps=4,
+                        record_db=False,
+                        out_path=raw_wan,
+                    )
+                    # Fit/scale smoothly to 1080x1920 @ 30fps matching exact narration duration
+                    subprocess.run(
+                        [
+                            ffmpeg, "-y", "-stream_loop", "-1", "-i", str(raw_wan),
+                            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
+                            "-t", f"{pad_dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an",
+                            str(clip_path),
+                        ],
+                        env=video_pipeline._env(),
+                        check=True,
+                        capture_output=True,
+                    )
+                    used_fv = True
+            except Exception as exc_w:
+                print(f"  [Wan 2.2] Fallback to MLX Cinema ({exc_w})...", flush=True)
+        elif visual_engine == "freevideo-h3":
             used_fv = _try_freevideo_clip(vid_prompt, int(round(pad_dur)), clip_path)
 
         if not used_fv:
@@ -513,7 +547,7 @@ def main() -> int:
     p.add_argument("--scenes", type=int, default=4, help="Number of visual scenes (2-8)")
     p.add_argument("--voice", default="en-US-AndrewNeural")
     p.add_argument("--style", default="cinematic dark moody neo-noir digital illustration, dramatic rim lighting, rich contrast")
-    p.add_argument("--engine", default="mlx-cinema", choices=["mlx-cinema", "freevideo-h3"])
+    p.add_argument("--engine", default="mlx-cinema", choices=["mlx-cinema", "wan22-turbo", "freevideo-h3"])
     p.add_argument("--steps", type=int, default=4)
     p.add_argument("--no-social", action="store_true")
     args = p.parse_args()

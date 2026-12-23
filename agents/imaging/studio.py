@@ -147,6 +147,8 @@ def edit_image(
     image_path: str,
     prompt: str,
     *,
+    engine: str = "z-image",
+    strength: float = 0.65,
     width: int = 768,
     height: int = 768,
     steps: int = 4,
@@ -157,25 +159,79 @@ def edit_image(
         raise FileNotFoundError(f"Source image not found: {src}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    eng = (engine or "z-image").strip().lower()
+    strength = max(0.20, min(0.95, float(strength or 0.65)))
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_file = OUT_DIR / f"edit_flux2_{ts}.png"
     bin_dir = Path.home() / ".local" / "bin"
-    exe = str(bin_dir / "mflux-generate-flux2-edit")
 
-    cmd = [
-        exe,
-        "--image-paths", str(src),
-        "--prompt", prompt,
-        "--quantize", str(quantize),
-        "--small-text-encoder",
-        "--low-ram",
-        "--mlx-cache-limit-gb", "10",
-        "--width", str(width),
-        "--height", str(height),
-        "--steps", str(steps),
-        "--output", str(out_file),
-    ]
+    if eng in ("z-image", "z-image-turbo"):
+        eng_label = "z-image-turbo-edit"
+        out_file = OUT_DIR / f"edit_zimage_{ts}.png"
+        exe = str(bin_dir / "mflux-generate-z-image-turbo")
+        cmd = [
+            exe,
+            "--model", "filipstrand/Z-Image-Turbo-mflux-4bit",
+            "--image-path", str(src),
+            "--image-strength", f"{strength:.2f}",
+            "--prompt", prompt,
+            "--low-ram",
+            "--mlx-cache-limit-gb", "10",
+            "--width", str(width),
+            "--height", str(height),
+            "--steps", str(max(4, steps)),
+            "--output", str(out_file),
+        ]
+    elif eng in ("flux3", "flux3-edit"):
+        eng_label = "flux3-edit-4bit"
+        out_file = OUT_DIR / f"edit_flux3_{ts}.png"
+        exe = str(bin_dir / "mflux-generate-flux3-edit")
+        cmd = [
+            exe,
+            "--image-paths", str(src),
+            "--prompt", prompt,
+            "--quantize", str(quantize),
+            "--low-ram",
+            "--mlx-cache-limit-gb", "10",
+            "--width", str(width),
+            "--height", str(height),
+            "--steps", str(steps),
+            "--output", str(out_file),
+        ]
+    elif eng in ("qwen", "qwen-edit", "qwen-2.1-edit"):
+        eng_label = "qwen-2.1-edit-4bit"
+        out_file = OUT_DIR / f"edit_qwen21_{ts}.png"
+        exe = str(bin_dir / "mflux-generate-qwen-2.1-edit")
+        cmd = [
+            exe,
+            "--image-paths", str(src),
+            "--prompt", prompt,
+            "--quantize", str(quantize),
+            "--low-ram",
+            "--mlx-cache-limit-gb", "10",
+            "--width", str(width),
+            "--height", str(height),
+            "--steps", str(steps),
+            "--output", str(out_file),
+        ]
+    else:
+        eng_label = "flux2-klein-edit-4bit"
+        out_file = OUT_DIR / f"edit_flux2_{ts}.png"
+        exe = str(bin_dir / "mflux-generate-flux2-edit")
+        cmd = [
+            exe,
+            "--image-paths", str(src),
+            "--prompt", prompt,
+            "--quantize", str(quantize),
+            "--small-text-encoder",
+            "--low-ram",
+            "--mlx-cache-limit-gb", "10",
+            "--width", str(width),
+            "--height", str(height),
+            "--steps", str(steps),
+            "--output", str(out_file),
+        ]
+
     env = dict(os.environ)
     env["PATH"] = f"{bin_dir}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
     env["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
@@ -188,12 +244,12 @@ def edit_image(
         res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
     dur = round(time.time() - t0, 1)
     if res.returncode != 0 or not out_file.is_file():
-        raise RuntimeError(f"mflux edit failed (exit {res.returncode}): {(res.stdout + res.stderr)[-1200:]}")
+        raise RuntimeError(f"mflux edit ({eng_label}) failed (exit {res.returncode}): {(res.stdout + res.stderr)[-1200:]}")
 
     con = init_db()
     con.execute(
         "INSERT INTO items (kind, engine, prompt, file_path, source_image, duration_sec, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        ("edit", "flux2-klein-edit", prompt, str(out_file), str(src), dur, datetime.now().isoformat(timespec="seconds")),
+        ("edit", eng_label, prompt, str(out_file), str(src), dur, datetime.now().isoformat(timespec="seconds")),
     )
     con.commit()
     con.close()
@@ -201,7 +257,7 @@ def edit_image(
     return {
         "ok": True,
         "kind": "edit",
-        "engine": "flux2-klein-edit",
+        "engine": eng_label,
         "evicted_ollama_models": evicted,
         "source_image": str(src),
         "output_path": str(out_file),
@@ -299,7 +355,7 @@ def inspect_image(image_path: str, prompt: str) -> dict[str, Any]:
         "ok": True,
         "kind": "vision",
         "model": out["model"],
-        "evicted_ollama_models": out["evicted_models"],
+        "evicted_ollama_models": out.get("evicted", []),
         "image_path": str(src),
         "analysis": out["response"],
         "duration_sec": dur,
@@ -320,6 +376,8 @@ def main() -> None:
     p_ed = sub.add_parser("edit")
     p_ed.add_argument("--image", required=True)
     p_ed.add_argument("--prompt", required=True)
+    p_ed.add_argument("--engine", default="z-image", choices=["z-image", "flux2-edit", "flux3-edit", "qwen-edit"])
+    p_ed.add_argument("--strength", type=float, default=0.65)
     p_ed.add_argument("--width", type=int, default=768)
     p_ed.add_argument("--height", type=int, default=768)
     p_ed.add_argument("--steps", type=int, default=4)
@@ -345,7 +403,7 @@ def main() -> None:
     elif args.cmd == "generate":
         print(json.dumps(generate_image(args.prompt, engine=args.engine, width=args.width, height=args.height, steps=args.steps), indent=2))
     elif args.cmd == "edit":
-        print(json.dumps(edit_image(args.image, args.prompt, width=args.width, height=args.height, steps=args.steps), indent=2))
+        print(json.dumps(edit_image(args.image, args.prompt, engine=args.engine, strength=args.strength, width=args.width, height=args.height, steps=args.steps), indent=2))
     elif args.cmd == "inspect":
         print(json.dumps(inspect_image(args.image, args.prompt), indent=2))
     elif args.cmd == "delete":

@@ -17,15 +17,36 @@ def _esc(val: Any) -> str:
     return html.escape(str(val if val is not None else ""), quote=True)
 
 
-def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = "", embedded: bool = False) -> str:
+def render_shell(
+    active_nav: str,
+    title: str,
+    body_html: str,
+    extra_js: str = "",
+    embedded: bool = False,
+    current_user: dict[str, Any] | None = None,
+) -> str:
+    is_admin = True if current_user is None else bool(current_user.get("is_admin"))
+    allowed_perms = set((current_user or {}).get("permissions") or [])
+    user_email = (current_user or {}).get("email") or "amanmanu23@gmail.com"
+    role_badge = "ADMIN" if is_admin else "USER"
+
+    raw_nav = [
+        ("hub", "⌂", "Overview", "/", ""),
+        ("chat", "💬", "Chat", "/chat", "chat"),
+        ("jobs", "▤", "Jobs", "/agent/jobs", "jobs"),
+        ("video", "▶", "Video", "/agent/video", "video"),
+        ("appdev", "⌘", "App Dev", "/agent/appdev", "appdev"),
+        ("social", "↗", "Social", "/agent/social", "social"),
+        ("imaging", "✦", "Imaging", "/agent/imaging", "imaging"),
+        ("profile", "👤", "Profile", "/profile", ""),
+    ]
+    if is_admin:
+        raw_nav.append(("admin", "🛡️", "Admin", "/admin", ""))
+
     nav_items = [
-        ("hub", "⌂", "Overview", "/"),
-        ("chat", "💬", "Chat", "/chat"),
-        ("jobs", "▤", "Jobs", "/agent/jobs"),
-        ("video", "▶", "Video", "/agent/video"),
-        ("appdev", "⌘", "App Dev", "/agent/appdev"),
-        ("social", "↗", "Social", "/agent/social"),
-        ("imaging", "✦", "Imaging", "/agent/imaging"),
+        (nid, ico, lbl, href)
+        for nid, ico, lbl, href, feat in raw_nav
+        if is_admin or not feat or feat in allowed_perms
     ]
     sidebar_links = "\n".join(
         f'<a class="nav-link{" active" if nid == active_nav else ""}" href="{href}">'
@@ -38,11 +59,14 @@ def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = ""
   <div class="topbar">
     <div>
       <h1>{_esc(title)}</h1>
-      <div class="topbar-sub">Local Apple M6 Control Plane · Isolated Agent Contexts</div>
+      <div class="topbar-sub">Unified Apple M6 Control Plane · Signed in as <strong>{_esc(user_email)}</strong> <span class="pill {'pill-purple' if is_admin else 'pill-green'}">{role_badge}</span></div>
     </div>
     <div class="topbar-right">
       <div id="statusPill" class="status-pill"><span class="dot"></span><span id="statusText">Idle</span></div>
       <button id="stopBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="stopGlobalTask()">Stop</button>
+      <a class="btn btn-ghost btn-sm" href="/profile">👤 Profile</a>
+      {('<a class="btn btn-purple btn-sm" href="/admin">🛡️ Admin</a>' if is_admin else '')}
+      <a class="btn btn-ghost btn-sm" href="/auth/logout">Sign Out</a>
     </div>
   </div>"""
 
@@ -290,25 +314,28 @@ def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = ""
     </nav>
   </div>
   <div class="sidebar-foot" id="sysHealth">
-    <div class="brain-box">
-      <div class="brain-hdr">
-        <span>SDE-3 Brain</span>
-        <span id="brainActiveLbl" style="color:#60a5fa;">Gemini</span>
-      </div>
-      <div class="brain-seg">
-        <button id="btnBrainGemini" class="brain-btn" onclick="switchBrain('gemini')">Gemini</button>
-        <button id="btnBrainOmniroute" class="brain-btn omniroute" onclick="switchBrain('omniroute')">OmniRoute</button>
-        <button id="btnBrainFreellmapi" class="brain-btn freellmapi" onclick="switchBrain('freellmapi')">FreeAPI</button>
-        <button id="btnBrainGlm5" class="brain-btn glm5" onclick="switchBrain('glm5')">GLM-5 AWS</button>
-        <button id="btnBrainLocal" class="brain-btn local" onclick="switchBrain('local')">Qwen4 M6</button>
-        <button id="btnBrainClaude" class="brain-btn claude" onclick="switchBrain('claude')">Claude</button>
-      </div>
-      <div class="tier-mini">
-        <div><b>SDE-3:</b> <span id="lblTier3">Gemini</span> (Architect)</div>
-        <div><b>SDE-2:</b> Qwen4-35B + Qwen3.8-27B ($0)</div>
-        <div><b>SDE-1:</b> Local Scripts (0 tok)</div>
+    <div style="display:{'block' if is_admin else 'none'};">
+      <div class="brain-box">
+        <div class="brain-hdr">
+          <span>SDE-3 Brain</span>
+          <span id="brainActiveLbl" style="color:#60a5fa;">Gemini</span>
+        </div>
+        <div class="brain-seg">
+          <button id="btnBrainGemini" class="brain-btn" onclick="switchBrain('gemini')">Gemini</button>
+          <button id="btnBrainOmniroute" class="brain-btn omniroute" onclick="switchBrain('omniroute')">OmniRoute</button>
+          <button id="btnBrainFreellmapi" class="brain-btn freellmapi" onclick="switchBrain('freellmapi')">FreeAPI</button>
+          <button id="btnBrainGlm5" class="brain-btn glm5" onclick="switchBrain('glm5')">GLM-5 AWS</button>
+          <button id="btnBrainLocal" class="brain-btn local" onclick="switchBrain('local')">Qwen4 M6</button>
+          <button id="btnBrainClaude" class="brain-btn claude" onclick="switchBrain('claude')">Claude</button>
+        </div>
+        <div class="tier-mini">
+          <div><b>SDE-3:</b> <span id="lblTier3">Gemini</span> (Architect)</div>
+          <div><b>SDE-2:</b> Qwen4-35B + Qwen3.8-27B ($0)</div>
+          <div><b>SDE-1:</b> Local Scripts (0 tok)</div>
+        </div>
       </div>
     </div>
+    <div class="health-row" style="font-size:11px;color:#e2e8f0;word-break:break-all;"><span>{_esc(user_email)}</span><a href="/auth/logout" style="color:#fca5a5;">Out</a></div>
     <div class="health-row"><span><span class="h-dot" id="dotOllama"></span>Qwen4 / M6</span><span id="lblOllama">…</span></div>
     <div class="health-row"><span><span class="h-dot" id="dotOmni"></span><a href="http://127.0.0.1:20128" target="_blank" style="color:inherit;">OmniRoute</a></span><span id="lblOmni">…</span></div>
     <div class="health-row"><span><span class="h-dot" id="dotFreeApi"></span><a href="http://127.0.0.1:3001" target="_blank" style="color:inherit;">FreeLLMAPI</a></span><span id="lblFreeApi">…</span></div>
@@ -323,6 +350,15 @@ def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = ""
 </main>
 
 {drawer_html}
+
+<div id="lightboxModal" style="display:none;position:fixed;inset:0;z-index:220;background:rgba(4,7,15,.93);align-items:center;justify-content:center;flex-direction:column;padding:18px;" onclick="if(event.target===this)closeLightbox()">
+  <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;justify-content:center;">
+    <a id="lbDownload" class="btn btn-primary btn-sm" href="#" download>⬇ Download Image</a>
+    <button id="lbEditBtn" class="btn btn-amber btn-sm" style="display:none;" onclick="useLightboxForEdit()">🪄 Use in Image Edit / Vision</button>
+    <button class="btn btn-ghost btn-sm" onclick="closeLightbox()">✕ Close</button>
+  </div>
+  <img id="lbImg" src="" style="max-width:95vw;max-height:82vh;object-fit:contain;border-radius:10px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.8);">
+</div>
 
 <div id="toast" class="toast"></div>
 
@@ -462,6 +498,39 @@ async function switchBrain(prov) {{
     showToast("🧠 Switched SDE-3 Brain → " + (labelMap[r.provider] || r.provider));
   }}
 }}
+let _lbLocalPath = "";
+function openLightbox(src, localPath="") {{
+  _lbLocalPath = localPath || "";
+  document.getElementById("lbImg").src = src;
+  document.getElementById("lbDownload").href = src;
+  document.getElementById("lbEditBtn").style.display = _lbLocalPath ? "inline-flex" : "none";
+  document.getElementById("lightboxModal").style.display = "flex";
+}}
+function closeLightbox() {{
+  document.getElementById("lightboxModal").style.display = "none";
+}}
+function useLightboxForEdit() {{
+  if (_lbLocalPath) {{
+    const ep = document.getElementById("editPath");
+    const vp = document.getElementById("visPath");
+    if (ep) ep.value = _lbLocalPath;
+    if (vp) vp.value = _lbLocalPath;
+    closeLightbox();
+    showToast("✅ Loaded image into Edit & Vision inputs!");
+  }}
+}}
+async function uploadFileToMac(file, endpoint="/api/upload") {{
+  return new Promise((resolve) => {{
+    if (!file) {{ resolve(null); return; }}
+    const reader = new FileReader();
+    reader.onload = async () => {{
+      const r = await apiPost(endpoint, {{filename: file.name, content_base64: String(reader.result || "")}});
+      resolve(r);
+    }};
+    reader.onerror = () => {{ showToast("Could not read selected file", true); resolve(null); }};
+    reader.readAsDataURL(file);
+  }});
+}}
 loadSidebarHealth();
 loadBrainState();
 if (document.getElementById("statusPill")) pollGlobalTask();
@@ -472,7 +541,7 @@ if (document.getElementById("statusPill")) pollGlobalTask();
 """
 
 
-def render_hub_page(summary: dict[str, Any]) -> str:
+def render_hub_page(summary: dict[str, Any], current_user: dict[str, Any] | None = None) -> str:
     cards_html = []
     for a in summary["agents"]:
         aid = a["id"]
@@ -658,19 +727,19 @@ def render_hub_page(summary: dict[str, Any]) -> str:
     loadRemoteAndBedrock();
     window.onTaskComplete = () => setTimeout(() => location.reload(), 900);
     """
-    return render_shell("hub", "Universal Command Hub", body, extra_js=js)
+    return render_shell("hub", "Universal Command Hub", body, extra_js=js, current_user=current_user)
 
 
-def render_jobs_embedded_page() -> str:
+def render_jobs_embedded_page(current_user: dict[str, Any] | None = None) -> str:
     body = """
     <div class="iframe-wrap">
       <iframe src="/raw/jobs" title="Job Apply Command Center"></iframe>
     </div>
     """
-    return render_shell("jobs", "Job Apply Agent", body, embedded=True)
+    return render_shell("jobs", "Job Apply Agent", body, embedded=True, current_user=current_user)
 
 
-def render_video_page(vst: dict[str, Any]) -> str:
+def render_video_page(vst: dict[str, Any], current_user: dict[str, Any] | None = None) -> str:
     voice_opts = "\n".join(f'<option value="{_esc(v["id"])}">{_esc(v["label"])}</option>' for v in vst.get("voices", []))
     media_cards = []
     for item in vst.get("items", []):
@@ -728,9 +797,10 @@ def render_video_page(vst: dict[str, Any]) -> str:
           <option value="5">5 Scenes</option>
           <option value="6">6 Scenes</option>
         </select>
-        <select id="storyEngine" class="select" style="width:235px;">
-          <option value="mlx-cinema">⚡ Apple MLX Cinema (Z-Image 4-bit + Motion)</option>
-          <option value="freevideo-h3">🎥 FreeVideo MiniMax H3 (:8188 Motion Video)</option>
+        <select id="storyEngine" class="select" style="width:265px;">
+          <option value="wan22-turbo">🎥 Wan 2.2 TI2V-5B Turbo (Uncensored Real Motion)</option>
+          <option value="mlx-cinema">⚡ Apple MLX Cinema (Z-Image 4-bit + Fast Motion)</option>
+          <option value="freevideo-h3">🎞️ FreeVideo MiniMax H3 (:8188 Agent API)</option>
         </select>
         <select id="storyStyle" class="select" style="flex:1;min-width:210px;">
           <option value="cinematic dark moody neo-noir digital illustration, dramatic rim lighting, rich contrast">Neo-Noir Cinematic Illustration</option>
@@ -743,6 +813,40 @@ def render_video_page(vst: dict[str, Any]) -> str:
       <div class="row" style="justify-content:space-between;">
         <label class="row" style="font-size:12.5px;color:#cbd5e1;"><input type="checkbox" id="storySocial" checked> Auto-stage ready-to-upload drafts in Social Publisher (Instagram Reels + YouTube Shorts)</label>
         <button class="btn btn-purple" onclick="genStoryReel()">🚀 Break Story &amp; Render Multi-Scene Reel ($0 Local M6)</button>
+      </div>
+    </div>
+
+    <div class="card col" style="margin-bottom:18px;border-color:rgba(236,72,153,.55);background:linear-gradient(145deg,#24132e 0%,#141f35 100%);">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">🎥 Uncensored Neural Video Generator (Wan 2.2 TI2V-5B Turbo · Apple Metal)</h2>
+        <span class="pill pill-green">Apache-2.0 Open Weights · 100% Uncensored · Text-to-Video &amp; Image-to-Video</span>
+      </div>
+      <div class="muted">Generates real 3D camera &amp; subject motion locally on your M6 GPU via `stable-diffusion.cpp` Metal (`Wan2_2-TI2V-5B-Turbo-Q4_0` + `UMT5-XXL`). Choose <b>Auto-Keyframe + I2V</b> for ultra-sharp visual fidelity (`Z-Image-Turbo` renders the first frame, then `Wan 2.2` animates it!), or upload any photo from your phone/Mac to animate it.</div>
+      <textarea id="wanPrompt" class="textarea" placeholder="e.g. 'Cinematic handheld shot of a lone biker walking through neon-lit rain in Tokyo alley at night, steam rising from wet asphalt, dramatic volumetric reflections, 35mm film'"></textarea>
+      <div class="row">
+        <select id="wanMode" class="select" style="width:255px;" onchange="document.getElementById('wanImgRow').style.display=(this.value==='custom-i2v'?'flex':'none')">
+          <option value="auto-i2v">✨ Auto Z-Image Keyframe → Wan 2.2 I2V (Sharpest)</option>
+          <option value="t2v">🎥 Direct Text-to-Video (Pure Wan 2.2 T2V)</option>
+          <option value="custom-i2v">🖼️ Animate Uploaded / Existing Image (I2V)</option>
+        </select>
+        <select id="wanAspect" class="select" style="width:155px;">
+          <option value="9:16">9:16 Vertical Reel</option>
+          <option value="16:9">16:9 Widescreen</option>
+          <option value="1:1">1:1 Square</option>
+        </select>
+        <select id="wanFrames" class="select" style="width:185px;">
+          <option value="17">17 Frames (~1.1s Fast)</option>
+          <option value="33" selected>33 Frames (~2.1s Standard)</option>
+          <option value="49">49 Frames (~3.1s Long)</option>
+        </select>
+        <button class="btn btn-purple" onclick="genWanVideo()">🎥 Generate AI Motion Video ($0)</button>
+      </div>
+      <div id="wanImgRow" class="row" style="display:none;">
+        <input id="wanImgPath" class="input" style="flex:1;" placeholder="Image path or upload from phone/Mac...">
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+          📱 Upload Photo
+          <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToMac(this.files[0]).then(r=>{{if(r){{document.getElementById('wanImgPath').value=r.local_path;showToast('✅ Photo uploaded!');}}}})">
+        </label>
       </div>
     </div>
 
@@ -809,6 +913,22 @@ def render_video_page(vst: dict[str, Any]) -> str:
     """
 
     js = """
+    async function genWanVideo() {
+      const prompt = document.getElementById("wanPrompt").value.trim();
+      if (!prompt) { showToast("Enter a video motion prompt first", true); return; }
+      const mode = document.getElementById("wanMode").value;
+      const image = mode === "custom-i2v" ? document.getElementById("wanImgPath").value.trim() : "";
+      if (mode === "custom-i2v" && !image) { showToast("Upload or enter an image to animate", true); return; }
+      const r = await apiPost("/api/agent/video/wan", {
+        prompt,
+        aspect: document.getElementById("wanAspect").value,
+        frames: parseInt(document.getElementById("wanFrames").value || "33", 10),
+        steps: 4,
+        auto_keyframe: mode === "auto-i2v",
+        image
+      });
+      if (r) { showToast("🎥 Generating uncensored Wan 2.2 motion video on M6 Metal..."); toggleConsole(true); pollGlobalTask(); }
+    }
     async function genStoryReel() {
       const story = document.getElementById("storyText").value.trim();
       if (!story) { showToast("Enter a story, fable, or idea first", true); return; }
@@ -858,10 +978,10 @@ def render_video_page(vst: dict[str, Any]) -> str:
     }
     window.onTaskComplete = () => setTimeout(() => location.reload(), 900);
     """
-    return render_shell("video", "🎬 Video & Reels Studio", body, extra_js=js)
+    return render_shell("video", "🎬 Video & Reels Studio", body, extra_js=js, current_user=current_user)
 
 
-def render_appdev_page(dst: dict[str, Any]) -> str:
+def render_appdev_page(dst: dict[str, Any], current_user: dict[str, Any] | None = None) -> str:
     projs = dst.get("projects", [])
     proj_opts = "\n".join(f'<option value="{_esc(p["name"])}" data-path="{_esc(p["path"])}">{_esc(p["name"])} ({_esc(p["git"]["branch"])})</option>' for p in projs)
 
@@ -996,10 +1116,16 @@ def render_appdev_page(dst: dict[str, Any]) -> str:
     }
     window.onTaskComplete = () => setTimeout(() => location.reload(), 900);
     """
-    return render_shell("appdev", "🛠️ App Dev Studio", body, extra_js=js)
+    return render_shell("appdev", "🛠️ App Dev Studio", body, extra_js=js, current_user=current_user)
 
 
-def render_social_page(sst: dict[str, Any], video_items: list[dict[str, Any]], prefill_media: str = "", prefill_title: str = "") -> str:
+def render_social_page(
+    sst: dict[str, Any],
+    video_items: list[dict[str, Any]],
+    prefill_media: str = "",
+    prefill_title: str = "",
+    current_user: dict[str, Any] | None = None,
+) -> str:
     ch = sst.get("channels", {})
     ch_cards = []
     labels = [("youtube", "📺 YouTube Shorts"), ("instagram", "📸 Instagram Reels"), ("linkedin", "💼 LinkedIn"), ("postiz", "🗓️ Postiz (30+ Channels)")]
@@ -1108,17 +1234,19 @@ def render_social_page(sst: dict[str, Any], video_items: list[dict[str, Any]], p
       if (r) { showToast("🚀 Opening Studio in Chrome + copied caption to clipboard!"); toggleConsole(true); pollGlobalTask(); }
     }
     """
-    return render_shell("social", "📣 Social Publisher", body, extra_js=js)
+    return render_shell("social", "📣 Social Publisher", body, extra_js=js, current_user=current_user)
 
 
-def render_imaging_page(ist: dict[str, Any]) -> str:
+def render_imaging_page(ist: dict[str, Any], current_user: dict[str, Any] | None = None) -> str:
     gallery = []
     for it in ist.get("items", []):
         kind = it.get("kind", "generate")
         fname = it.get("filename", "")
+        fpath_raw = it.get("file_path", "")
         badge_cls = "pill-green" if kind == "generate" else ("pill-amber" if kind == "edit" else "pill-purple")
+        img_url = f"/media/imaging/{_esc(fname)}"
         img_tag = (
-            f'<img src="/media/imaging/{_esc(fname)}" style="width:100%;max-height:260px;object-fit:cover;background:#000;" loading="lazy">'
+            f'<img src="{img_url}" style="width:100%;max-height:260px;object-fit:cover;background:#000;cursor:zoom-in;" loading="lazy" onclick="openLightbox(\'{img_url}\', \'{_esc(fpath_raw)}\')" title="Click for full screen">'
             if kind in ("generate", "edit") and fname
             else ""
         )
@@ -1127,13 +1255,18 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
             if it.get("result_text")
             else ""
         )
+        full_btn = (
+            f'<button class="btn btn-ghost btn-sm" onclick="openLightbox(\'{img_url}\', \'{_esc(fpath_raw)}\')">⛶ Full</button>'
+            if kind in ("generate", "edit") and fname
+            else ""
+        )
         use_edit_btn = (
-            f'<button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'editPath\').value=\'{_esc(it.get("file_path", ""))}\';document.getElementById(\'visPath\').value=\'{_esc(it.get("file_path", ""))}\';showToast(\'Selected image path!\')">Use for Edit / Vision</button>'
-            if it.get("file_path")
+            f'<button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'editPath\').value=\'{_esc(fpath_raw)}\';document.getElementById(\'visPath\').value=\'{_esc(fpath_raw)}\';showToast(\'Selected image for Edit / Vision!\')">🪄 Edit</button>'
+            if fpath_raw
             else ""
         )
         delete_btn = (
-            f'<button class="btn btn-danger btn-sm" onclick="deleteImagingItem({int(it.get("id", 0))})">🗑️ Delete</button>'
+            f'<button class="btn btn-danger btn-sm" onclick="deleteImagingItem({int(it.get("id", 0))})">🗑️</button>'
             if it.get("id")
             else ""
         )
@@ -1148,8 +1281,7 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
                 </div>
                 <div style="font-size:13px;font-weight:600;">{_esc(it.get('prompt', ''))}</div>
                 {analysis_html}
-                <div class="muted" style="font-size:10.5px;word-break:break-all;">{_esc(it.get('file_path', ''))}</div>
-                <div class="row" style="margin-top:6px;gap:6px;">{use_edit_btn}{delete_btn}</div>
+                <div class="row" style="margin-top:6px;gap:6px;">{full_btn}{use_edit_btn}{delete_btn}</div>
               </div>
             </div>
             """
@@ -1159,9 +1291,9 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
     <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));">
       <div class="card">
         <h2>🎨 Generate Image (Apple MLX Hot-Swap)</h2>
-        <div class="muted" style="margin-bottom:10px;">Evicts Ollama LLMs from 24GB RAM → renders locally on M6 GPU ($0).</div>
+        <div class="muted" style="margin-bottom:10px;">Evicts LLMs from 24GB RAM → renders locally on M6 GPU ($0).</div>
         <select id="imgEngine" class="select" style="margin-bottom:8px;">
-          <option value="z-image">⚡ Z-Image Turbo 4-bit (~6 GB RAM · Crisp Text &amp; Fast)</option>
+          <option value="z-image">⚡ Z-Image Turbo 4-bit (~6 GB RAM · Uncensored &amp; Fast)</option>
           <option value="flux2">✨ FLUX.2 Klein 4B 4-bit (~8 GB RAM · High Detail)</option>
         </select>
         <textarea id="imgPrompt" class="textarea" placeholder="Sleek dark obsidian fintech app icon with glowing emerald rupee symbol, 3D glassmorphism, studio lighting..."></textarea>
@@ -1177,10 +1309,27 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
       </div>
 
       <div class="card">
-        <h2>🪄 Edit Existing Image (FLUX.2 Klein Edit)</h2>
-        <div class="muted" style="margin-bottom:10px;">Instruction-based image editing locally on Apple MLX.</div>
-        <input id="editPath" class="input" style="margin-bottom:8px;" placeholder="/absolute/path/to/source_image.png">
-        <textarea id="editPrompt" class="textarea" placeholder="Change the emerald glow to royal gold and add warm cinematic rim lighting..."></textarea>
+        <h2>🪄 Edit Existing Image (Z-Image 4-bit + FLUX.3 + Qwen)</h2>
+        <div class="muted" style="margin-bottom:8px;">Upload from your iPhone/Mac or pick any gallery image below.</div>
+        <select id="editEngine" class="select" style="margin-bottom:8px;" onchange="document.getElementById('strengthWrap').style.display=(this.value==='z-image'?'flex':'none')">
+          <option value="z-image">⚡ Z-Image Turbo 4-bit (Fast Uncensored Img2Img Restyle)</option>
+          <option value="flux2-edit">✨ FLUX.2 Klein Edit 4-bit (Surgical Instruction Edit)</option>
+          <option value="flux3-edit">🚀 FLUX.3 Edit 4-bit (Next-Gen Instruction Edit)</option>
+          <option value="qwen-edit">🧠 Qwen-Image 2.1 Edit 4-bit (Scene &amp; Text Edit)</option>
+        </select>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="editPath" class="input" style="flex:1;" placeholder="Upload photo or select from gallery...">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            📱 Upload Photo
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToMac(this.files[0]).then(r=>{{if(r){{document.getElementById('editPath').value=r.local_path;document.getElementById('visPath').value=r.local_path;showToast('✅ Photo uploaded from device!');}}}})">
+          </label>
+        </div>
+        <div id="strengthWrap" class="row" style="margin-bottom:8px;font-size:12px;color:var(--muted);">
+          <span>Z-Image Edit Strength:</span>
+          <input id="editStrength" type="range" min="0.25" max="0.90" step="0.05" value="0.65" style="flex:1;" oninput="document.getElementById('strVal').textContent=this.value">
+          <code id="strVal">0.65</code>
+        </div>
+        <textarea id="editPrompt" class="textarea" placeholder="Describe the restyled scene or edit instruction (e.g. 'Cyberpunk neon night rain version, glowing reflections')..."></textarea>
         <div class="row" style="margin-top:8px;">
           <button class="btn btn-amber" onclick="editImg()">🪄 Run Local Image Edit</button>
         </div>
@@ -1188,8 +1337,14 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
 
       <div class="card">
         <h2>👁️ Vision QA &amp; OCR Specialist (Qwen3-VL 8B)</h2>
-        <div class="muted" style="margin-bottom:10px;">Hot-swaps Qwen3-VL into 24GB RAM to inspect UI screenshots, forms, or receipts.</div>
-        <input id="visPath" class="input" style="margin-bottom:8px;" placeholder="/Users/amanpareek/Desktop/splitwise-pro/.factory/e2e_desktop_overview.png">
+        <div class="muted" style="margin-bottom:10px;">Upload any screenshot, receipt, or form from phone/Mac for local GPU OCR &amp; inspection.</div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="visPath" class="input" style="flex:1;" placeholder="Upload photo or enter image path...">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            📱 Upload
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadFileToMac(this.files[0]).then(r=>{{if(r){{document.getElementById('visPath').value=r.local_path;showToast('✅ Image uploaded for Vision QA!');}}}})">
+          </label>
+        </div>
         <textarea id="visPrompt" class="textarea" placeholder="Audit this UI screenshot: extract the KPI numbers and flag any visual clipping or contrast issues."></textarea>
         <div class="row" style="margin-top:8px;">
           <button class="btn btn-primary" onclick="inspectImg()">👁️ Run Vision Specialist</button>
@@ -1199,7 +1354,7 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
 
     <div class="card">
       <h2 style="display:flex;align-items:center;justify-content:space-between;">
-        <span>🖼️ Local Gallery &amp; Vision Audit History ({len(ist.get('items', []))})</span>
+        <span>🖼️ Local Gallery &amp; Vision Audit History ({len(ist.get('items', []))}) — Tap any image for Full Screen</span>
         <button class="btn btn-danger btn-sm" onclick="clearAllImaging()">🗑️ Clear All</button>
       </h2>
       <div class="media-grid">
@@ -1220,14 +1375,16 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
     async function editImg() {
       const image = document.getElementById("editPath").value.trim();
       const prompt = document.getElementById("editPrompt").value.trim();
-      if (!image || !prompt) { showToast("Provide image path and edit instruction", true); return; }
-      const r = await apiPost("/api/agent/imaging/edit", {image, prompt});
-      if (r) { showToast("🪄 Editing image via FLUX.2 Klein Edit..."); toggleConsole(true); pollGlobalTask(); }
+      const engine = document.getElementById("editEngine").value;
+      const strength = parseFloat(document.getElementById("editStrength").value || "0.65");
+      if (!image || !prompt) { showToast("Upload/select an image and enter an edit prompt", true); return; }
+      const r = await apiPost("/api/agent/imaging/edit", {image, prompt, engine, strength});
+      if (r) { showToast("🪄 Editing image via " + engine + "..."); toggleConsole(true); pollGlobalTask(); }
     }
     async function inspectImg() {
       const image = document.getElementById("visPath").value.trim();
       const prompt = document.getElementById("visPrompt").value.trim() || "Describe this image in detail and check for UI bugs.";
-      if (!image) { showToast("Provide an image path to inspect", true); return; }
+      if (!image) { showToast("Upload or select an image to inspect", true); return; }
       const r = await apiPost("/api/agent/imaging/inspect", {image, prompt});
       if (r) { showToast("👁️ Hot-swapping Qwen3-VL 8B Vision Specialist..."); toggleConsole(true); pollGlobalTask(); }
     }
@@ -1251,12 +1408,18 @@ def render_imaging_page(ist: dict[str, Any]) -> str:
         showToast("Failed to clear history", true);
       }
     }
+    window.onTaskComplete = () => setTimeout(() => location.reload(), 900);
     """
-    return render_shell("imaging", "🎨 Imaging & Vision Studio", body, extra_js=js)
+    return render_shell("imaging", "🎨 Imaging & Vision Studio", body, extra_js=js, current_user=current_user)
 
 
 def render_remote_login_page(error_msg: str = "") -> str:
-    err_html = f'<div style="color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid #ef4444;padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:12px;">{_esc(error_msg)}</div>' if error_msg else ""
+    err_html = (
+        f'<div id="serverErr" style="color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid #ef4444;'
+        f'padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:14px;">{_esc(error_msg)}</div>'
+        if error_msg
+        else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -1268,46 +1431,446 @@ def render_remote_login_page(error_msg: str = "") -> str:
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at top, #152238 0%, #070c18 70%); color: #e2e8f0;
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; padding: 20px;
+    background: radial-gradient(circle at top, #172542 0%, #070c18 72%); color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding: 20px;
   }}
   .box {{
-    width: 100%; max-width: 370px; background: #131c2e; border: 1px solid #2a3952;
-    border-radius: 16px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.6);
+    width: 100%; max-width: 420px; background: rgba(19, 28, 46, 0.96); border: 1px solid #2a3952;
+    border-radius: 18px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.65);
   }}
-  h1 {{ margin: 0 0 6px; font-size: 20px; color: #fff; }}
-  p {{ margin: 0 0 18px; font-size: 13px; color: #94a3b8; line-height: 1.45; }}
+  .brand-badge {{
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(96,165,250,.35); color: #93c5fd;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; margin-bottom: 10px;
+  }}
+  h1 {{ margin: 0 0 6px; font-size: 22px; color: #fff; font-weight: 800; }}
+  p.sub {{ margin: 0 0 18px; font-size: 13px; color: #94a3b8; line-height: 1.48; }}
+  .tabs {{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0a1020;
+    padding: 4px; border-radius: 11px; border: 1px solid #223049; margin-bottom: 16px;
+  }}
+  .tab-btn {{
+    padding: 9px; border-radius: 8px; border: none; background: transparent; color: #94a3b8;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s;
+  }}
+  .tab-btn.active {{ background: #2563eb; color: #fff; }}
+  label {{ display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin: 0 0 5px; }}
+  .field {{ margin-bottom: 13px; }}
   input {{
-    width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid #2a3952;
-    background: #080e1c; color: #fff; font-size: 20px; letter-spacing: .28em; text-align: center;
-    margin-bottom: 14px;
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #2a3952;
+    background: #080e1c; color: #fff; font-size: 14px;
   }}
-  input:focus {{ outline: none; border-color: #3b82f6; }}
-  button {{
-    width: 100%; padding: 12px; border-radius: 10px; border: none; background: #3b82f6;
-    color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  input:focus {{ outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.18); }}
+  .submit-btn {{
+    width: 100%; padding: 12px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 4px;
+  }}
+  .submit-btn:disabled {{ opacity: .55; cursor: wait; }}
+  .msg-err {{
+    display: none; color: #fca5a5; background: rgba(239,68,68,.15); border: 1px solid #ef4444;
+    padding: 10px 12px; border-radius: 9px; font-size: 12.5px; margin-bottom: 13px;
+  }}
+  .foot {{
+    margin-top: 16px; padding-top: 13px; border-top: 1px solid #1e293b;
+    font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.45;
   }}
 </style>
 </head>
 <body>
-  <form class="box" method="POST" action="/auth/login">
-    <h1>⚡ AmanAgent OS</h1>
-    <p>Enter your 6-digit Remote Phone PIN to unlock your Apple M6 Agents &amp; Sessions (stays unlocked for 30 days).</p>
+  <div class="box">
+    <div class="brand-badge">⚡ APPLE M6 UNIFIED CONTROL PLANE</div>
+    <h1>AmanAgent OS</h1>
+    <p class="sub">Sign in with your account or create a profile to access permitted AI Studios, Resume Vault, and Sessions.</p>
     {err_html}
-    <input type="password" name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••••" autofocus required>
-    <button type="submit">Unlock Control Plane →</button>
-  </form>
+    <div id="errBox" class="msg-err"></div>
+
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="tab-btn active" onclick="setAuthMode('login')">Sign In</button>
+      <button type="button" id="tabReg" class="tab-btn" onclick="setAuthMode('register')">Create Account</button>
+    </div>
+
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <div class="field" id="nameField" style="display:none;">
+        <label for="inpName">Full Name</label>
+        <input id="inpName" type="text" placeholder="Your full name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="inpEmail">Email Address</label>
+        <input id="inpEmail" type="email" name="email" placeholder="you@example.com" autocomplete="email" autofocus required>
+      </div>
+      <div class="field">
+        <label for="inpPass">Password</label>
+        <input id="inpPass" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+      </div>
+      <button id="subBtn" type="submit" class="submit-btn">Sign In →</button>
+    </form>
+
+    <div class="foot">
+      Unified Models: Qwen4-35B M6 · Qwen3.8-27B · OmniRoute · FreeLLMAPI · GLM-5 · Wan 2.2 Video · Z-Image-Turbo 4-bit
+    </div>
+  </div>
+
+<script>
+let _mode = "login";
+function setAuthMode(m) {{
+  _mode = m;
+  document.getElementById("tabLogin").classList.toggle("active", m === "login");
+  document.getElementById("tabReg").classList.toggle("active", m === "register");
+  document.getElementById("nameField").style.display = m === "register" ? "block" : "none";
+  document.getElementById("subBtn").textContent = m === "register" ? "Create Account & Enter →" : "Sign In →";
+  document.getElementById("inpPass").setAttribute("autocomplete", m === "register" ? "new-password" : "current-password");
+  document.getElementById("errBox").style.display = "none";
+}}
+
+async function submitAuth(ev) {{
+  ev.preventDefault();
+  const btn = document.getElementById("subBtn");
+  const err = document.getElementById("errBox");
+  err.style.display = "none";
+  const email = document.getElementById("inpEmail").value.trim();
+  const password = document.getElementById("inpPass").value;
+  const full_name = document.getElementById("inpName").value.trim();
+  btn.disabled = true;
+  try {{
+    const url = _mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const r = await fetch(url, {{
+      method: "POST",
+      headers: {{"Content-Type": "application/json"}},
+      body: JSON.stringify({{email, password, full_name}})
+    }});
+    const d = await r.json();
+    if (!r.ok || !d.ok) {{
+      err.textContent = d.error || d.detail || "Authentication failed.";
+      err.style.display = "block";
+      btn.disabled = false;
+      return;
+    }}
+    try {{ localStorage.setItem("aman_auth_token", d.token || ""); }} catch (e) {{}}
+    window.location.href = d.landing || "/chat";
+  }} catch (e) {{
+    err.textContent = "Network error contacting Mac mini Hub.";
+    err.style.display = "block";
+    btn.disabled = false;
+  }}
+}}
+</script>
 </body>
 </html>"""
 
 
-def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> str:
+def render_forbidden_page(user: dict[str, Any] | None, feature_name: str) -> str:
+    email = (user or {}).get("email", "your account")
+    perms = (user or {}).get("permissions") or []
+    perm_badges = " ".join(f'<span class="pill pill-green">{_esc(p)}</span>' for p in perms) or '<span class="muted">None assigned yet</span>'
+    body = f"""
+    <div class="card" style="max-width:560px;margin:36px auto;text-align:center;padding:28px 24px;">
+      <div style="font-size:38px;margin-bottom:10px;">🔒</div>
+      <h2 style="justify-content:center;font-size:19px;margin-bottom:8px;">Feature Restricted: {_esc(feature_name)}</h2>
+      <p class="muted" style="font-size:13.5px;line-height:1.55;margin-bottom:16px;">
+        Signed in as <strong>{_esc(email)}</strong>. Access to <strong>{_esc(feature_name)}</strong> has not been enabled for your account yet.
+        Only the platform administrator can grant or revoke tool permissions from the Admin Portal.
+      </p>
+      <div style="margin-bottom:18px;">
+        <div class="kpi-label" style="margin-bottom:6px;">Your Enabled Features</div>
+        <div>{perm_badges}</div>
+      </div>
+      <div class="row" style="justify-content:center;gap:10px;">
+        <a class="btn btn-primary" href="/profile">👤 Open My Profile &amp; Resume</a>
+        <a class="btn btn-ghost" href="/auth/logout">Sign Out</a>
+      </div>
+    </div>
+    """
+    return render_shell("profile", "🔒 Access Restricted", body, current_user=user)
+
+
+def render_profile_page(user: dict[str, Any]) -> str:
+    perms = user.get("permissions") or []
+    perm_pills = " ".join(f'<span class="pill pill-green">{_esc(p.upper())}</span>' for p in perms) or '<span class="pill pill-amber">Profile Only</span>'
+    has_res = bool(user.get("has_resume"))
+    res_name = user.get("resume_filename") or ("Aman_2026_resume.pdf" if has_res else "No resume uploaded yet")
+    res_badge = (
+        f'<span class="pill pill-green">✅ {_esc(res_name)}</span> '
+        f'<a class="btn btn-ghost btn-sm" href="/media/my-resume" target="_blank">📄 View / Download PDF</a>'
+        if has_res
+        else '<span class="pill pill-amber">⚠️ No Resume Uploaded</span>'
+    )
+
+    body = f"""
+    <div class="grid-2">
+      <div class="card">
+        <h2>👤 Account &amp; Career Preferences</h2>
+        <div class="muted" style="margin-bottom:12px;">
+          Email: <strong style="color:#fff;">{_esc(user.get("email", ""))}</strong> ·
+          Role: <span class="pill {'pill-purple' if user.get('is_admin') else 'pill-green'}">{'ADMIN' if user.get('is_admin') else 'USER'}</span>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="kpi-label" style="margin-bottom:6px;">Permitted Studios</div>
+          <div class="row" style="gap:6px;">{perm_pills}</div>
+        </div>
+        <div class="col" style="gap:10px;">
+          <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Full Name</div>
+            <input id="pfName" class="input" value="{_esc(user.get('full_name', ''))}" placeholder="Your full name">
+          </div>
+          <div class="row">
+            <div style="flex:2;min-width:200px;">
+              <div class="kpi-label" style="margin-bottom:4px;">Target Roles</div>
+              <input id="pfRoles" class="input" value="{_esc(user.get('target_roles', ''))}" placeholder="SDE-2, Backend Engineer, Full Stack">
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <div class="kpi-label" style="margin-bottom:4px;">Experience (Years)</div>
+              <input id="pfExp" class="input" value="{_esc(user.get('experience_years', ''))}" placeholder="e.g. 3.5">
+            </div>
+          </div>
+          <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Preferred Locations</div>
+            <input id="pfLocs" class="input" value="{_esc(user.get('preferred_locations', ''))}" placeholder="Noida, Gurugram, Delhi, Hyderabad, Pune, Bengaluru">
+          </div>
+          <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Core Skills</div>
+            <textarea id="pfSkills" class="textarea" style="min-height:66px;" placeholder="Java, Python, Distributed Systems, AWS, React, Kubernetes…">{_esc(user.get('skills', ''))}</textarea>
+          </div>
+          <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Change Password (optional)</div>
+            <input id="pfPass" type="password" class="input" placeholder="Leave blank to keep current password">
+          </div>
+          <button class="btn btn-primary" onclick="saveProfile()">💾 Save Profile Settings</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📄 Personal Resume Vault</h2>
+        <p class="muted" style="margin:0 0 12px;line-height:1.5;">
+          Upload your latest Resume (<code>.pdf</code>, <code>.doc</code>, or <code>.docx</code>). Works directly from iPhone/Android Files or desktop browser and is stored privately for your user ID.
+        </p>
+        <div style="padding:14px;background:#0a1020;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;">
+          <div class="kpi-label" style="margin-bottom:6px;">Current Stored Resume</div>
+          <div id="resStatusBox" class="row" style="gap:8px;">{res_badge}</div>
+        </div>
+        <div class="col" style="gap:10px;">
+          <input id="pfResumeFile" type="file" accept=".pdf,.doc,.docx,application/pdf" class="input" style="padding:10px;">
+          <button id="btnUpResume" class="btn btn-success" onclick="uploadMyResume()">⬆️ Upload &amp; Activate Resume</button>
+        </div>
+      </div>
+    </div>
+    """
+
+    js = """
+    async function saveProfile() {
+      const payload = {
+        full_name: document.getElementById("pfName").value.trim(),
+        target_roles: document.getElementById("pfRoles").value.trim(),
+        experience_years: document.getElementById("pfExp").value.trim(),
+        preferred_locations: document.getElementById("pfLocs").value.trim(),
+        skills: document.getElementById("pfSkills").value.trim(),
+      };
+      const np = document.getElementById("pfPass").value;
+      if (np) payload.new_password = np;
+      const r = await apiPost("/api/profile", payload);
+      if (r && r.ok) {
+        document.getElementById("pfPass").value = "";
+        showToast("✅ Profile saved!");
+      }
+    }
+
+    async function uploadMyResume() {
+      const inp = document.getElementById("pfResumeFile");
+      const file = inp.files && inp.files[0];
+      if (!file) { showToast("Choose a PDF/DOCX resume first", true); return; }
+      const btn = document.getElementById("btnUpResume");
+      btn.disabled = true;
+      btn.textContent = "⏳ Uploading…";
+      const r = await uploadFileToMac(file, "/api/profile/resume");
+      btn.disabled = false;
+      btn.textContent = "⬆️ Upload & Activate Resume";
+      if (r && r.ok) {
+        showToast("✅ Resume uploaded: " + (r.user?.resume_filename || file.name));
+        setTimeout(() => location.reload(), 600);
+      }
+    }
+    """
+    return render_shell("profile", "👤 My Profile & Resume Vault", body, extra_js=js, current_user=user)
+
+
+def render_admin_page(current_user: dict[str, Any], users: list[dict[str, Any]], all_tools: list[str]) -> str:
+    total_u = len(users)
+    active_u = sum(1 for u in users if u.get("is_active"))
+    resume_u = sum(1 for u in users if u.get("has_resume"))
+
+    tool_CreateChecks = " ".join(
+        f'<label style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;background:#0a1020;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;">'
+        f'<input type="checkbox" class="new-u-perm" value="{_esc(t)}" {"checked" if t in ("chat", "imaging") else ""}> {_esc(t.upper())}</label>'
+        for t in all_tools
+    )
+
+    rows_html = []
+    for u in users:
+        uid = int(u["id"])
+        is_adm = bool(u.get("is_admin"))
+        u_perms = set(u.get("permissions") or [])
+        if is_adm:
+            checks = '<span class="pill pill-purple">👑 Full Owner Access (All Studios + System + Admin)</span>'
+            act_cell = '<span class="pill pill-green">Owner · Locked</span>'
+        else:
+            c_items = []
+            for t in all_tools:
+                chk = "checked" if t in u_perms else ""
+                c_items.append(
+                    f'<label style="display:inline-flex;align-items:center;gap:4px;margin-right:8px;font-size:12px;cursor:pointer;">'
+                    f'<input type="checkbox" class="perm-cb-{uid}" value="{_esc(t)}" {chk} onchange="saveUserAccess({uid})"> {_esc(t)}</label>'
+                )
+            checks = "".join(c_items)
+            act_chk = "checked" if u.get("is_active") else ""
+            act_cell = (
+                f'<div class="row" style="gap:6px;">'
+                f'<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">'
+                f'<input type="checkbox" id="act_{uid}" {act_chk} onchange="saveUserAccess({uid})"> Active</label>'
+                f'<button class="btn btn-danger btn-sm" onclick="deleteUserAccount({uid}, \'{_esc(u["email"])}\')">Delete</button>'
+                f'</div>'
+            )
+
+        res_pill = (
+            f'<span class="pill pill-green" title="{_esc(u.get("resume_filename"))}">📄 {_esc((u.get("resume_filename") or "PDF")[:18])}</span>'
+            if u.get("has_resume")
+            else '<span class="muted">—</span>'
+        )
+        rows_html.append(f"""
+        <tr>
+          <td>
+            <div style="font-weight:700;color:#fff;">{_esc(u.get("full_name") or "—")}</div>
+            <div class="muted" style="font-size:11.5px;">{_esc(u.get("email"))}</div>
+          </td>
+          <td><span class="pill {'pill-purple' if is_adm else 'pill-green'}">{_esc(u.get("role", "user").upper())}</span></td>
+          <td>{res_pill}</td>
+          <td>{checks}</td>
+          <td class="muted" style="font-size:11.5px;">{_esc(u.get("last_login_at") or u.get("created_at") or "—")}</td>
+          <td>{act_cell}</td>
+        </tr>
+        """)
+
+    body = f"""
+    <div class="grid">
+      <div class="card"><div class="kpi-label">Registered Accounts</div><div class="kpi-value">{total_u}</div></div>
+      <div class="card"><div class="kpi-label">Active Accounts</div><div class="kpi-value" style="color:#86efac;">{active_u}</div></div>
+      <div class="card"><div class="kpi-label">Resumes in Vault</div><div class="kpi-value" style="color:#93c5fd;">{resume_u}</div></div>
+      <div class="card"><div class="kpi-label">Single Admin ID</div><div style="font-size:13.5px;font-weight:800;color:#d8b4fe;margin-top:8px;">{_esc(current_user.get("email"))}</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2>➕ Provision New User Account</h2>
+      <div class="row" style="gap:10px;margin-bottom:10px;">
+        <input id="nuEmail" type="email" class="input" style="flex:2;min-width:200px;" placeholder="user@example.com">
+        <input id="nuName" type="text" class="input" style="flex:1.5;min-width:160px;" placeholder="Full Name">
+        <input id="nuPass" type="password" class="input" style="flex:1.5;min-width:150px;" placeholder="Initial Password (min 6 chars)">
+      </div>
+      <div class="row" style="justify-content:space-between;gap:10px;">
+        <div class="row" style="gap:6px;">
+          <span class="kpi-label" style="margin-right:4px;">Allowed Features:</span>
+          {tool_CreateChecks}
+        </div>
+        <button class="btn btn-primary" onclick="createAdminUser()">＋ Create User</button>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h2>🛡️ User Access &amp; Feature Permissions Matrix</h2>
+      <p class="muted" style="margin:0 0 12px;">Toggle any studio checkbox below to grant or revoke live access immediately. Non-admin users only see the tabs and chat agents you enable here.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Resume</th>
+            <th>Enabled Features (Live Toggle)</th>
+            <th>Last Activity</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {''.join(rows_html)}
+        </tbody>
+      </table>
+    </div>
+    """
+
+    js = """
+    async function saveUserAccess(uid) {
+      const perms = Array.from(document.querySelectorAll(".perm-cb-" + uid + ":checked")).map(cb => cb.value);
+      const actEl = document.getElementById("act_" + uid);
+      const is_active = actEl ? !!actEl.checked : true;
+      const r = await apiPost("/api/admin/permissions", {user_id: uid, permissions: perms, is_active: is_active});
+      if (r && r.ok) {
+        showToast("✅ Updated permissions for " + (r.user?.email || ("User #" + uid)));
+      }
+    }
+
+    async function createAdminUser() {
+      const email = document.getElementById("nuEmail").value.trim();
+      const full_name = document.getElementById("nuName").value.trim();
+      const password = document.getElementById("nuPass").value;
+      const permissions = Array.from(document.querySelectorAll(".new-u-perm:checked")).map(cb => cb.value);
+      if (!email || !password) { showToast("Enter email and password", true); return; }
+      const r = await apiPost("/api/admin/users", {email, full_name, password, permissions});
+      if (r && r.ok) {
+        showToast("✅ Created user " + email);
+        setTimeout(() => location.reload(), 500);
+      }
+    }
+
+    async function deleteUserAccount(uid, email) {
+      if (!confirm("Permanently delete user " + email + " and revoke active sessions?")) return;
+      const r = await apiPost("/api/admin/delete-user", {user_id: uid});
+      if (r && r.ok) {
+        showToast("🗑️ Deleted " + email);
+        setTimeout(() => location.reload(), 450);
+      }
+    }
+    """
+    return render_shell("admin", "🛡️ Admin Access Control Portal", body, extra_js=js, current_user=current_user)
+
+
+def render_chat_page(
+    initial_agent: str = "jobs",
+    initial_session: str = "",
+    current_user: dict[str, Any] | None = None,
+) -> str:
+    is_admin = True if current_user is None else bool(current_user.get("is_admin"))
+    allowed_perms = set((current_user or {}).get("permissions") or ["jobs", "chat", "video", "imaging", "social", "appdev"])
+
+    all_agent_pills = [
+        ("jobs", "💼 Jobs"),
+        ("appdev", "🛠️ App Dev"),
+        ("video", "🎬 Video"),
+        ("social", "📣 Social"),
+        ("imaging", "🎨 Imaging"),
+        ("system", "⚙️ System"),
+    ]
+    visible_pills = [
+        (aid, lbl)
+        for aid, lbl in all_agent_pills
+        if is_admin or (aid != "system" and aid in allowed_perms)
+    ]
+    if not visible_pills:
+        visible_pills = [("jobs", "💼 Jobs")]
+
+    valid_ids = [aid for aid, _ in visible_pills]
+    if initial_agent not in valid_ids:
+        initial_agent = valid_ids[0]
+
+    pills_html = "\n".join(
+        f'<button class="apill" data-agent="{aid}" onclick="selectChatAgent(\'{aid}\')">{lbl}</button>'
+        for aid, lbl in visible_pills
+    )
+
+    provider_sel_style = "width:auto;padding:5px 9px;font-size:12px;" if is_admin else "display:none;"
+
     body = f"""
     <style>
       #consoleDrawer {{ display: none !important; }}
       .main {{ padding-bottom: 18px !important; }}
       .chat-layout {{
-        display: grid; grid-template-columns: 248px 1fr; gap: 14px;
+        display: grid; grid-template-columns: 256px 1fr; gap: 14px;
         height: calc(100dvh - 108px); min-height: 440px;
       }}
       .sess-rail {{
@@ -1327,12 +1890,23 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       .sess-del:hover {{ opacity: 1; }}
 
       .chat-stage {{
+        position: relative;
         background: #0d1424; border: 1px solid var(--border); border-radius: 12px;
         display: flex; flex-direction: column; overflow: hidden; min-width: 0;
       }}
       .chat-toolbar {{
         padding: 10px 14px; border-bottom: 1px solid var(--border); background: #111a2e;
         display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      }}
+      .thread-ctx-bar {{
+        padding: 6px 14px; border-bottom: 1px solid rgba(42,57,82,.65); background: #0a1120;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 11.5px; color: #94a3b8;
+      }}
+      .ctx-sum-box {{
+        display: none; padding: 8px 14px; border-bottom: 1px solid var(--border);
+        background: #091326; color: #cbd5e1; font-size: 11.5px; line-height: 1.45;
+        white-space: pre-wrap; max-height: 130px; overflow-y: auto;
       }}
       .agent-pills {{ display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }}
       .apill {{
@@ -1344,6 +1918,7 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
 
       .msg-stream {{
         flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+        overscroll-behavior: contain;
       }}
       .msg-row {{ display: flex; flex-direction: column; max-width: 88%; }}
       .msg-row.user {{ align-self: flex-end; align-items: flex-end; }}
@@ -1355,6 +1930,13 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       .msg-row.user .bubble {{
         background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
         border-bottom-right-radius: 4px; white-space: pre-wrap;
+      }}
+      .msg-row.user.queued .bubble {{
+        background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(37,99,235,.32));
+        border: 1px dashed #a855f7;
+      }}
+      .queued-meta {{
+        display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: #d8b4fe;
       }}
       .msg-row.assistant .bubble {{
         background: #162033; border: 1px solid var(--border); color: var(--text);
@@ -1385,8 +1967,15 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       .t-step.running {{ border-left-color: #f59e0b; }}
       .t-step.error {{ border-left-color: #ef4444; }}
 
+      .jump-bottom-btn {{
+        display: none; position: absolute; right: 18px; bottom: 74px; z-index: 25;
+        padding: 7px 13px; border-radius: 999px; border: 1px solid #60a5fa;
+        background: rgba(15, 23, 42, 0.94); color: #93c5fd; font-size: 12px; font-weight: 700;
+        cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.55);
+      }}
+
       .composer {{
-        padding: 11px 14px; border-top: 1px solid var(--border); background: #111a2e;
+        padding: 10px 14px; border-top: 1px solid var(--border); background: #111a2e;
         display: flex; gap: 8px; align-items: flex-end;
       }}
       .composer textarea {{
@@ -1403,12 +1992,12 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       .chip:hover {{ border-color: #60a5fa; color: #fff; }}
 
       @media (max-width: 860px) {{
-        .main {{ padding: 10px 10px 76px !important; }}
-        .topbar {{ margin-bottom: 10px; padding-bottom: 8px; }}
-        .topbar h1 {{ font-size: 17px; }}
-        .chat-layout {{ grid-template-columns: 1fr; height: calc(100dvh - 202px); min-height: 360px; }}
+        .main {{ padding: 8px 8px 72px !important; }}
+        .topbar {{ margin-bottom: 8px; padding-bottom: 6px; }}
+        .topbar h1 {{ font-size: 16px; }}
+        .chat-layout {{ grid-template-columns: 1fr; height: calc(100dvh - 150px); min-height: 380px; }}
         .sess-rail {{ display: none; }}
-        .sess-rail.mobile-open {{ display: flex; max-height: 190px; }}
+        .sess-rail.mobile-open {{ display: flex; max-height: 200px; }}
         .msg-row {{ max-width: 96%; }}
       }}
     </style>
@@ -1416,24 +2005,19 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
     <div class="chat-layout">
       <div id="sessRail" class="sess-rail">
         <button class="btn btn-primary" style="width:100%;" onclick="newChatSession()">＋ New Session</button>
-        <div class="kpi-label" style="margin-top:4px;">Saved Sessions</div>
+        <div class="kpi-label" style="margin-top:4px;">Threaded History</div>
         <div id="sessList" class="sess-list"></div>
       </div>
 
       <div class="chat-stage">
         <div class="chat-toolbar">
           <div class="agent-pills" id="agentPills">
-            <button class="apill" data-agent="jobs" onclick="selectChatAgent('jobs')">💼 Jobs</button>
-            <button class="apill" data-agent="appdev" onclick="selectChatAgent('appdev')">🛠️ App Dev</button>
-            <button class="apill" data-agent="video" onclick="selectChatAgent('video')">🎬 Video</button>
-            <button class="apill" data-agent="social" onclick="selectChatAgent('social')">📣 Social</button>
-            <button class="apill" data-agent="imaging" onclick="selectChatAgent('imaging')">🎨 Imaging</button>
-            <button class="apill" data-agent="system" onclick="selectChatAgent('system')">⚙️ System</button>
+            {pills_html}
           </div>
           <div class="row" style="gap:6px;">
             <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sessRail').classList.toggle('mobile-open')">🗂️ Threads</button>
             <button class="btn btn-ghost btn-sm" onclick="newChatSession()">＋ New</button>
-            <select id="chatProviderSel" class="select" style="width:auto;padding:5px 9px;font-size:12px;" onchange="switchBrain(this.value)">
+            <select id="chatProviderSel" class="select" style="{provider_sel_style}" onchange="switchBrain(this.value)">
               <option value="local">🟢 Qwen4-35B M6 ($0 · Fast)</option>
               <option value="omniroute">🌐 OmniRoute (:20128 OAuth CLI)</option>
               <option value="freellmapi">🟣 FreeLLMAPI (:3001)</option>
@@ -1444,10 +2028,22 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
           </div>
         </div>
 
+        <div id="threadCtxBar" class="thread-ctx-bar">
+          <span id="threadCtxTitle">💬 Fresh isolated thread</span>
+          <div class="row" style="gap:6px;">
+            <span id="threadSummaryBadge" class="pill pill-purple" style="display:none;cursor:pointer;" onclick="toggleSummaryDrawer()" title="Click to inspect rolling compacted memory">🧠 Auto-Summarized ▾</span>
+            <span id="threadQueueBadge" class="pill pill-amber" style="display:none;"></span>
+          </div>
+        </div>
+        <div id="ctxSumBox" class="ctx-sum-box"></div>
+
         <div id="msgStream" class="msg-stream"></div>
+        <button id="jumpBottomBtn" class="jump-bottom-btn" onclick="jumpChatBottom()">↓ Live activity — Jump to bottom</button>
 
         <div class="composer">
-          <textarea id="chatInput" rows="1" placeholder="Message this session (remembers full context · calls real tools)…" onkeydown="handleChatKey(event)"></textarea>
+          <input id="chatFileInp" type="file" accept="image/*,.pdf,.txt,.md,.json,.csv" style="display:none;" onchange="attachChatFile(this)">
+          <button class="btn btn-ghost" style="height:44px;padding:0 11px;" title="Upload image or file from phone/Mac" onclick="document.getElementById('chatFileInp').click()">📎</button>
+          <textarea id="chatInput" rows="1" placeholder="Message this session (remembers context · auto-summarizes · supports queued prompts)…" onkeydown="handleChatKey(event)"></textarea>
           <button id="chatStopBtn" class="btn btn-danger" style="display:none;height:44px;" onclick="stopChatTurn()">⏹ Stop</button>
           <button id="chatSendBtn" class="btn btn-primary" style="height:44px;padding:0 18px;" onclick="sendChatTurn()">Send ↑</button>
         </div>
@@ -1460,35 +2056,72 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
     let _chatSessionId = {json.dumps(initial_session or "")};
     let _chatPoll = null;
     let _openTraces = new Set();
+    let _userScrolledUp = false;
+    let _lastRenderSig = "";
+    let _sessRunning = false;
 
     const STARTERS = {{
       jobs: [
-        "How many unapplied jobs are in Delhi, Noida, or Bengaluru right now?",
+        "How many unapplied jobs are in Noida, Gurugram, Delhi, or Hyderabad right now?",
         "Show me the last 5 jobs we applied to and their ATS status",
-        "Discover fresh Microsoft & Atlassian India SDE-2 jobs from last 24h"
+        "Discover fresh Microsoft, Google, Oracle & Visa India SDE-2 jobs"
       ],
       appdev: [
-        "Run the SplitPulse Pro API pytest suite and report test count",
         "List active repos and open Kanban tasks in App Dev Studio",
-        "Inspect SplitPulse Pro mobile tabs and suggest 3 high-impact UX upgrades"
+        "Run backend health & test checks across our workspace"
       ],
       video: [
-        "List our rendered videos and voiceovers in Video Studio",
-        "Write a 30-second high-retention Reel script for SplitPulse Pro"
+        "Generate a 5-second Wan 2.2 Turbo AI video of a cyberpunk neon street in rain",
+        "Break a 4-line story into scenes with Z-Image-Turbo + Wan 2.2 motion"
       ],
       social: [
         "Show all queued social drafts across Instagram, YouTube & LinkedIn",
         "Write 3 viral hooks + hashtags for our local Apple M6 AI OS"
       ],
       imaging: [
-        "List all generated Apple MLX images and recent Qwen3-VL vision audits",
-        "Generate a dark frosted-glass emerald app icon via studio.py"
+        "Generate a photorealistic emerald glass app icon with Z-Image-Turbo 4-bit",
+        "List recent generated images and edit capabilities"
       ],
       system: [
-        "Check health of all 24GB M6 specialists, FreeLLMAPI, and LaunchAgents",
-        "Show current disk space and loaded GPU memory"
+        "Check health of Qwen4-35B, Qwen3.8-27B, Wan 2.2 Video, OmniRoute & FreeLLMAPI",
+        "Show current disk space and loaded 24GB M6 unified memory"
       ]
     }};
+
+    const _streamEl = document.getElementById("msgStream");
+    _streamEl.addEventListener("scroll", () => {{
+      const dist = _streamEl.scrollHeight - _streamEl.scrollTop - _streamEl.clientHeight;
+      _userScrolledUp = dist > 95;
+      if (!_userScrolledUp) {{
+        document.getElementById("jumpBottomBtn").style.display = "none";
+      }}
+    }}, {{passive: true}});
+
+    function jumpChatBottom() {{
+      _userScrolledUp = false;
+      _streamEl.scrollTop = _streamEl.scrollHeight;
+      document.getElementById("jumpBottomBtn").style.display = "none";
+    }}
+
+    function toggleSummaryDrawer() {{
+      const b = document.getElementById("ctxSumBox");
+      b.style.display = b.style.display === "block" ? "none" : "block";
+    }}
+
+    async function attachChatFile(inp) {{
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      showToast("⏳ Uploading " + f.name + "…");
+      const r = await uploadFileToMac(f, "/api/upload");
+      inp.value = "";
+      if (r && r.path) {{
+        const box = document.getElementById("chatInput");
+        const prefix = box.value ? (box.value.trimEnd() + "\\n") : "";
+        box.value = prefix + "[Attached file: " + r.path + "] ";
+        box.focus();
+        showToast("✅ Attached " + f.name);
+      }}
+    }}
 
     function renderMarkdown(md) {{
       if (!md) return "";
@@ -1541,6 +2174,8 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
     async function selectChatAgent(aid) {{
       _chatAgent = aid;
       _chatSessionId = "";
+      _lastRenderSig = "";
+      _userScrolledUp = false;
       updateAgentPills();
       history.replaceState(null, "", "/chat?agent=" + encodeURIComponent(aid));
       await refreshSessionsList(true);
@@ -1560,25 +2195,31 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
         renderEmptyStage();
         return;
       }}
-      box.innerHTML = list.map(s =>
-        '<div class="sess-item' + (s.id === _chatSessionId ? ' active' : '') + '" onclick="openSession(\\'' + esc(s.id) + '\\')">' +
-        '<span class="sess-title">' + (s.running ? '⚡ ' : '💬 ') + esc(s.title) + '</span>' +
-        '<button class="sess-del" title="Delete session" onclick="event.stopPropagation();removeSession(\\'' + esc(s.id) + '\\')">✕</button>' +
-        '</div>'
-      ).join("");
-      if (_chatSessionId) await loadSessionMessages(true);
+      box.innerHTML = list.map(s => {{
+        const qTag = s.queued_count ? (' <span class="pill pill-amber" style="font-size:10px;padding:1px 5px;">+' + s.queued_count + '</span>') : '';
+        return '<div class="sess-item' + (s.id === _chatSessionId ? ' active' : '') + '" onclick="openSession(\\'' + esc(s.id) + '\\')">' +
+          '<span class="sess-title">' + (s.running ? '⚡ ' : '💬 ') + esc(s.title) + qTag + '</span>' +
+          '<button class="sess-del" title="Delete session" onclick="event.stopPropagation();removeSession(\\'' + esc(s.id) + '\\')">✕</button>' +
+          '</div>';
+      }}).join("");
+      if (_chatSessionId) await loadSessionMessages(autoPick);
       else renderEmptyStage();
     }}
 
     function renderEmptyStage() {{
+      _lastRenderSig = "__empty__" + _chatAgent;
+      document.getElementById("threadCtxTitle").textContent = "💬 Fresh isolated " + _chatAgent.toUpperCase() + " thread";
+      document.getElementById("threadSummaryBadge").style.display = "none";
+      document.getElementById("threadQueueBadge").style.display = "none";
+      document.getElementById("ctxSumBox").style.display = "none";
       const chips = (STARTERS[_chatAgent] || []).map(q =>
         '<button class="chip" onclick="useStarter(this.textContent)">' + esc(q) + '</button>'
       ).join("");
       document.getElementById("msgStream").innerHTML =
-        '<div style="margin:auto;max-width:540px;text-align:center;padding:24px;">' +
+        '<div style="margin:auto;max-width:560px;text-align:center;padding:24px;">' +
         '<div style="font-size:28px;margin-bottom:8px;">⚡</div>' +
         '<h2 style="margin:0 0 6px;color:#fff;">Isolated ' + esc(_chatAgent.toUpperCase()) + ' Session</h2>' +
-        '<div class="muted">Multi-turn conversational memory · Direct shell &amp; file tools · Zero cross-agent token bloat.</div>' +
+        '<div class="muted">Multi-turn memory · Auto-summarizing context window · Free scroll while executing · Live queued follow-ups.</div>' +
         '<div class="starter-chips" style="justify-content:center;margin-top:16px;">' + chips + '</div>' +
         '</div>';
     }}
@@ -1593,6 +2234,8 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       const r = await apiPost("/api/sessions/new", {{agent_id: _chatAgent}});
       if (r && r.id) {{
         _chatSessionId = r.id;
+        _lastRenderSig = "";
+        _userScrolledUp = false;
         history.replaceState(null, "", "/chat?agent=" + encodeURIComponent(_chatAgent) + "&session=" + encodeURIComponent(_chatSessionId));
         await refreshSessionsList(false);
       }}
@@ -1600,70 +2243,150 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
 
     async function openSession(sid) {{
       _chatSessionId = sid;
+      _lastRenderSig = "";
+      _userScrolledUp = false;
       document.getElementById("sessRail").classList.remove("mobile-open");
       history.replaceState(null, "", "/chat?agent=" + encodeURIComponent(_chatAgent) + "&session=" + encodeURIComponent(sid));
       await refreshSessionsList(false);
+      await loadSessionMessages(true);
     }}
 
     async function removeSession(sid) {{
       await apiPost("/api/sessions/delete", {{session_id: sid}});
-      if (_chatSessionId === sid) _chatSessionId = "";
+      if (_chatSessionId === sid) {{
+        _chatSessionId = "";
+        _lastRenderSig = "";
+      }}
       await refreshSessionsList(true);
     }}
 
-    async function loadSessionMessages(scrollBottom=false) {{
+    async function cancelQueuedTurn(msgId) {{
+      if (!_chatSessionId || !msgId) return;
+      const r = await apiPost("/api/sessions/cancel-queued", {{session_id: _chatSessionId, message_id: msgId}});
+      if (r && r.cancelled) {{
+        showToast("🗑️ Removed queued message");
+        _lastRenderSig = "";
+        await loadSessionMessages(false);
+      }}
+    }}
+
+    async function loadSessionMessages(forceBottom=false) {{
       if (!_chatSessionId) return;
       const r = await fetch("/api/sessions/detail?session_id=" + encodeURIComponent(_chatSessionId));
       if (!r.ok) return;
       const sess = await r.json();
       const msgs = sess.messages || [];
       const stream = document.getElementById("msgStream");
-      const nearBottom = (stream.scrollHeight - stream.scrollTop - stream.clientHeight) < 120;
+      _sessRunning = !!sess.running;
 
-      if (!msgs.length) {{
-        renderEmptyStage();
+      // Update active thread context bar & rolling summary indicator
+      const turnCnt = msgs.filter(m => m.role === "user").length;
+      document.getElementById("threadCtxTitle").textContent =
+        "🧵 " + (sess.title || "Session") + " · " + turnCnt + " turn" + (turnCnt === 1 ? "" : "s");
+
+      const sumBadge = document.getElementById("threadSummaryBadge");
+      const sumBox = document.getElementById("ctxSumBox");
+      if (sess.summary && String(sess.summary).trim()) {{
+        sumBadge.style.display = "inline-block";
+        sumBox.textContent = "🧠 Rolling Thread Memory (auto-injected into older turns so context never overflows):\\n" + sess.summary;
       }} else {{
-        stream.innerHTML = msgs.map(m => {{
-          if (m.role === "user") {{
-            return '<div class="msg-row user"><div class="bubble">' + esc(m.content) + '</div></div>';
-          }}
-          const steps = m.tool_steps || [];
-          const isRunning = m.status === "running";
-          const isOpen = isRunning || _openTraces.has(m.id);
-          let traceHtml = "";
-          if (steps.length || isRunning) {{
-            const metaBadge = (m.model ? esc(m.model) : "working") + (m.duration_sec ? " · " + m.duration_sec + "s" : "");
-            const sumLbl = isRunning
-              ? ("⚡ Executing (" + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + ") · " + metaBadge)
-              : ("🔧 " + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + " · " + metaBadge);
-            const stepsRows = steps.map(st =>
-              '<div class="t-step ' + esc(st.status || "") + '">' +
-              '<div><b>' + esc(st.tool) + '</b>(<code>' + esc(st.arg || "") + '</code>)</div>' +
-              (st.preview ? '<div style="margin-top:3px;color:#64748b;white-space:pre-wrap;">' + esc(st.preview.slice(0, 180)) + '</div>' : '') +
-              '</div>'
-            ).join("") || '<div class="muted">Thinking &amp; planning tool calls…</div>';
-            traceHtml =
-              '<div id="trace_' + m.id + '" class="trace-box' + (isOpen ? ' open' : '') + '">' +
-              '<div class="trace-sum" onclick="toggleTrace(' + m.id + ')"><span>' + sumLbl + '</span><span>▾</span></div>' +
-              '<div class="trace-body">' + stepsRows + '</div></div>';
-          }}
-          const bodyHtml = m.content
-            ? renderMarkdown(m.content)
-            : (isRunning ? '<span class="muted">Thinking…</span>' : '<span class="muted">(no text output)</span>');
-          return '<div class="msg-row assistant">' + traceHtml + '<div class="bubble">' + bodyHtml + '</div></div>';
-        }}).join("");
+        sumBadge.style.display = "none";
+        sumBox.style.display = "none";
       }}
 
-      if (scrollBottom || nearBottom || sess.running) {{
-        stream.scrollTop = stream.scrollHeight;
+      const qCount = Number(sess.queued_count || msgs.filter(m => m.status === "queued").length || 0);
+      const qBadge = document.getElementById("threadQueueBadge");
+      if (qCount > 0) {{
+        qBadge.style.display = "inline-block";
+        qBadge.textContent = "⏳ " + qCount + " queued";
+      }} else {{
+        qBadge.style.display = "none";
       }}
 
+      // Build lightweight signature so we NEVER touch DOM or scroll position if nothing changed!
+      const sig = JSON.stringify([
+        sess.id,
+        sess.running,
+        qCount,
+        msgs.map(m => [m.id, m.status, (m.content || "").length, (m.tool_steps || []).length, m.duration_sec])
+      ]);
+
+      if (sig !== _lastRenderSig) {{
+        const prevScrollTop = stream.scrollTop;
+        _lastRenderSig = sig;
+
+        if (!msgs.length) {{
+          renderEmptyStage();
+        }} else {{
+          stream.innerHTML = msgs.map(m => {{
+            if (m.role === "user") {{
+              const isQueued = m.status === "queued";
+              const qHtml = isQueued
+                ? ('<div class="queued-meta"><span>⏳ Queued — runs automatically next</span>' +
+                   '<button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:10.5px;" onclick="cancelQueuedTurn(' + m.id + ')">✕ Cancel</button></div>')
+                : '';
+              return '<div class="msg-row user' + (isQueued ? ' queued' : '') + '"><div class="bubble">' + esc(m.content) + '</div>' + qHtml + '</div>';
+            }}
+            const steps = m.tool_steps || [];
+            const isRunning = m.status === "running";
+            const isOpen = _openTraces.has(m.id) || (isRunning && !_userScrolledUp && steps.length <= 6);
+            let traceHtml = "";
+            if (steps.length || isRunning) {{
+              const metaBadge = (m.model ? esc(m.model) : "working") + (m.duration_sec ? " · " + m.duration_sec + "s" : "");
+              const sumLbl = isRunning
+                ? ("⚡ Executing (" + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + ") · " + metaBadge)
+                : ("🔧 " + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + " · " + metaBadge);
+              const stepsRows = steps.map(st =>
+                '<div class="t-step ' + esc(st.status || "") + '">' +
+                '<div><b>' + esc(st.tool) + '</b>(<code>' + esc(st.arg || "") + '</code>)</div>' +
+                (st.preview ? '<div style="margin-top:3px;color:#64748b;white-space:pre-wrap;">' + esc(st.preview.slice(0, 180)) + '</div>' : '') +
+                '</div>'
+              ).join("") || '<div class="muted">Thinking &amp; planning tool calls…</div>';
+              traceHtml =
+                '<div id="trace_' + m.id + '" class="trace-box' + (isOpen ? ' open' : '') + '">' +
+                '<div class="trace-sum" onclick="toggleTrace(' + m.id + ')"><span>' + sumLbl + '</span><span>▾</span></div>' +
+                '<div class="trace-body">' + stepsRows + '</div></div>';
+            }}
+            const bodyHtml = m.content
+              ? renderMarkdown(m.content)
+              : (isRunning ? '<span class="muted">Thinking…</span>' : '<span class="muted">(no text output)</span>');
+            return '<div class="msg-row assistant">' + traceHtml + '<div class="bubble">' + bodyHtml + '</div></div>';
+          }}).join("");
+        }}
+
+        if (forceBottom) {{
+          _userScrolledUp = false;
+          stream.scrollTop = stream.scrollHeight;
+          document.getElementById("jumpBottomBtn").style.display = "none";
+        }} else if (_userScrolledUp) {{
+          // Respect user's scroll position! Do NOT yank back to bottom.
+          stream.scrollTop = prevScrollTop;
+          document.getElementById("jumpBottomBtn").style.display = "inline-flex";
+        }} else {{
+          stream.scrollTop = stream.scrollHeight;
+        }}
+      }}
+
+      // Never disable Send while running — switch cleanly into Queue mode!
+      const sendBtn = document.getElementById("chatSendBtn");
+      const inp = document.getElementById("chatInput");
       document.getElementById("chatStopBtn").style.display = sess.running ? "inline-flex" : "none";
-      document.getElementById("chatSendBtn").disabled = !!sess.running;
+      sendBtn.disabled = false;
+      if (sess.running) {{
+        sendBtn.textContent = "Queue ↑";
+        sendBtn.classList.remove("btn-primary");
+        sendBtn.classList.add("btn-purple");
+        inp.placeholder = "Agent is working — send a follow-up message to queue next…";
+      }} else {{
+        sendBtn.textContent = "Send ↑";
+        sendBtn.classList.remove("btn-purple");
+        sendBtn.classList.add("btn-primary");
+        inp.placeholder = "Message this session (remembers context · auto-summarizes · supports queued prompts)…";
+      }}
 
       clearTimeout(_chatPoll);
-      if (sess.running) {{
-        _chatPoll = setTimeout(() => loadSessionMessages(false), 750);
+      if (sess.running || qCount > 0) {{
+        _chatPoll = setTimeout(() => loadSessionMessages(false), 850);
       }}
     }}
 
@@ -1678,7 +2401,8 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       const inp = document.getElementById("chatInput");
       const prompt = (inp.value || "").trim();
       if (!prompt) return;
-      const prov = document.getElementById("chatProviderSel").value;
+      const provEl = document.getElementById("chatProviderSel");
+      const prov = provEl ? provEl.value : "local";
       inp.value = "";
       const r = await apiPost("/api/sessions/send", {{
         agent_id: _chatAgent,
@@ -1688,20 +2412,24 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
       }});
       if (r && r.session_id) {{
         _chatSessionId = r.session_id;
+        _lastRenderSig = "";
         history.replaceState(null, "", "/chat?agent=" + encodeURIComponent(_chatAgent) + "&session=" + encodeURIComponent(_chatSessionId));
+        if (r.queued) {{
+          showToast("⏳ Queued (#" + r.queue_position + ") — will execute right after current turn!");
+        }}
         await refreshSessionsList(false);
-        await loadSessionMessages(true);
+        await loadSessionMessages(!_userScrolledUp);
       }}
     }}
 
     async function stopChatTurn() {{
       if (!_chatSessionId) return;
       await apiPost("/api/sessions/stop", {{session_id: _chatSessionId}});
-      showToast("⏹ Stopping session turn…");
+      showToast("⏹ Stopping active turn…");
     }}
 
     updateAgentPills();
     refreshSessionsList(true);
     """
-    return render_shell("chat", "💬 Interactive Agent Sessions", body, extra_js=js)
+    return render_shell("chat", "💬 Interactive Agent Sessions", body, extra_js=js, current_user=current_user)
 

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="AmanAgent OS">
 <meta name="theme-color" content="#070c18">
 <link rel="manifest" href="./manifest.json">
-<title>AmanAgent OS — Global Cloud Control &amp; Live Sessions</title>
+<title>AmanAgent OS — Unified Cloud Gateway &amp; Apple M6 Control Plane</title>
 <style>
   :root {
     --bg: #070c18;
@@ -25,19 +25,21 @@
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: radial-gradient(circle at top, #121f38 0%, var(--bg) 60%);
+    margin: 0; background: radial-gradient(circle at top, #152340 0%, var(--bg) 68%);
     color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-    min-height: 100vh; line-height: 1.45;
+    min-height: 100vh; line-height: 1.46;
   }
   a { color: #60a5fa; text-decoration: none; }
   code { background: #090f1d; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 68px; }
+
+  /* Top Header */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 70px; }
   .hero {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
   }
   .brand h1 { margin: 0; font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; }
-  .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .brand p { margin: 3px 0 0; font-size: 12.2px; color: var(--muted); }
   .live-pill {
     display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px;
     border-radius: 999px; font-size: 12px; font-weight: 700;
@@ -49,11 +51,60 @@
   .live-pill.offline { border-color: rgba(245,158,11,.5); color: #fde68a; background: rgba(245,158,11,.12); }
   .live-pill.offline .dot { background: var(--amber); }
 
-  .auth-bar {
-    background: linear-gradient(135deg, #1b1738 0%, #13223b 100%);
-    border: 1px solid rgba(96,165,250,.45); border-radius: 13px; padding: 14px 16px;
-    margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  /* Unified Login View */
+  .auth-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: calc(100vh - 150px); padding: 12px 0 28px;
   }
+  .auth-box {
+    width: 100%; max-width: 440px; background: rgba(19, 28, 46, 0.96); border: 1px solid #2a3952;
+    border-radius: 18px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.65);
+  }
+  .brand-badge {
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(96,165,250,.35); color: #93c5fd;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; margin-bottom: 10px;
+  }
+  .auth-box h2 { margin: 0 0 6px; font-size: 22px; color: #fff; font-weight: 800; }
+  .auth-box p.sub { margin: 0 0 16px; font-size: 13px; color: #94a3b8; }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0a1020;
+    padding: 4px; border-radius: 11px; border: 1px solid #223049; margin-bottom: 15px;
+  }
+  .auth-tab {
+    padding: 9px; border-radius: 8px; border: none; background: transparent; color: #94a3b8;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .auth-tab.active { background: #2563eb; color: #fff; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+  .input, .select, .textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #080e1c; color: #fff; font-size: 13.5px; font-family: inherit;
+  }
+  .textarea { min-height: 76px; resize: vertical; }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); }
+  .mode-row {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1;
+    margin: 6px 0 14px; padding: 9px 11px; border-radius: 9px; background: #0a1122; border: 1px solid #1e2d47;
+  }
+  .mode-row input { width: auto; margin: 0; }
+  .submit-btn {
+    width: 100%; padding: 12px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+  }
+  .submit-btn:disabled { opacity: .55; cursor: wait; }
+  .err-box {
+    display: none; color: #fca5a5; background: rgba(239,68,68,.15); border: 1px solid #ef4444;
+    padding: 10px 12px; border-radius: 9px; font-size: 12.5px; margin-bottom: 12px;
+  }
+  .model-strip {
+    margin-top: 15px; padding-top: 12px; border-top: 1px solid #1e293b;
+    display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
+  }
+
+  /* Buttons & Pills */
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -62,74 +113,95 @@
     background: #24344d; text-decoration: none !important; transition: all .15s; white-space: nowrap;
   }
   .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .btn:disabled, .btn.disabled { opacity: .45; pointer-events: none; transform: none; }
+  .btn:disabled { opacity: .45; pointer-events: none; }
   .btn-primary { background: var(--primary); }
   .btn-purple { background: var(--purple); }
   .btn-green { background: #16a34a; }
   .btn-danger { background: var(--danger); }
   .btn-amber { background: #b45309; }
   .btn-ghost { background: rgba(15,23,42,.75); border-color: var(--border); color: var(--text); }
-  .input, .select {
-    padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border);
-    background: #080e1c; color: #fff; font-size: 13px; font-family: inherit;
-  }
-  .input:focus, .select:focus { outline: none; border-color: var(--primary); }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #0a1020; border: 1px solid var(--border); color: #cbd5e1; }
+  .pill-green { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.12); }
+  .pill-purple { border-color: rgba(168,85,247,.45); color: #d8b4fe; background: rgba(168,85,247,.12); }
+  .pill-amber { border-color: rgba(245,158,11,.45); color: #fde68a; background: rgba(245,158,11,.12); }
+  .muted { color: var(--muted); font-size: 12.3px; }
 
-  /* Native Built-in Interactive Chat Stage */
+  /* Console Layout (Direct GitHub CORS Mode) */
+  .user-bar {
+    background: linear-gradient(135deg, #191736 0%, #13223b 100%);
+    border: 1px solid rgba(96,165,250,.42); border-radius: 13px; padding: 12px 15px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ntab {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0d1526; color: var(--muted); font-size: 12.8px; font-weight: 700; cursor: pointer;
+  }
+  .ntab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 15px; margin-bottom: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h3 { margin: 0; font-size: 15px; color: #fff; }
+
+  /* Chat Stage with Scroll Lock Fix + Queuing */
   .chat-card {
+    position: relative;
     background: var(--surface); border: 1px solid #33486b; border-radius: 14px;
-    overflow: hidden; margin-bottom: 18px; display: flex; flex-direction: column;
-    height: 540px; box-shadow: 0 12px 34px rgba(0,0,0,.4);
+    overflow: hidden; margin-bottom: 16px; display: flex; flex-direction: column;
+    height: 580px; box-shadow: 0 12px 34px rgba(0,0,0,.42);
   }
   .chat-top {
     padding: 10px 14px; background: #111b30; border-bottom: 1px solid var(--border);
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
   }
-  .apills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+  .ctx-bar {
+    padding: 6px 14px; background: #0a1120; border-bottom: 1px solid rgba(40,55,80,.7);
+    display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #94a3b8;
+  }
+  .apills { display: flex; gap: 5px; overflow-x: auto; }
   .apill {
     padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
-    background: #09101f; color: var(--muted); font-size: 12px; font-weight: 700;
-    cursor: pointer; white-space: nowrap;
+    background: #09101f; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .apill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .msg-stream {
     flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    overscroll-behavior: contain;
   }
   .msg-row { display: flex; flex-direction: column; max-width: 88%; }
   .msg-row.user { align-self: flex-end; align-items: flex-end; }
   .msg-row.assistant { align-self: flex-start; align-items: flex-start; width: 100%; }
-  .bubble {
-    padding: 11px 14px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; word-break: break-word;
-  }
+  .bubble { padding: 11px 14px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
   .msg-row.user .bubble {
     background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
     border-bottom-right-radius: 4px; white-space: pre-wrap;
+  }
+  .msg-row.user.queued .bubble {
+    background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(37,99,235,.32));
+    border: 1px dashed #a855f7;
   }
   .msg-row.assistant .bubble {
     background: var(--card); border: 1px solid var(--border); color: var(--text);
     border-bottom-left-radius: 4px; width: 100%;
   }
-  .bubble pre {
-    background: #070c17; border: 1px solid #223049; border-radius: 8px;
-    padding: 10px; overflow-x: auto; font-size: 12px; margin: 8px 0;
-  }
-  .bubble ul { margin: 6px 0; padding-left: 20px; }
-  .bubble p { margin: 0 0 7px; }
-  .bubble p:last-child { margin-bottom: 0; }
-  .trace-box {
-    margin-bottom: 6px; width: 100%; background: #09101f; border: 1px solid #223049;
-    border-radius: 8px; font-size: 11.5px; overflow: hidden;
-  }
-  .trace-sum {
-    padding: 6px 10px; cursor: pointer; color: #93c5fd; font-weight: 600;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .trace-body {
-    padding: 8px 10px; border-top: 1px solid #1e293b; display: none;
-    flex-direction: column; gap: 5px; color: #94a3b8; font-family: ui-monospace, monospace;
-  }
+  .bubble pre { background: #070c17; border: 1px solid #223049; border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 12px; margin: 8px 0; }
+  .trace-box { margin-bottom: 6px; width: 100%; background: #09101f; border: 1px solid #223049; border-radius: 8px; font-size: 11.5px; overflow: hidden; }
+  .trace-sum { padding: 6px 10px; cursor: pointer; color: #93c5fd; font-weight: 600; display: flex; justify-content: space-between; }
+  .trace-body { padding: 8px 10px; border-top: 1px solid #1e293b; display: none; flex-direction: column; gap: 5px; color: #94a3b8; font-family: ui-monospace, monospace; }
   .trace-box.open .trace-body { display: flex; }
   .t-step { padding: 5px 8px; background: #0f172a; border-radius: 6px; border-left: 3px solid #3b82f6; }
+  .jump-btn {
+    display: none; position: absolute; right: 16px; bottom: 70px; z-index: 25;
+    padding: 7px 13px; border-radius: 999px; border: 1px solid #60a5fa;
+    background: rgba(15,23,42,.95); color: #93c5fd; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
   .composer {
     padding: 10px 12px; background: #111b30; border-top: 1px solid var(--border);
     display: flex; gap: 8px; align-items: flex-end;
@@ -139,32 +211,10 @@
     border-radius: 9px; border: 1px solid var(--border); background: #080e1c;
     color: #fff; font-size: 14px; font-family: inherit;
   }
-  .composer textarea:focus { outline: none; border-color: var(--primary); }
-  .chip {
-    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: #131d31; color: #cbd5e1; font-size: 12px; cursor: pointer; margin: 3px;
-  }
-  .chip:hover { border-color: #60a5fa; color: #fff; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 16px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  }
-  .card h2 { margin: 0; font-size: 15px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .kpi { font-size: 23px; font-weight: 800; color: #fff; margin-top: 3px; }
-  .muted { color: var(--muted); font-size: 12.2px; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #0a1020; border: 1px solid var(--border); color: #cbd5e1; }
-  .pill-green { border-color: rgba(34,197,94,.45); color: #86efac; background: rgba(34,197,94,.12); }
 
   table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
   th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-
-  .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
-  .proof-card { background: #0b1222; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; font-size: 11.5px; }
-  .proof-card img { width: 100%; height: 145px; object-fit: cover; cursor: pointer; display: block; }
-  .proof-meta { padding: 8px; color: var(--muted); word-break: break-all; }
 
   .toast {
     position: fixed; top: 16px; right: 16px; z-index: 200; background: #162033;
@@ -174,7 +224,7 @@
   .toast.show { display: block; }
 
   @media (max-width: 760px) {
-    .chat-card { height: 70dvh; min-height: 430px; }
+    .chat-card { height: 72dvh; min-height: 420px; }
     .msg-row { max-width: 96%; }
   }
 </style>
@@ -183,151 +233,180 @@
 <div class="wrap">
   <header class="hero">
     <div class="brand">
-      <h1>⚡ AmanAgent OS — Global Cloud Control</h1>
-      <p>Permanent Always-Live Portal · Direct CORS Session Chat &amp; Control Plane for Your Apple M6 Mac Mini</p>
-    </div>
-    <div id="connPill" class="live-pill"><span class="dot"></span><span id="connText">Connecting to M6 Mac…</span></div>
-  </header>
-
-  <!-- Session Code Unlock + Global Quick Controls -->
-  <section class="auth-bar">
-    <div id="pinLockedBox" class="btn-row">
-      <strong style="font-size:13px;color:#fff;">🔑 Enter Session Code to Unlock Live Chat &amp; Actions:</strong>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" class="input" style="width:130px;letter-spacing:.2em;text-align:center;" placeholder="••••••" onkeydown="if(event.key==='Enter') unlockWithPin()">
-      <button class="btn btn-primary" onclick="unlockWithPin()">Unlock →</button>
-    </div>
-    <div id="pinUnlockedBox" class="btn-row" style="display:none;">
-      <span class="pill pill-green" style="padding:5px 10px;">🔓 Live Control Unlocked</span>
-      <button class="btn btn-green" onclick="triggerQuickAction('/api/autopilot',{count:5,no_login_only:true},'⚡ Started 5 zero-login job applications!')">⚡ Auto-Apply 5 Jobs</button>
-      <button class="btn btn-primary" onclick="triggerQuickAction('/api/discover',{recent_hours:24},'🔍 Discovering fresh 24h India jobs…')">🔍 Discover 24h Jobs</button>
-      <button class="btn btn-ghost" onclick="loadProofGallery()">🖼️ Proof Screenshots</button>
-      <button class="btn btn-ghost" onclick="triggerQuickAction('/api/specialists/unload',{},'🧹 Freed 24GB Unified M6 RAM!')">🧹 Free 24GB RAM</button>
-      <button class="btn btn-amber" onclick="restartServicesLive()">🔄 Restart Services</button>
-      <button class="btn btn-ghost" onclick="lockPin()">🔒 Lock</button>
+      <h1>⚡ AmanAgent OS</h1>
+      <p>Unified Cloud Gateway &amp; Apple M6 Control Plane · Shared Models · Role-Based Feature Access</p>
     </div>
     <div class="btn-row">
-      <a id="btnSplit" class="btn btn-green disabled" href="#" target="_blank">💸 SplitPulse Pro</a>
-      <a id="btnHub" class="btn btn-primary disabled" href="#" target="_blank">⚡ Full Mac Dashboard ↗</a>
-      <a class="btn btn-ghost" href="https://github.com/Aman-Pareek-23/aman-agent-os/issues/new?title=%5BREMOTE-RESTART%5D+Restart+All+M6+Services+%26+Tunnels&amp;body=Triggered+from+Global+Cloud+Portal.+M6+Watchdog+executes+within+45s+and+auto-closes+this+issue." target="_blank" title="Emergency restart via GitHub API polling if tunnel ever freezes">🆘 GitHub Restart</a>
+      <div id="connPill" class="live-pill"><span class="dot"></span><span id="connText">Connecting to M6 Mac…</span></div>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/Aman-Pareek-23/aman-agent-os/issues/new?title=%5BREMOTE-RESTART%5D+Restart+All+M6+Services+%26+Tunnels&amp;body=Triggered+from+Global+Cloud+Gateway.+M6+Watchdog+executes+within+45s+and+auto-closes+this+issue." target="_blank" title="Emergency GitHub Watchdog trigger if Mac tunnel ever needs restart">🆘 Wake / Restart Mac</a>
+    </div>
+  </header>
+
+  <!-- 1. UNIFIED SIGN IN / REGISTER VIEW -->
+  <section id="authStage" class="auth-stage">
+    <div class="auth-box">
+      <div class="brand-badge">⚡ UNIFIED GITHUB ↔ APPLE M6 GATEWAY</div>
+      <h2>Sign in to AmanAgent OS</h2>
+      <p class="sub">One account unlocks your permitted AI Studios, Resume Vault, and live Apple M6 models from anywhere.</p>
+
+      <div id="authErr" class="err-box"></div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active" onclick="setAuthTab('login')">Sign In</button>
+        <button type="button" id="tabReg" class="auth-tab" onclick="setAuthTab('register')">Create Account</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)">
+        <div class="field" id="regNameWrap" style="display:none;">
+          <label for="authName">Full Name</label>
+          <input id="authName" class="input" type="text" placeholder="Your full name">
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" class="input" type="email" placeholder="you@example.com" required autofocus>
+        </div>
+        <div class="field">
+          <label for="authPass">Password</label>
+          <input id="authPass" class="input" type="password" placeholder="Enter password" required>
+        </div>
+        <label class="mode-row">
+          <input id="stayOnGithub" type="checkbox">
+          <span>Stay on <code>github.io</code> (Direct CORS Network Mode) instead of opening live Mac OS URL</span>
+        </label>
+        <button id="authSubmitBtn" type="submit" class="submit-btn">Sign In &amp; Open Live OS →</button>
+      </form>
+
+      <div id="liveModelsStrip" class="model-strip">
+        <span class="pill pill-green">Qwen4-35B-A3B M6</span>
+        <span class="pill pill-purple">Qwen3.8-27B Twin-Turbo</span>
+        <span class="pill">OmniRoute :20128</span>
+        <span class="pill">FreeLLMAPI :3001</span>
+        <span class="pill">GLM-5 AWS</span>
+        <span class="pill pill-purple">Wan 2.2 AI Video</span>
+        <span class="pill pill-green">Z-Image-Turbo 4-bit</span>
+      </div>
     </div>
   </section>
 
-  <!-- Native Multi-Turn Persistent Session Chat Right Inside GitHub Pages! -->
-  <section class="chat-card">
-    <div class="chat-top">
-      <div class="apills" id="agentPills">
-        <button class="apill active" data-agent="jobs" onclick="selectAgent('jobs')">💼 Jobs</button>
-        <button class="apill" data-agent="appdev" onclick="selectAgent('appdev')">🛠️ App Dev</button>
-        <button class="apill" data-agent="video" onclick="selectAgent('video')">🎬 Video</button>
-        <button class="apill" data-agent="social" onclick="selectAgent('social')">📣 Social</button>
-        <button class="apill" data-agent="imaging" onclick="selectAgent('imaging')">🎨 Imaging</button>
-        <button class="apill" data-agent="system" onclick="selectAgent('system')">⚙️ System</button>
+  <!-- 2. DIRECT GITHUB-HOSTED CONSOLE (when "Stay on github.io" is selected or fallback) -->
+  <section id="consoleStage" style="display:none;">
+    <div class="user-bar">
+      <div class="btn-row">
+        <span id="userBadge" class="pill pill-green" style="padding:5px 10px;"></span>
+        <span id="userPermsNote" class="muted"></span>
       </div>
       <div class="btn-row">
-        <select id="sessSelect" class="select" style="max-width:210px;font-size:12px;" onchange="switchSession(this.value)">
-          <option value="">Unlock to load threads…</option>
-        </select>
-        <button class="btn btn-ghost" style="padding:6px 10px;" onclick="createNewSession()">＋ New</button>
-        <select id="brainSelect" class="select" style="font-size:12px;" onchange="changeBrain(this.value)">
-          <option value="local">🟢 Qwen4-35B M6 ($0)</option>
-          <option value="omniroute">🌐 OmniRoute (:20128 OAuth)</option>
-          <option value="freellmapi">🟣 FreeLLMAPI (:3001)</option>
-          <option value="gemini">🔵 Gemini SDE-3</option>
-          <option value="glm5">💠 GLM-5 AWS</option>
-          <option value="claude">🟠 Claude Code</option>
-        </select>
+        <a id="btnJumpLive" class="btn btn-primary btn-sm" href="#">↗ Open Full Live Mac OS</a>
+        <button class="btn btn-ghost btn-sm" onclick="signOutGateway()">Sign Out</button>
       </div>
     </div>
 
-    <div id="msgStream" class="msg-stream">
-      <div style="margin:auto;text-align:center;max-width:480px;padding:20px;">
-        <div style="font-size:28px;margin-bottom:8px;">💬</div>
-        <strong style="color:#fff;font-size:16px;">Interactive Multi-Turn M6 Session Chat</strong>
-        <p class="muted">Enter your 6-digit Session Code above once to chat directly with all 5 isolated agents on your Mac mini (no iframes, no third-party cookies, full persistent memory).</p>
+    <div id="consoleNav" class="nav-tabs"></div>
+
+    <!-- Chat Panel -->
+    <div id="panel_chat" class="panel">
+      <div class="chat-card">
+        <div class="chat-top">
+          <div id="agentPills" class="apills"></div>
+          <div class="btn-row">
+            <select id="sessSelect" class="select" style="width:auto;max-width:210px;padding:6px 9px;font-size:12px;" onchange="switchSession(this.value)"></select>
+            <button class="btn btn-ghost btn-sm" onclick="createNewSession()">＋ New</button>
+            <select id="brainSelect" class="select" style="width:auto;padding:6px 9px;font-size:12px;" onchange="changeBrain(this.value)">
+              <option value="local">🟢 Qwen4-35B M6 ($0)</option>
+              <option value="omniroute">🌐 OmniRoute (:20128)</option>
+              <option value="freellmapi">🟣 FreeLLMAPI (:3001)</option>
+              <option value="gemini">🔵 Gemini SDE-3</option>
+              <option value="glm5">💠 GLM-5 AWS</option>
+              <option value="claude">🟠 Claude Code</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctx-bar">
+          <span id="ctxTitle">💬 Isolated Session</span>
+          <div class="btn-row">
+            <span id="ctxSumPill" class="pill pill-purple" style="display:none;">🧠 Auto-Summarized</span>
+            <span id="ctxQueuePill" class="pill pill-amber" style="display:none;"></span>
+          </div>
+        </div>
+        <div id="msgStream" class="msg-stream"></div>
+        <button id="jumpBtn" class="jump-btn" onclick="jumpBottom()">↓ Live activity — Jump to bottom</button>
+        <div class="composer">
+          <input id="chatFile" type="file" style="display:none;" onchange="uploadChatAttachment(this)">
+          <button class="btn btn-ghost" style="height:42px;padding:0 11px;" onclick="document.getElementById('chatFile').click()">📎</button>
+          <textarea id="chatInp" rows="1" placeholder="Message session (auto-summarizes · free scroll · supports queued follow-ups)…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+          <button id="stopBtn" class="btn btn-danger" style="display:none;height:42px;" onclick="stopMsg()">⏹ Stop</button>
+          <button id="sendBtn" class="btn btn-primary" style="height:42px;padding:0 18px;" onclick="sendMsg()">Send ↑</button>
+        </div>
       </div>
     </div>
 
-    <div class="composer">
-      <textarea id="chatInp" rows="1" placeholder="Message your M6 agent session (Enter to send, Shift+Enter newline)…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
-      <button id="stopBtn" class="btn btn-danger" style="display:none;height:42px;" onclick="stopMsg()">⏹ Stop</button>
-      <button id="sendBtn" class="btn btn-primary" style="height:42px;padding:0 18px;" onclick="sendMsg()">Send ↑</button>
+    <!-- Studios Quick Launch & Direct API Actions -->
+    <div id="panel_studios" class="panel">
+      <div id="studiosGrid" class="grid"></div>
     </div>
-  </section>
 
-  <!-- Live Proof Screenshots Drawer (hidden until clicked) -->
-  <section id="proofSection" class="card" style="display:none;margin-bottom:16px;">
-    <h2><span>🖼️ Submitted Job Application Proof Screenshots</span><button class="btn btn-ghost" style="padding:4px 10px;" onclick="document.getElementById('proofSection').style.display='none'">Close ✕</button></h2>
-    <div id="proofGrid" class="proof-grid"></div>
-  </section>
+    <!-- Profile & Resume Vault -->
+    <div id="panel_profile" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>👤 Profile &amp; Job Preferences</h3>
+          <input id="pfName" class="input" placeholder="Full Name">
+          <input id="pfRoles" class="input" placeholder="Target Roles (e.g. SDE-2, Backend Engineer)">
+          <input id="pfLocs" class="input" placeholder="Preferred Cities (Noida, Gurugram, Delhi, Hyderabad…)">
+          <textarea id="pfSkills" class="textarea" placeholder="Core Skills…"></textarea>
+          <button class="btn btn-primary" onclick="saveProfileCors()">💾 Save Profile</button>
+        </div>
+        <div class="card">
+          <h3>📄 Personal Resume Vault</h3>
+          <div id="pfResBadge" class="muted">No resume uploaded yet.</div>
+          <input id="pfResFile" type="file" accept=".pdf,.doc,.docx" class="input">
+          <button class="btn btn-green" onclick="uploadResumeCors()">⬆️ Upload PDF/DOCX Resume</button>
+        </div>
+      </div>
+    </div>
 
-  <div id="agentsGrid" class="grid"></div>
-
-  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));">
-    <div class="card">
-      <h2>🧬 24 GB Unified-Memory M6 Specialists</h2>
-      <div class="muted" id="gpuNote">1 specialist loaded in RAM at a time ($0 local execution)</div>
-      <div style="overflow-x:auto;">
+    <!-- Admin Portal (amanmanu23@gmail.com ONLY) -->
+    <div id="panel_admin" class="panel">
+      <div class="card" style="margin-bottom:14px;">
+        <h3>➕ Create User Account</h3>
+        <div class="btn-row">
+          <input id="adEmail" class="input" style="flex:2;min-width:180px;" placeholder="user@example.com">
+          <input id="adName" class="input" style="flex:1.5;min-width:140px;" placeholder="Full Name">
+          <input id="adPass" class="input" style="flex:1.5;min-width:140px;" type="password" placeholder="Password">
+          <button class="btn btn-primary" onclick="adminCreateUserCors()">＋ Create</button>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <h3>🛡️ User Feature Permissions Matrix</h3>
         <table>
-          <thead><tr><th>Domain</th><th>Active Model</th></tr></thead>
-          <tbody id="specRows"><tr><td colspan="2" class="muted">Loading snapshot…</td></tr></tbody>
+          <thead><tr><th>User</th><th>Role</th><th>Enabled Studios (Live Toggle)</th><th>Controls</th></tr></thead>
+          <tbody id="adminUsersRows"></tbody>
         </table>
       </div>
     </div>
-
-    <div class="card">
-      <h2>📴 Zero-Internet / Home Wi-Fi Direct Access</h2>
-      <div class="muted">Even if your ISP internet cable is unplugged, your Mac mini runs <b>100% offline</b> (`Qwen4-35B-A3B` Metal + `mflux` MLX + `Ollama` + `SplitPulse Pro` + local `playwright-mcp`):</div>
-      <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;font-size:12.5px;">
-        <div><b>Home Wi-Fi Session Chat:</b> <a href="http://192.168.68.104:8787/chat"><code>http://192.168.68.104:8787/chat</code></a></div>
-        <div><b>Home Wi-Fi Universal Hub:</b> <a href="http://192.168.68.104:8787/"><code>http://192.168.68.104:8787/</code></a></div>
-        <div><b>Home Wi-Fi SplitPulse Pro:</b> <a href="http://192.168.68.104:8891/"><code>http://192.168.68.104:8891/</code></a></div>
-        <div><b>On Mac Mini Localhost:</b> <a href="http://127.0.0.1:8787/chat"><code>http://127.0.0.1:8787/chat</code></a></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>⚡ Recent Cross-Agent Activity <span id="syncTime" class="muted" style="font-weight:400;font-size:12px;"></span></h2>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th>Agent</th><th>Activity</th><th>Time</th></tr></thead>
-        <tbody id="feedRows"><tr><td colspan="3" class="muted">Loading recent activity…</td></tr></tbody>
-      </table>
-    </div>
-  </div>
+  </section>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
 const GH_RAW_API = "https://api.github.com/repos/Aman-Pareek-23/aman-agent-os/contents/docs/live-state.json";
-const PIN_KEY = "aman_os_session_pin_v1";
+const TOK_KEY = "aman_os_bearer_token_v2";
+const STAY_KEY = "aman_os_stay_github_v2";
 
 let _tunnel = "";
-let _splitTunnel = "";
 let _online = false;
-let _pin = localStorage.getItem(PIN_KEY) || "";
-let _unlocked = false;
+let _authTab = "login";
+let _token = localStorage.getItem(TOK_KEY) || "";
+let _user = null;
+let _allTools = ["jobs", "chat", "video", "imaging", "social", "appdev"];
+
 let _agent = "jobs";
 let _sessionId = "";
 let _pollTimer = null;
 let _openTraces = new Set();
-
-const STARTERS = {
-  jobs: [
-    "How many unapplied jobs are in Delhi, Noida, or Bengaluru right now?",
-    "Show the last 5 jobs we applied to and their ATS status",
-    "Discover fresh Microsoft & Atlassian India SDE-2 jobs from last 24h"
-  ],
-  appdev: [
-    "Run the SplitPulse Pro API pytest suite and report test count",
-    "List active repos and open Kanban tasks in App Dev Studio"
-  ],
-  video: ["List our rendered videos and voiceovers in Video Studio"],
-  social: ["Show all queued social drafts across Instagram, YouTube & LinkedIn"],
-  imaging: ["List all generated Apple MLX images and recent Qwen3-VL vision audits"],
-  system: ["Check health of all 24GB M6 specialists, FreeLLMAPI, and LaunchAgents"]
-};
+let _scrolledUp = false;
+let _lastSig = "";
 
 function esc(s) {
   return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -342,80 +421,23 @@ function toast(msg, err=false) {
   window._tt = setTimeout(() => el.classList.remove("show"), 3600);
 }
 
-function jumpHref(path) {
-  if (!_tunnel) return "http://192.168.68.104:8787" + path;
-  if (_unlocked && _pin) {
-    return _tunnel + "/auth/jump?pin=" + encodeURIComponent(_pin) + "&next=" + encodeURIComponent(path);
-  }
-  return _tunnel + path;
+function setAuthTab(m) {
+  _authTab = m;
+  document.getElementById("tabLogin").classList.toggle("active", m === "login");
+  document.getElementById("tabReg").classList.toggle("active", m === "register");
+  document.getElementById("regNameWrap").style.display = m === "register" ? "block" : "none";
+  updateSubmitLabel();
+  document.getElementById("authErr").style.display = "none";
 }
 
-async function tunnelFetch(path, opts={}) {
-  if (!_tunnel) throw new Error("Mac mini tunnel not reachable yet");
-  const headers = Object.assign({"Content-Type": "application/json"}, opts.headers || {});
-  if (_pin) headers["X-Aman-Pin"] = _pin;
-  const res = await fetch(_tunnel + path, Object.assign({}, opts, {headers, cache: "no-store"}));
-  if (res.status === 401) {
-    _unlocked = false;
-    renderAuthUI();
-    throw new Error("Invalid or changed Session Code — please enter your 6-digit code");
-  }
-  return res;
+function updateSubmitLabel() {
+  const stay = document.getElementById("stayOnGithub").checked;
+  const verb = _authTab === "register" ? "Create Account" : "Sign In";
+  document.getElementById("authSubmitBtn").textContent = stay ? (verb + " on GitHub Console →") : (verb + " & Open Live OS →");
 }
-
-function renderAuthUI() {
-  document.getElementById("pinLockedBox").style.display = _unlocked ? "none" : "flex";
-  document.getElementById("pinUnlockedBox").style.display = _unlocked ? "flex" : "none";
-  updateTopLinks();
-}
-
-function updateTopLinks() {
-  const btnHub = document.getElementById("btnHub");
-  const btnSplit = document.getElementById("btnSplit");
-  if (_tunnel) {
-    btnHub.href = jumpHref("/");
-    btnHub.classList.remove("disabled");
-  }
-  if (_splitTunnel) {
-    btnSplit.href = _splitTunnel + "/";
-    btnSplit.classList.remove("disabled");
-  }
-}
-
-async function unlockWithPin() {
-  const candidate = (document.getElementById("pinInput").value || "").trim();
-  if (!candidate) { toast("Enter your 6-digit Session Code", true); return; }
-  _pin = candidate;
-  if (!_online) {
-    localStorage.setItem(PIN_KEY, _pin);
-    toast("Saved Session Code locally — will connect as soon as Mac mini tunnel is online");
-    return;
-  }
-  try {
-    const r = await tunnelFetch("/api/auth/verify");
-    if (r.ok) {
-      _unlocked = true;
-      localStorage.setItem(PIN_KEY, _pin);
-      document.getElementById("pinInput").value = "";
-      renderAuthUI();
-      toast("🔓 Unlocked live M6 control & persistent sessions!");
-      await syncBrainAndSessions(true);
-    }
-  } catch (e) {
-    toast(e.message || "Incorrect Session Code", true);
-  }
-}
-
-function lockPin() {
-  localStorage.removeItem(PIN_KEY);
-  _pin = "";
-  _unlocked = false;
-  renderAuthUI();
-  toast("🔒 Locked session on this browser");
-}
+document.getElementById("stayOnGithub").addEventListener("change", updateSubmitLabel);
 
 async function fetchLatestState() {
-  // 1) Zero-lag GitHub Contents API (instant 0.0s after tunnel rotation!)
   try {
     const r = await fetch(GH_RAW_API + "?t=" + Date.now(), {
       headers: {"Accept": "application/vnd.github.raw+json"},
@@ -423,22 +445,159 @@ async function fetchLatestState() {
     });
     if (r.ok) return await r.json();
   } catch (e) {}
-  // 2) Fallback to GitHub Pages static JSON
   const r2 = await fetch("./live-state.json?t=" + Date.now(), {cache: "no-store"});
   return await r2.json();
 }
 
-async function pingTunnel(url) {
-  if (!url) return false;
-  try {
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 3500);
-    const r = await fetch(url + "/api/ping", {signal: ctrl.signal, cache: "no-store"});
-    clearTimeout(tid);
-    return r.ok;
-  } catch (e) {
-    return false;
+async function apiFetch(path, opts={}) {
+  if (!_tunnel) throw new Error("Connecting to Mac mini tunnel — try again in 2 seconds");
+  const headers = Object.assign({"Content-Type": "application/json"}, opts.headers || {});
+  if (_token) headers["Authorization"] = "Bearer " + _token;
+  return await fetch(_tunnel + path, Object.assign({}, opts, {headers, cache: "no-store"}));
+}
+
+async function handleAuthSubmit(ev) {
+  ev.preventDefault();
+  const errEl = document.getElementById("authErr");
+  const btn = document.getElementById("authSubmitBtn");
+  errEl.style.display = "none";
+  if (!_online || !_tunnel) {
+    errEl.textContent = "Mac mini tunnel is waking up or unreachable. Click '🆘 Wake / Restart Mac' top-right if offline.";
+    errEl.style.display = "block";
+    return;
   }
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPass").value;
+  const full_name = document.getElementById("authName").value.trim();
+  const stay = document.getElementById("stayOnGithub").checked;
+  localStorage.setItem(STAY_KEY, stay ? "1" : "0");
+
+  btn.disabled = true;
+  try {
+    const ep = _authTab === "register" ? "/api/auth/register" : "/api/auth/login";
+    const r = await apiFetch(ep, {method: "POST", body: JSON.stringify({email, password, full_name})});
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      errEl.textContent = d.error || d.detail || "Authentication failed.";
+      errEl.style.display = "block";
+      btn.disabled = false;
+      return;
+    }
+    _token = d.token;
+    _user = d.user;
+    localStorage.setItem(TOK_KEY, _token);
+
+    if (!stay) {
+      // Seamless direct redirect into https://<live-tunnel>.trycloudflare.com/ with user's cookie & role!
+      window.location.href = _tunnel + (d.jump_path || ("/auth/token-jump?token=" + encodeURIComponent(_token) + "&next=" + encodeURIComponent(d.landing || "/chat")));
+      return;
+    }
+    enterDirectConsole();
+  } catch (e) {
+    errEl.textContent = e.message || "Network error contacting Mac mini.";
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function signOutGateway() {
+  try { await apiFetch("/api/auth/logout", {method: "POST", body: "{}"}); } catch (e) {}
+  _token = "";
+  _user = null;
+  localStorage.removeItem(TOK_KEY);
+  document.getElementById("consoleStage").style.display = "none";
+  document.getElementById("authStage").style.display = "flex";
+  toast("Signed out");
+}
+
+function tokenJumpUrl(nextPath) {
+  return _tunnel + "/auth/token-jump?token=" + encodeURIComponent(_token) + "&next=" + encodeURIComponent(nextPath || "/chat");
+}
+
+function enterDirectConsole() {
+  document.getElementById("authStage").style.display = "none";
+  document.getElementById("consoleStage").style.display = "block";
+  const perms = _user.permissions || [];
+  document.getElementById("userBadge").textContent = (_user.is_admin ? "👑 ADMIN · " : "👤 ") + _user.email;
+  document.getElementById("userPermsNote").textContent = "Enabled features: " + (perms.length ? perms.join(", ") : "profile only");
+  document.getElementById("btnJumpLive").href = tokenJumpUrl(_user.is_admin ? "/chat" : (perms.includes("chat") ? "/chat" : "/profile"));
+
+  const tabs = [];
+  if (_user.is_admin || perms.includes("chat")) tabs.push(["chat", "💬 Live Chat"]);
+  tabs.push(["studios", "⚡ Permitted Studios"]);
+  tabs.push(["profile", "👤 Profile & Resume"]);
+  if (_user.is_admin) tabs.push(["admin", "🛡️ Admin Portal"]);
+
+  document.getElementById("consoleNav").innerHTML = tabs.map((t, idx) =>
+    '<button class="ntab' + (idx === 0 ? ' active' : '') + '" data-p="' + t[0] + '" onclick="switchPanel(\'' + t[0] + '\')">' + t[1] + '</button>'
+  ).join("");
+
+  // Populate Profile fields
+  document.getElementById("pfName").value = _user.full_name || "";
+  document.getElementById("pfRoles").value = _user.target_roles || "";
+  document.getElementById("pfLocs").value = _user.preferred_locations || "";
+  document.getElementById("pfSkills").value = _user.skills || "";
+  document.getElementById("pfResBadge").innerHTML = _user.has_resume
+    ? ('<span class="pill pill-green">✅ ' + esc(_user.resume_filename || "Resume.pdf") + '</span>')
+    : '<span class="pill pill-amber">No resume uploaded yet</span>';
+
+  // Filter chat agent pills & brain selector
+  const allPills = [
+    ["jobs", "💼 Jobs"], ["appdev", "🛠️ App Dev"], ["video", "🎬 Video"],
+    ["social", "📣 Social"], ["imaging", "🎨 Imaging"], ["system", "⚙️ System"]
+  ];
+  const visPills = allPills.filter(p => _user.is_admin || (p[0] !== "system" && perms.includes(p[0])));
+  if (visPills.length && !visPills.some(p => p[0] === _agent)) _agent = visPills[0][0];
+  document.getElementById("agentPills").innerHTML = visPills.map(p =>
+    '<button class="apill' + (p[0] === _agent ? ' active' : '') + '" data-agent="' + p[0] + '" onclick="selectAgent(\'' + p[0] + '\')">' + p[1] + '</button>'
+  ).join("");
+  document.getElementById("brainSelect").style.display = _user.is_admin ? "inline-block" : "none";
+
+  renderPermittedStudios();
+  switchPanel(tabs[0][0]);
+}
+
+function switchPanel(pid) {
+  document.querySelectorAll("#consoleNav .ntab").forEach(b => b.classList.toggle("active", b.dataset.p === pid));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel_" + pid));
+  if (pid === "chat") syncSessions(true);
+  if (pid === "admin" && _user?.is_admin) loadAdminUsersCors();
+}
+
+function renderPermittedStudios() {
+  const perms = new Set(_user.permissions || []);
+  const cards = [
+    {id:"jobs", icon:"💼", name:"Job Apply Studio", route:"/agent/jobs", desc:"Priority MNC discovery (Microsoft, Google, Oracle, Visa, Intuit, D.E. Shaw, GS, DB) + Eightfold/Workday auto-apply."},
+    {id:"video", icon:"🎬", name:"Wan 2.2 AI Video & Story Studio", route:"/agent/video", desc:"Uncensored Wan 2.2 TI2V-5B Turbo neural video generation (Text-to-Video & Image-to-Video) + Story-to-Video reels."},
+    {id:"imaging", icon:"🎨", name:"Imaging & Vision Studio", route:"/agent/imaging", desc:"Z-Image-Turbo 4-bit generation & img2img editing, FLUX.3 Edit, Qwen 2.1 Edit, mobile upload & fullscreen lightbox."},
+    {id:"social", icon:"📣", name:"Social Publisher", route:"/agent/social", desc:"Instagram Reels, YouTube Shorts & LinkedIn draft queue + viral hooks."},
+    {id:"appdev", icon:"🛠️", name:"App Dev Studio", route:"/agent/appdev", desc:"Multi-repo Kanban & Qwen4-35B-A3B coding worker with auto-summarizing context."}
+  ].filter(c => _user.is_admin || perms.has(c.id));
+
+  document.getElementById("studiosGrid").innerHTML = cards.length
+    ? cards.map(c =>
+        '<div class="card">' +
+        '<h3>' + c.icon + ' ' + esc(c.name) + '</h3>' +
+        '<div class="muted">' + esc(c.desc) + '</div>' +
+        '<div class="btn-row"><a class="btn btn-primary btn-sm" href="' + esc(tokenJumpUrl(c.route)) + '">↗ Open Live Studio</a></div>' +
+        '</div>'
+      ).join("")
+    : '<div class="card"><h3>🔒 No Studios Assigned Yet</h3><div class="muted">Upload your resume in Profile &amp; ask Admin to enable studios for your account.</div></div>';
+}
+
+/* Scroll-safe + Queue-enabled Chat */
+const _stream = document.getElementById("msgStream");
+_stream.addEventListener("scroll", () => {
+  const dist = _stream.scrollHeight - _stream.scrollTop - _stream.clientHeight;
+  _scrolledUp = dist > 95;
+  if (!_scrolledUp) document.getElementById("jumpBtn").style.display = "none";
+}, {passive: true});
+
+function jumpBottom() {
+  _scrolledUp = false;
+  _stream.scrollTop = _stream.scrollHeight;
+  document.getElementById("jumpBtn").style.display = "none";
 }
 
 function renderMarkdown(md) {
@@ -449,296 +608,319 @@ function renderMarkdown(md) {
     blocks.push("<pre><code>" + esc(code.replace(/\n$/, "")) + "</code></pre>");
     return "\x00CB" + i + "\x00";
   });
-  s = esc(s);
-  s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank">$1</a>');
-  const lines = s.split("\n");
-  let out = [], inUl = false;
-  for (const ln of lines) {
-    const m = ln.match(/^\s*(?:[-*•]|\d+\.)\s+(.+)$/);
-    if (m) {
-      if (!inUl) { out.push("<ul>"); inUl = true; }
-      out.push("<li>" + m[1] + "</li>");
-    } else {
-      if (inUl) { out.push("</ul>"); inUl = false; }
-      if (ln.trim()) out.push("<p>" + ln + "</p>");
-    }
-  }
-  if (inUl) out.push("</ul>");
-  return out.join("").replace(/\x00CB(\d+)\x00/g, (_, i) => blocks[Number(i)] || "");
-}
-
-function toggleTrace(id) {
-  const el = document.getElementById("tr_" + id);
-  if (!el) return;
-  if (el.classList.toggle("open")) _openTraces.add(id); else _openTraces.delete(id);
+  s = esc(s).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  return s.split("\n").map(ln => ln.trim() ? ("<p style='margin:0 0 7px;'>" + ln + "</p>") : "").join("").replace(/\x00CB(\d+)\x00/g, (_, i) => blocks[Number(i)] || "");
 }
 
 async function selectAgent(aid) {
   _agent = aid;
   _sessionId = "";
+  _lastSig = "";
+  _scrolledUp = false;
   document.querySelectorAll("#agentPills .apill").forEach(b => b.classList.toggle("active", b.dataset.agent === aid));
-  if (_unlocked && _online) await loadSessions(true);
+  await syncSessions(true);
 }
 
-async function syncBrainAndSessions(autoPick=false) {
-  if (!_unlocked || !_online) return;
+async function syncSessions(autoPick=false) {
   try {
-    const br = await tunnelFetch("/api/brain");
-    if (br.ok) {
-      const bd = await br.json();
-      if (bd.active_provider) document.getElementById("brainSelect").value = bd.active_provider;
+    if (_user?.is_admin) {
+      const br = await apiFetch("/api/brain");
+      if (br.ok) {
+        const bd = await br.json();
+        if (bd.active_provider) document.getElementById("brainSelect").value = bd.active_provider;
+      }
     }
-  } catch (e) {}
-  await loadSessions(autoPick);
-}
-
-async function changeBrain(prov) {
-  if (!_unlocked) { toast("Unlock with your 6-digit Session Code first", true); return; }
-  try {
-    const r = await tunnelFetch("/api/brain", {method: "POST", body: JSON.stringify({provider: prov})});
-    if (r.ok) toast("🧠 Switched active Brain → " + prov);
-  } catch (e) { toast(e.message, true); }
-}
-
-async function loadSessions(autoPick=false) {
-  if (!_unlocked || !_online) return;
-  try {
-    const r = await tunnelFetch("/api/sessions?agent=" + encodeURIComponent(_agent));
+    const r = await apiFetch("/api/sessions?agent=" + encodeURIComponent(_agent));
     if (!r.ok) return;
-    const d = await r.json();
-    const list = d.sessions || [];
+    const list = (await r.json()).sessions || [];
+    if (autoPick && !_sessionId && list.length) _sessionId = list[0].id;
     const sel = document.getElementById("sessSelect");
-    if (!list.length) {
-      sel.innerHTML = '<option value="">New ' + esc(_agent) + ' session</option>';
-      _sessionId = "";
-      renderStarters();
-      return;
+    sel.innerHTML = list.length
+      ? list.map(s => '<option value="' + esc(s.id) + '"' + (s.id === _sessionId ? ' selected' : '') + '>' + (s.running ? "⚡ " : "💬 ") + esc(s.title) + '</option>').join("")
+      : '<option value="">＋ New thread on first message</option>';
+    if (_sessionId) await loadMessages(autoPick);
+    else {
+      _stream.innerHTML = '<div style="margin:auto;text-align:center;padding:24px;" class="muted">Send a message below to start an isolated <b>' + esc(_agent.toUpperCase()) + '</b> thread.</div>';
     }
-    if (autoPick || !_sessionId || !list.some(s => s.id === _sessionId)) {
-      _sessionId = list[0].id;
-    }
-    sel.innerHTML = list.map(s =>
-      '<option value="' + esc(s.id) + '"' + (s.id === _sessionId ? " selected" : "") + '>' +
-      (s.running ? "⚡ " : "💬 ") + esc(s.title.slice(0, 38)) + "</option>"
-    ).join("");
-    await loadMessages(true);
   } catch (e) {}
-}
-
-function renderStarters() {
-  const chips = (STARTERS[_agent] || []).map(q =>
-    '<button class="chip" onclick="document.getElementById(\'chatInp\').value=this.textContent;sendMsg();">' + esc(q) + "</button>"
-  ).join("");
-  document.getElementById("msgStream").innerHTML =
-    '<div style="margin:auto;text-align:center;max-width:520px;padding:18px;">' +
-    '<strong style="color:#fff;font-size:15px;">⚡ New Isolated ' + esc(_agent.toUpperCase()) + ' Session</strong>' +
-    '<p class="muted">Tap a starter below or type any instruction:</p>' +
-    '<div>' + chips + '</div></div>';
 }
 
 async function switchSession(sid) {
   _sessionId = sid;
-  await loadMessages(true);
+  _lastSig = "";
+  _scrolledUp = false;
+  if (sid) await loadMessages(true);
 }
 
 async function createNewSession() {
-  if (!_unlocked) { toast("Enter your 6-digit Session Code first", true); return; }
-  try {
-    const r = await tunnelFetch("/api/sessions/new", {method: "POST", body: JSON.stringify({agent_id: _agent})});
-    if (r.ok) {
-      const s = await r.json();
-      _sessionId = s.id;
-      await loadSessions(false);
-    }
-  } catch (e) { toast(e.message, true); }
+  const r = await apiFetch("/api/sessions/new", {method: "POST", body: JSON.stringify({agent_id: _agent})});
+  if (r.ok) {
+    const d = await r.json();
+    _sessionId = d.id;
+    _lastSig = "";
+    await syncSessions(false);
+  }
 }
 
-async function loadMessages(scrollEnd=false) {
-  if (!_unlocked || !_online || !_sessionId) return;
-  try {
-    const r = await tunnelFetch("/api/sessions/detail?session_id=" + encodeURIComponent(_sessionId));
-    if (!r.ok) return;
-    const sess = await r.json();
-    const msgs = sess.messages || [];
-    const box = document.getElementById("msgStream");
-    const nearEnd = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
-    if (!msgs.length) {
-      renderStarters();
+async function cancelQueuedCors(mid) {
+  await apiFetch("/api/sessions/cancel-queued", {method: "POST", body: JSON.stringify({session_id: _sessionId, message_id: mid})});
+  _lastSig = "";
+  await loadMessages(false);
+}
+
+async function loadMessages(forceBottom=false) {
+  if (!_sessionId) return;
+  const r = await apiFetch("/api/sessions/detail?session_id=" + encodeURIComponent(_sessionId));
+  if (!r.ok) return;
+  const sess = await r.json();
+  const msgs = sess.messages || [];
+  const qCount = Number(sess.queued_count || msgs.filter(m => m.status === "queued").length || 0);
+
+  document.getElementById("ctxTitle").textContent = "🧵 " + (sess.title || "Session");
+  document.getElementById("ctxSumPill").style.display = (sess.summary && sess.summary.trim()) ? "inline-block" : "none";
+  const qp = document.getElementById("ctxQueuePill");
+  qp.style.display = qCount > 0 ? "inline-block" : "none";
+  qp.textContent = "⏳ " + qCount + " queued";
+
+  const sig = JSON.stringify([sess.id, sess.running, qCount, msgs.map(m => [m.id, m.status, (m.content || "").length, (m.tool_steps || []).length])]);
+  if (sig !== _lastSig) {
+    const prevTop = _stream.scrollTop;
+    _lastSig = sig;
+    _stream.innerHTML = msgs.map(m => {
+      if (m.role === "user") {
+        const isQ = m.status === "queued";
+        const qMeta = isQ ? ('<div style="font-size:11px;color:#d8b4fe;margin-top:4px;">⏳ Queued next <button class="btn btn-ghost btn-sm" style="padding:1px 6px;" onclick="cancelQueuedCors(' + m.id + ')">✕</button></div>') : '';
+        return '<div class="msg-row user' + (isQ ? ' queued' : '') + '"><div class="bubble">' + esc(m.content) + '</div>' + qMeta + '</div>';
+      }
+      const steps = m.tool_steps || [];
+      const run = m.status === "running";
+      const open = _openTraces.has(m.id) || (run && !_scrolledUp && steps.length <= 5);
+      let tr = "";
+      if (steps.length || run) {
+        const rows = steps.map(st => '<div class="t-step"><b>' + esc(st.tool) + '</b>(<code>' + esc(st.arg || "") + '</code>)</div>').join("") || '<div class="muted">Thinking…</div>';
+        tr = '<div id="tr_' + m.id + '" class="trace-box' + (open ? ' open' : '') + '"><div class="trace-sum" onclick="toggleTr(' + m.id + ')"><span>' + (run ? "⚡ Executing " : "🔧 ") + steps.length + ' steps · ' + esc(m.model || "M6") + '</span><span>▾</span></div><div class="trace-body">' + rows + '</div></div>';
+      }
+      return '<div class="msg-row assistant">' + tr + '<div class="bubble">' + (m.content ? renderMarkdown(m.content) : '<span class="muted">Thinking…</span>') + '</div></div>';
+    }).join("");
+
+    if (forceBottom) {
+      _scrolledUp = false;
+      _stream.scrollTop = _stream.scrollHeight;
+    } else if (_scrolledUp) {
+      _stream.scrollTop = prevTop;
+      document.getElementById("jumpBtn").style.display = "inline-flex";
     } else {
-      box.innerHTML = msgs.map(m => {
-        if (m.role === "user") {
-          return '<div class="msg-row user"><div class="bubble">' + esc(m.content) + "</div></div>";
-        }
-        const steps = m.tool_steps || [];
-        const running = m.status === "running";
-        const open = running || _openTraces.has(m.id);
-        let tr = "";
-        if (steps.length || running) {
-          const badge = (m.model ? esc(m.model) : "working") + (m.duration_sec ? " · " + m.duration_sec + "s" : "");
-          const lbl = (running ? "⚡ Running (" : "🔧 ") + steps.length + " tool step" + (steps.length === 1 ? "" : "s") + (running ? ") · " : " · ") + badge;
-          const rows = steps.map(st =>
-            '<div class="t-step"><b>' + esc(st.tool) + "</b>(<code>" + esc(st.arg || "") + "</code>)" +
-            (st.preview ? '<div style="margin-top:3px;color:#64748b;white-space:pre-wrap;">' + esc(st.preview.slice(0, 170)) + "</div>" : "") +
-            "</div>"
-          ).join("") || '<div class="muted">Planning &amp; executing tools…</div>';
-          tr = '<div id="tr_' + m.id + '" class="trace-box' + (open ? " open" : "") + '">' +
-               '<div class="trace-sum" onclick="toggleTrace(' + m.id + ')"><span>' + lbl + "</span><span>▾</span></div>" +
-               '<div class="trace-body">' + rows + "</div></div>";
-        }
-        const body = m.content ? renderMarkdown(m.content) : '<span class="muted">Thinking…</span>';
-        return '<div class="msg-row assistant">' + tr + '<div class="bubble">' + body + "</div></div>";
-      }).join("");
+      _stream.scrollTop = _stream.scrollHeight;
     }
-    if (scrollEnd || nearEnd || sess.running) box.scrollTop = box.scrollHeight;
-    document.getElementById("stopBtn").style.display = sess.running ? "inline-flex" : "none";
-    document.getElementById("sendBtn").disabled = !!sess.running;
-    clearTimeout(_pollTimer);
-    if (sess.running) _pollTimer = setTimeout(() => loadMessages(false), 800);
-  } catch (e) {}
+  }
+
+  document.getElementById("stopBtn").style.display = sess.running ? "inline-flex" : "none";
+  const sb = document.getElementById("sendBtn");
+  sb.disabled = false;
+  sb.textContent = sess.running ? "Queue ↑" : "Send ↑";
+  sb.className = sess.running ? "btn btn-purple" : "btn btn-primary";
+
+  clearTimeout(_pollTimer);
+  if (sess.running || qCount > 0) _pollTimer = setTimeout(() => loadMessages(false), 900);
+}
+
+function toggleTr(id) {
+  const el = document.getElementById("tr_" + id);
+  if (!el) return;
+  if (el.classList.toggle("open")) _openTraces.add(id); else _openTraces.delete(id);
 }
 
 async function sendMsg() {
-  if (!_unlocked) { toast("Enter your 6-digit Session Code at the top first!", true); document.getElementById("pinInput").focus(); return; }
   const inp = document.getElementById("chatInp");
   const prompt = (inp.value || "").trim();
   if (!prompt) return;
-  const prov = document.getElementById("brainSelect").value;
   inp.value = "";
-  try {
-    const r = await tunnelFetch("/api/sessions/send", {
-      method: "POST",
-      body: JSON.stringify({agent_id: _agent, session_id: _sessionId, prompt, provider: prov})
-    });
-    const d = await r.json();
-    if (!r.ok) { toast(d.error || "Send failed", true); return; }
+  const provider = document.getElementById("brainSelect").value || "local";
+  const r = await apiFetch("/api/sessions/send", {
+    method: "POST",
+    body: JSON.stringify({agent_id: _agent, session_id: _sessionId, prompt, provider})
+  });
+  const d = await r.json();
+  if (r.ok && d.session_id) {
     _sessionId = d.session_id;
-    await loadSessions(false);
-    await loadMessages(true);
-  } catch (e) { toast(e.message, true); }
+    _lastSig = "";
+    if (d.queued) toast("⏳ Queued (#" + d.queue_position + ") — runs automatically next!");
+    await syncSessions(false);
+    await loadMessages(!_scrolledUp);
+  } else {
+    toast(d.error || "Send failed", true);
+  }
 }
 
 async function stopMsg() {
   if (!_sessionId) return;
-  await tunnelFetch("/api/sessions/stop", {method: "POST", body: JSON.stringify({session_id: _sessionId})});
+  await apiFetch("/api/sessions/stop", {method: "POST", body: JSON.stringify({session_id: _sessionId})});
   toast("⏹ Stopping active turn…");
 }
 
-async function triggerQuickAction(path, payload, okMsg) {
-  try {
-    const r = await tunnelFetch(path, {method: "POST", body: JSON.stringify(payload)});
-    const d = await r.json();
-    if (!r.ok) { toast(d.error || "Action failed", true); return; }
-    toast(okMsg);
-  } catch (e) { toast(e.message, true); }
+async function changeBrain(val) {
+  const r = await apiFetch("/api/brain", {method: "POST", body: JSON.stringify({provider: val})});
+  if (r.ok) toast("🧠 Switched SDE-3 Brain to " + val.toUpperCase());
 }
 
-async function restartServicesLive() {
-  try {
-    const r = await tunnelFetch("/api/system/restart", {method: "POST", body: "{}"});
-    if (r.ok) toast("🔄 Restarting M6 services (tunnel stays live — back in ~3s)!");
-  } catch (e) { toast(e.message, true); }
+function readAsDataUrl(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result || ""));
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
 }
 
-async function loadProofGallery() {
-  const sec = document.getElementById("proofSection");
-  const grid = document.getElementById("proofGrid");
-  sec.style.display = "flex";
-  grid.innerHTML = '<div class="muted">Loading proof screenshots from M6 Mac…</div>';
-  try {
-    const r = await tunnelFetch("/api/proofs");
-    const d = await r.json();
-    const list = d.proofs || [];
-    if (!list.length) { grid.innerHTML = '<div class="muted">No proof screenshots yet.</div>'; return; }
-    grid.innerHTML = list.slice(0, 16).map(p => {
-      const fullUrl = _tunnel + p.url + "?pin=" + encodeURIComponent(_pin);
-      return '<div class="proof-card">' +
-        '<a href="' + esc(fullUrl) + '" target="_blank"><img loading="lazy" src="' + esc(fullUrl) + '" alt="' + esc(p.name) + '"></a>' +
-        '<div class="proof-meta"><b>' + esc(p.name) + '</b><br>' + esc(p.modified) + ' · ' + esc(p.size_kb) + ' KB</div></div>';
-    }).join("");
-  } catch (e) {
-    grid.innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
+async function uploadChatAttachment(inp) {
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  toast("⏳ Uploading " + f.name + "…");
+  const b64 = await readAsDataUrl(f);
+  const r = await apiFetch("/api/upload", {method: "POST", body: JSON.stringify({filename: f.name, content_base64: b64})});
+  const d = await r.json();
+  inp.value = "";
+  if (r.ok && d.path) {
+    const box = document.getElementById("chatInp");
+    box.value = (box.value ? box.value + "\n" : "") + "[Attached file: " + d.path + "] ";
+    toast("✅ Attached " + f.name);
   }
 }
 
-async function refreshPortal() {
-  try {
-    const st = await fetchLatestState();
-    const hubUrl = (st.tunnel_url || "").replace(/\/$/, "");
-    const splitUrl = (st.splitpulse_url || "").replace(/\/$/, "");
-    const wasOnline = _online;
-
-    _tunnel = hubUrl;
-    _splitTunnel = splitUrl;
-    _online = await pingTunnel(hubUrl);
-
-    const pill = document.getElementById("connPill");
-    const txt = document.getElementById("connText");
-    if (_online) {
-      pill.className = "live-pill online";
-      txt.textContent = "🟢 Apple M6 Mac Mini LIVE";
-      if (_pin && !_unlocked) {
-        try {
-          const vr = await tunnelFetch("/api/auth/verify");
-          if (vr.ok) {
-            _unlocked = true;
-            renderAuthUI();
-            await syncBrainAndSessions(true);
-          }
-        } catch (e) {}
-      } else if (_unlocked && !wasOnline) {
-        await syncBrainAndSessions(true);
-      }
-    } else {
-      pill.className = "live-pill offline";
-      txt.textContent = "🟠 M6 Offline / Local Wi-Fi Mode";
-    }
-
-    updateTopLinks();
-    document.getElementById("syncTime").textContent = st.updated_at ? ("Synced: " + st.updated_at) : "";
-    if (st.gpu_note) document.getElementById("gpuNote").textContent = st.gpu_note;
-
-    const agents = st.agents || [];
-    const cards = agents.map(a => {
-      const dashHref = jumpHref(a.route || "/");
-      return '<div class="card">' +
-        '<div><h2><span>' + esc(a.icon || "⚡") + " " + esc(a.name) + '</span><span class="pill pill-green">Isolated</span></h2>' +
-        '<div class="kpi">' + esc(a.primary || "Ready") + "</div>" +
-        '<div class="muted" style="margin-top:3px;">' + esc(a.secondary || "") + "</div></div>" +
-        '<div class="btn-row">' +
-          '<button class="btn btn-primary" style="padding:7px 11px;font-size:12px;" onclick="selectAgent(\'' + esc(a.id) + '\');window.scrollTo({top:0,behavior:\'smooth\'});">💬 Chat Here</button>' +
-          '<a class="btn btn-ghost" style="padding:7px 11px;font-size:12px;" href="' + esc(dashHref) + '" target="_blank">Dashboard ↗</a>' +
-        "</div></div>";
-    });
-    const spHref = splitUrl || "http://192.168.68.104:8891";
-    cards.push(
-      '<div class="card" style="border-color:rgba(34,197,94,.45);">' +
-      '<div><h2><span>💸 SplitPulse Pro</span><span class="pill pill-green">Live App</span></h2>' +
-      '<div class="kpi">Axio + Splitwise</div>' +
-      '<div class="muted" style="margin-top:3px;">Cross-platform Expense Tracker, Indian Bank/UPI SMS Parser &amp; Debt Simplifier</div></div>' +
-      '<div class="btn-row"><a class="btn btn-green" style="padding:7px 11px;font-size:12px;" href="' + esc(spHref) + '" target="_blank">💸 Open SplitPulse Pro ↗</a></div></div>'
-    );
-    document.getElementById("agentsGrid").innerHTML = cards.join("");
-
-    const specs = st.specialists || [];
-    if (specs.length) {
-      document.getElementById("specRows").innerHTML = specs.map(s =>
-        "<tr><td><b>" + esc(s.name) + "</b></td><td><code>" + esc(s.model) + "</code></td></tr>"
-      ).join("");
-    }
-    const feed = st.feed || [];
-    if (feed.length) {
-      document.getElementById("feedRows").innerHTML = feed.map(f =>
-        '<tr><td><span class="pill">' + esc(f.agent) + "</span></td><td>" + esc(f.title) + '</td><td class="muted">' + esc(f.time) + "</td></tr>"
-      ).join("");
-    }
-  } catch (e) {}
+async function saveProfileCors() {
+  const r = await apiFetch("/api/profile", {
+    method: "POST",
+    body: JSON.stringify({
+      full_name: document.getElementById("pfName").value.trim(),
+      target_roles: document.getElementById("pfRoles").value.trim(),
+      preferred_locations: document.getElementById("pfLocs").value.trim(),
+      skills: document.getElementById("pfSkills").value.trim()
+    })
+  });
+  if (r.ok) toast("✅ Profile saved!");
 }
 
-renderAuthUI();
-refreshPortal();
-setInterval(refreshPortal, 15000);
+async function uploadResumeCors() {
+  const f = document.getElementById("pfResFile").files?.[0];
+  if (!f) { toast("Select a PDF/DOCX resume first", true); return; }
+  toast("⏳ Uploading resume…");
+  const b64 = await readAsDataUrl(f);
+  const r = await apiFetch("/api/profile/resume", {method: "POST", body: JSON.stringify({filename: f.name, content_base64: b64})});
+  const d = await r.json();
+  if (r.ok && d.ok) {
+    _user = d.user;
+    document.getElementById("pfResBadge").innerHTML = '<span class="pill pill-green">✅ ' + esc(_user.resume_filename) + '</span>';
+    toast("✅ Resume uploaded!");
+  } else toast(d.error || "Upload failed", true);
+}
+
+async function loadAdminUsersCors() {
+  const r = await apiFetch("/api/admin/users");
+  if (!r.ok) return;
+  const d = await r.json();
+  _allTools = d.all_tools || _allTools;
+  document.getElementById("adminUsersRows").innerHTML = (d.users || []).map(u => {
+    if (u.is_admin) {
+      return '<tr><td><b>' + esc(u.email) + '</b></td><td><span class="pill pill-purple">ADMIN</span></td><td>👑 All Studios + Admin</td><td>Owner</td></tr>';
+    }
+    const pset = new Set(u.permissions || []);
+    const cbs = _allTools.map(t =>
+      '<label style="margin-right:8px;font-size:12px;"><input type="checkbox" class="acb_' + u.id + '" value="' + esc(t) + '"' + (pset.has(t) ? ' checked' : '') + ' onchange="adminTogglePermCors(' + u.id + ')"> ' + esc(t) + '</label>'
+    ).join("");
+    return '<tr><td><b>' + esc(u.full_name || "—") + '</b><div class="muted">' + esc(u.email) + '</div></td><td>USER</td><td>' + cbs + '</td>' +
+      '<td><button class="btn btn-danger btn-sm" onclick="adminDelUserCors(' + u.id + ')">Delete</button></td></tr>';
+  }).join("");
+}
+
+async function adminTogglePermCors(uid) {
+  const perms = Array.from(document.querySelectorAll(".acb_" + uid + ":checked")).map(x => x.value);
+  const r = await apiFetch("/api/admin/permissions", {method: "POST", body: JSON.stringify({user_id: uid, permissions: perms})});
+  if (r.ok) toast("✅ Permissions updated");
+}
+
+async function adminCreateUserCors() {
+  const email = document.getElementById("adEmail").value.trim();
+  const full_name = document.getElementById("adName").value.trim();
+  const password = document.getElementById("adPass").value;
+  const r = await apiFetch("/api/admin/users", {method: "POST", body: JSON.stringify({email, full_name, password, permissions: ["chat", "imaging"]})});
+  const d = await r.json();
+  if (r.ok && d.ok) {
+    toast("✅ Created " + email);
+    loadAdminUsersCors();
+  } else toast(d.error || "Failed", true);
+}
+
+async function adminDelUserCors(uid) {
+  if (!confirm("Delete this user?")) return;
+  await apiFetch("/api/admin/delete-user", {method: "POST", body: JSON.stringify({user_id: uid})});
+  loadAdminUsersCors();
+}
+
+async function bootGateway() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("stay") === "1" || localStorage.getItem(STAY_KEY) === "1") {
+    document.getElementById("stayOnGithub").checked = true;
+    updateSubmitLabel();
+  }
+  try {
+    const st = await fetchLatestState();
+    _tunnel = (st.tunnel_url || "").replace(/\/$/, "");
+    if (_tunnel) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
+      const pr = await fetch(_tunnel + "/api/public-info", {signal: ctrl.signal, cache: "no-store"});
+      clearTimeout(tid);
+      if (pr.ok) {
+        _online = true;
+        const info = await pr.json();
+        const pill = document.getElementById("connPill");
+        pill.className = "live-pill online";
+        document.getElementById("connText").textContent = "M6 Mac Live · " + _tunnel.replace("https://", "");
+
+        // Render live models dynamically from Mac mini so GitHub & Mac always show identical models!
+        const badges = [];
+        const sp = info.specialists || {};
+        if (sp.coding) badges.push('<span class="pill pill-green">' + esc(sp.coding) + '</span>');
+        if (sp.story) badges.push('<span class="pill pill-purple">' + esc(sp.story) + '</span>');
+        if (info.providers?.omniroute?.ready) badges.push('<span class="pill">OmniRoute :20128</span>');
+        if (info.providers?.freellmapi?.ready) badges.push('<span class="pill">FreeLLMAPI :3001</span>');
+        if (info.providers?.glm5) badges.push('<span class="pill">GLM-5 AWS</span>');
+        if (info.wan22?.ready || info.wan22?.installed) badges.push('<span class="pill pill-purple">Wan 2.2 Turbo Video</span>');
+        if (sp.imaging) badges.push('<span class="pill pill-green">Z-Image-Turbo 4-bit (Gen+Edit)</span>');
+        if (badges.length) document.getElementById("liveModelsStrip").innerHTML = badges.join(" ");
+
+        // Auto-resume existing session token if valid
+        if (_token && qs.get("logout") !== "1") {
+          const mr = await apiFetch("/api/auth/me");
+          if (mr.ok) {
+            const md = await mr.json();
+            if (md.ok && md.user) {
+              _user = md.user;
+              if (!document.getElementById("stayOnGithub").checked && qs.get("noredirect") !== "1") {
+                const land = _user.is_admin ? "/chat" : ((_user.permissions || []).includes("chat") ? "/chat" : "/profile");
+                window.location.href = tokenJumpUrl(land);
+                return;
+              }
+              enterDirectConsole();
+              return;
+            }
+          } else {
+            _token = "";
+            localStorage.removeItem(TOK_KEY);
+          }
+        }
+      }
+    }
+  } catch (e) {}
+
+  if (!_online) {
+    const pill = document.getElementById("connPill");
+    pill.className = "live-pill offline";
+    document.getElementById("connText").textContent = "Mac Tunnel Rotating / Offline";
+  }
+}
+
+bootGateway();
 </script>
 </body>
 </html>

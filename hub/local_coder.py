@@ -64,12 +64,27 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "write_file",
-            "description": "Create or overwrite a file with full contents (parent folders created automatically).",
+            "description": "Create or overwrite a file with contents (parent folders created automatically). For files over ~180 lines, write the first ~180 lines here and append the rest with append_file.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "path": {"type": "string", "description": "Relative or absolute file path"},
-                    "content": {"type": "string", "description": "Complete file content to write"},
+                    "content": {"type": "string", "description": "File content to write"},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "append_file",
+            "description": "Append additional lines/content to the end of an existing file (use for writing large files cleanly in <180-line chunks without hitting JSON output limits).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Relative or absolute file path"},
+                    "content": {"type": "string", "description": "Content chunk to append"},
                 },
                 "required": ["path", "content"],
             },
@@ -109,12 +124,13 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
 
 SYSTEM_PROMPT = (
     "You are Aman's Software & Automation Engineer. "
-    "Solve the task directly by calling tools (`list_files`, `read_file`, `write_file`, `edit_file`, `run_bash`). "
+    "Solve the task directly by calling tools (`list_files`, `read_file`, `write_file`, `append_file`, `edit_file`, `run_bash`). "
     "Rules:\n"
-    "1. NEVER just print code in chat when modifying files — you MUST call `write_file` or `edit_file` to save changes on disk.\n"
-    "2. Write clean, production-grade code with proper type hints and edge-case validation.\n"
-    "3. Before finishing coding changes, run tests/verification via `run_bash` and fix any errors until exit code is 0.\n"
-    "4. Once verified (or once informational query is answered), reply with a concise summary."
+    "1. NEVER just print code in chat when modifying files — you MUST call `write_file`, `append_file`, or `edit_file` to save changes on disk.\n"
+    "2. Keep every single `write_file` / `edit_file` call under ~180 lines so tool-call JSON is never truncated; for larger files, write the first ~180 lines with `write_file` and append remaining sections with `append_file`.\n"
+    "3. Write clean, production-grade code with proper type hints and edge-case validation.\n"
+    "4. Before finishing coding changes, run tests/verification via `run_bash` and fix any errors until exit code is 0.\n"
+    "5. Once verified (or once informational query is answered), reply with a concise summary."
 )
 
 
@@ -194,6 +210,14 @@ def _dispatch_tool(cwd: Path, name: str, args: dict[str, Any]) -> str:
                     return f"ERROR: Python SyntaxError in {fp} (write rolled back so server never crashes!):\n{chk.stderr}"
             return f"OK: Wrote {len(content)} chars ({len(content.splitlines())} lines) to {fp}"
 
+        if name == "append_file":
+            fp = _resolve_path(cwd, str(args["path"]))
+            chunk = str(args["content"])
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            prev = fp.read_text(encoding="utf-8", errors="replace") if fp.is_file() else ""
+            fp.write_text(prev + chunk, encoding="utf-8")
+            return f"OK: Appended {len(chunk)} chars to {fp} (total {len(prev) + len(chunk)} chars)"
+
         if name == "edit_file":
             fp = _resolve_path(cwd, str(args["path"]))
             if not fp.is_file():
@@ -245,6 +269,157 @@ def _ollama_chat(model: str, messages: list[dict[str, Any]], num_ctx: int = 1638
     return data.get("message") or {}, model
 
 
+def estimate_tokens(messages: list[dict[str, Any]]) -> int:
+    """Fast conservative token estimate (~3.4 chars/token including JSON tool call payloads)."""
+    total_chars = 0
+    for m in messages:
+        total_chars += len(str(m.get("content") or ""))
+        tcs = m.get("tool_calls") or []
+        if tcs:
+            total_chars += len(json.dumps(tcs))
+    return max(1, int(total_chars / 3.4))
+
+
+def _build_structured_digest(slice_msgs: list[dict[str, Any]]) -> str:
+    """Deterministic fallback summary preserving every touched file, command result, and user request."""
+    user_goals: list[str] = []
+    files_touched: list[str] = []
+    cmds_run: list[str] = []
+    notes: list[str] = []
+    for m in slice_msgs:
+        role = m.get("role", "")
+        content = str(m.get("content") or "").strip()
+        if role == "user" and not content.startswith("[ROLLING CONTEXT SUMMARY]"):
+            user_goals.append(content[:280])
+        elif role == "assistant":
+            for tc in (m.get("tool_calls") or []):
+                fn = tc.get("function") or {}
+                name = fn.get("name", "")
+                raw_a = fn.get("arguments") or "{}"
+                try:
+                    ad = json.loads(raw_a) if isinstance(raw_a, str) else raw_a
+                except Exception:
+                    ad = {}
+                if isinstance(ad, dict):
+                    if name in ("write_file", "append_file", "edit_file", "read_file") and ad.get("path"):
+                        entry = f"{name}:{ad['path']}"
+                        if entry not in files_touched:
+                            files_touched.append(entry)
+                    elif name == "run_bash" and ad.get("command"):
+                        cmds_run.append(str(ad["command"])[:110])
+            if content:
+                notes.append(content[:240])
+        elif role == "tool" and ("ERROR" in content[:60] or "exit_code=1" in content[:30]):
+            notes.append(f"Tool error observed: {content[:180]}")
+
+    parts = []
+    if user_goals:
+        parts.append("Earlier user instructions: " + " | ".join(user_goals[-4:]))
+    if files_touched:
+        parts.append("Files read/modified: " + ", ".join(files_touched[-20:]))
+    if cmds_run:
+        parts.append("Commands executed: " + " ; ".join(cmds_run[-10:]))
+    if notes:
+        parts.append("Key findings/progress: " + " | ".join(notes[-5:]))
+    return "\n".join(f"- {p}" for p in parts) or "- Earlier exploration steps completed."
+
+
+def summarize_messages_rolling(
+    messages: list[dict[str, Any]],
+    *,
+    base_url: str = "",
+    model: str = "",
+    api_key: str = "",
+    token_budget: int = 12500,
+    force: bool = False,
+) -> list[dict[str, Any]]:
+    """
+    Universal Rolling Context Summarizer across ALL models (Qwen4 M6, Qwen3.8, OmniRoute, FreeLLMAPI, GLM-5, Ollama).
+    Whenever `messages` exceeds `token_budget` (or >20 messages, or `force=True`), summarizes older turns
+    into a compact `[ROLLING CONTEXT SUMMARY]` checkpoint while keeping `messages[0]` (system) + the latest
+    6-8 messages intact without breaking `assistant(tool_calls)` -> `tool` message pairs!
+    """
+    est = estimate_tokens(messages)
+    if not force and est <= token_budget and len(messages) <= 20:
+        return messages
+    if len(messages) <= 6:
+        return messages
+
+    # Keep system message (index 0) and find a clean split point for the recent tail (last ~6 messages)
+    # Never start the tail on a 'tool' message (must start on 'user' or 'assistant' without orphaned tool results)
+    tail_idx = max(2, len(messages) - 6)
+    while tail_idx < len(messages) - 2 and messages[tail_idx].get("role") == "tool":
+        tail_idx += 1
+    if tail_idx <= 1:
+        return messages
+
+    middle = messages[1:tail_idx]
+    tail = messages[tail_idx:]
+
+    # Trim individual bulky tool outputs in tail if needed (>2800 chars)
+    clean_tail: list[dict[str, Any]] = []
+    for tm in tail:
+        if tm.get("role") == "tool":
+            c = str(tm.get("content") or "")
+            if len(c) > 2800:
+                tm = {**tm, "content": c[:2600] + f"\n...[trimmed {len(c) - 2600} chars]"}
+        clean_tail.append(tm)
+
+    digest = _build_structured_digest(middle)
+
+    # Attempt fast LLM-authored abstractive summary (no tools schema -> small & fast) on the active provider
+    llm_summary = ""
+    if base_url:
+        try:
+            transcript_lines = []
+            for m in middle[-24:]:
+                r = m.get("role", "")
+                c = str(m.get("content") or "")[:500]
+                tcs = [((tc.get("function") or {}).get("name", "")) for tc in (m.get("tool_calls") or [])]
+                tc_s = f" [tools: {','.join(tcs)}]" if tcs else ""
+                transcript_lines.append(f"{r.upper()}{tc_s}: {c}")
+            sum_prompt = (
+                "Summarize the following earlier agent work into <=10 concise bullet points. "
+                "Preserve exact file paths modified, commands tested, errors resolved, and the active user objective:\n\n"
+                + "\n".join(transcript_lines)[-7500:]
+            )
+            url = base_url.rstrip("/") + "/chat/completions"
+            headers = {"Content-Type": "application/json"}
+            if api_key:
+                headers["Authorization"] = f"Bearer {api_key}"
+            sum_payload = {
+                "model": model or "auto",
+                "messages": [
+                    {"role": "system", "content": "You are a precise technical context compactor. Output concise bullet points only."},
+                    {"role": "user", "content": sum_prompt},
+                ],
+                "temperature": 0.1,
+                "max_tokens": 550,
+            }
+            req = urllib.request.Request(url, data=json.dumps(sum_payload).encode("utf-8"), headers=headers, method="POST")
+            if "127.0.0.1:8090" in url or "localhost:8090" in url:
+                with specialists.m6_gpu_lock():
+                    specialists.ensure_qwen4_server()
+                    with urllib.request.urlopen(req, timeout=35.0) as resp:
+                        sdata = json.loads(resp.read().decode("utf-8"))
+            else:
+                with urllib.request.urlopen(req, timeout=22.0) as resp:
+                    sdata = json.loads(resp.read().decode("utf-8"))
+            llm_summary = (((sdata.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        except Exception:
+            llm_summary = ""
+
+    combined_summary = (
+        "[ROLLING CONTEXT SUMMARY — Earlier turns compacted automatically to prevent token overflow]\n"
+        + (f"{llm_summary}\n" if llm_summary else "")
+        + f"Structured Ledger:\n{digest}"
+    )
+    compacted = [messages[0], {"role": "user", "content": combined_summary}, *clean_tail]
+    new_est = estimate_tokens(compacted)
+    print(f"  [Context Summarizer] Compacted {len(messages)} -> {len(compacted)} msgs (~{est} -> ~{new_est} tokens)", flush=True)
+    return compacted
+
+
 def _openai_chat(
     base_url: str,
     model: str,
@@ -252,52 +427,115 @@ def _openai_chat(
     api_key: str = "",
 ) -> tuple[dict[str, Any], str]:
     url = base_url.rstrip("/") + "/chat/completions"
+    is_local_m6 = "127.0.0.1:8090" in url or "localhost:8090" in url or "127.0.0.1:8091" in url
+    # Auto-summarize before sending if context grew large!
+    work_messages = summarize_messages_rolling(
+        messages,
+        base_url=base_url,
+        model=model,
+        api_key=api_key,
+        token_budget=14000 if is_local_m6 else 12000,
+    )
     payload: dict[str, Any] = {
         "model": model,
-        "messages": messages,
+        "messages": work_messages,
         "tools": TOOLS_SCHEMA,
         "temperature": 0.2,
-        "max_tokens": 4096,
+        "max_tokens": 16384 if is_local_m6 else 4096,
     }
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    is_local_m6 = "127.0.0.1:8090" in url or "localhost:8090" in url
-    if is_local_m6:
-        import specialists as _sp
-        with _sp.m6_gpu_lock():
-            _sp.ensure_qwen4_server()
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers=headers,
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=300.0) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-            except urllib.error.HTTPError as exc:
-                err_body = exc.read().decode("utf-8", errors="replace")[:500]
-                raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
-    else:
+    def _do_post(cur_payload: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(
             url,
-            data=json.dumps(payload).encode("utf-8"),
+            data=json.dumps(cur_payload).encode("utf-8"),
             headers=headers,
             method="POST",
         )
+        with urllib.request.urlopen(req, timeout=300.0) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _is_recoverable_parse_or_ctx_err(code: int, body_txt: str) -> bool:
+        low_b = body_txt.lower()
+        return code in (400, 422, 500) and any(
+            k in low_b
+            for k in (
+                "parse tool call",
+                "parse_error",
+                "tool_use_failed",
+                "invalid json",
+                "missing closing quote",
+                "exceed_context_size",
+                "exceeds the available context",
+                "context_length_exceeded",
+                "maximum context length",
+            )
+        )
+
+    def _build_recovery_payload(err_body: str, attempt: int) -> dict[str, Any]:
+        shrunk = summarize_messages_rolling(
+            work_messages,
+            base_url="",  # instant deterministic compaction during error recovery
+            model=model,
+            token_budget=6000,
+            force=True,
+        )
+        hint = (
+            "[SYSTEM AUTO-RECOVERY] Your previous tool-call JSON failed to parse or hit token limits "
+            f"(attempt {attempt}/2). DO NOT send huge >150-line strings in a single tool call: "
+            "write the first <=150 lines with `write_file`, then append remaining sections with `append_file`, "
+            "and ensure all quotes/newlines in JSON arguments are valid."
+        )
+        return {**payload, "messages": [*shrunk, {"role": "user", "content": hint}]}
+
+    if is_local_m6:
+        import specialists as _sp
+        with _sp.m6_gpu_lock():
+            if "8091" in url:
+                _sp.ensure_qwen38_server()
+            else:
+                _sp.ensure_qwen4_server()
+            try:
+                data = _do_post(payload)
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="replace")[:650]
+                if _is_recoverable_parse_or_ctx_err(exc.code, err_body):
+                    try:
+                        data = _do_post(_build_recovery_payload(err_body, 1))
+                    except urllib.error.HTTPError as exc2:
+                        err_body2 = exc2.read().decode("utf-8", errors="replace")[:650]
+                        if _is_recoverable_parse_or_ctx_err(exc2.code, err_body2):
+                            # Final fallback: answer without tools for 1 turn or emit ultra-small step
+                            data = _do_post(_build_recovery_payload(err_body2, 2))
+                        else:
+                            raise RuntimeError(f"HTTP {exc2.code} from {url}: {err_body2}") from exc2
+                else:
+                    raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
+            except urllib.error.URLError:
+                if "8091" in url:
+                    _sp.ensure_qwen38_server()
+                else:
+                    _sp.ensure_qwen4_server()
+                data = _do_post(payload)
+    else:
         try:
-            with urllib.request.urlopen(req, timeout=300.0) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            data = _do_post(payload)
         except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")[:500]
-            raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
+            err_body = exc.read().decode("utf-8", errors="replace")[:600]
+            if _is_recoverable_parse_or_ctx_err(exc.code, err_body):
+                data = _do_post(_build_recovery_payload(err_body, 1))
+            else:
+                raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
 
     choices = data.get("choices") or []
     if not choices:
         raise RuntimeError(f"Empty choices from {url}: {str(data)[:300]}")
     msg = choices[0].get("message") or {}
+    content_txt = str(msg.get("content") or "")
+    if "################" in content_txt and content_txt.count("#") > max(120, len(content_txt) // 2):
+        raise RuntimeError(f"Upstream free model returned degenerate '#' repetition loop from {url}")
     routed_model = str(data.get("model") or model)
     return msg, routed_model
 
@@ -345,6 +583,13 @@ def run_coding_task(
     wrote_anything = False
 
     for turn in range(1, max_turns + 1):
+        messages = summarize_messages_rolling(
+            messages,
+            base_url=base_url if use_openai else "",
+            model=model,
+            api_key=api_key,
+            token_budget=13500,
+        )
         if use_openai:
             msg, actual_model = _openai_chat(base_url, model, messages, api_key=api_key)
             if "8090" in base_url:

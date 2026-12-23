@@ -47,6 +47,7 @@ BEDROCK_MANTLE_V1 = "https://bedrock-mantle.us-east-1.api.aws/v1"
 _run_lock = threading.Lock()
 _cancel_flags: dict[str, bool] = {}
 _active_sessions: set[str] = set()
+_session_queues: dict[str, list[dict[str, Any]]] = {}
 
 
 def _now_iso() -> str:
@@ -64,11 +65,19 @@ def _db() -> sqlite3.Connection:
             id TEXT PRIMARY KEY,
             agent_id TEXT NOT NULL,
             title TEXT NOT NULL,
+            summary TEXT NOT NULL DEFAULT '',
+            summarized_up_to_id INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         )
         """
     )
+    # Safe migration for existing chat_sessions.db
+    cols = {r[1] for r in con.execute("PRAGMA table_info(sessions)").fetchall()}
+    if "summary" not in cols:
+        con.execute("ALTER TABLE sessions ADD COLUMN summary TEXT NOT NULL DEFAULT ''")
+    if "summarized_up_to_id" not in cols:
+        con.execute("ALTER TABLE sessions ADD COLUMN summarized_up_to_id INTEGER NOT NULL DEFAULT 0")
     con.execute(
         """
         CREATE TABLE IF NOT EXISTS messages (
@@ -224,6 +233,7 @@ def get_session_detail(session_id: str) -> dict[str, Any]:
         msgs.append(d)
     sess = dict(srow)
     sess["running"] = session_id in _active_sessions
+    sess["queued_count"] = len(_session_queues.get(session_id) or [])
     sess["messages"] = msgs
     return sess
 
@@ -388,12 +398,36 @@ def _run_openai_agent_turn(
         if _cancel_flags.get(session_id):
             return "⏹️ Stopped by user.", last_model
 
-        work_msgs = _compact_work_msgs(work_msgs, aggressive=False)
+        est_before = local_coder.estimate_tokens(work_msgs)
+        if est_before > 12500 or len(work_msgs) > 20:
+            work_msgs = local_coder.summarize_messages_rolling(
+                work_msgs,
+                base_url=base_url,
+                model=model,
+                api_key=api_key,
+                token_budget=12500,
+            )
+            est_after = local_coder.estimate_tokens(work_msgs)
+            steps.append({
+                "tool": "context_summarizer",
+                "arg": f"Compacted tool & chat history (~{est_before} -> ~{est_after} tokens)",
+                "model": last_model,
+                "status": "done",
+                "preview": "",
+            })
+            _update_msg(msg_id, steps=steps, provider=provider_label, model=last_model)
+
         try:
             msg, actual_model = local_coder._openai_chat(base_url, model, work_msgs, api_key=api_key)
         except Exception as exc:
-            if "exceed_context_size_error" in str(exc) or "exceeds the available context" in str(exc):
-                work_msgs = _compact_work_msgs(work_msgs, aggressive=True)
+            if any(k in str(exc).lower() for k in ("exceed_context_size", "exceeds the available context", "context_length")):
+                work_msgs = local_coder.summarize_messages_rolling(
+                    work_msgs,
+                    base_url="",
+                    model=model,
+                    token_budget=6000,
+                    force=True,
+                )
                 msg, actual_model = local_coder._openai_chat(base_url, model, work_msgs, api_key=api_key)
             else:
                 raise
@@ -442,7 +476,91 @@ def _run_openai_agent_turn(
             work_msgs.append({"role": "tool", "tool_call_id": tc_id, "name": t_name, "content": result})
 
 
+def _refresh_rolling_session_summary(session_id: str, assistant_msg_id: int) -> tuple[str, list[dict[str, Any]]]:
+    """
+    Universal Multi-Turn Session Summarizer (works across Gemini, Claude, Local M6 Qwen4, OmniRoute, FreeLLMAPI, GLM-5).
+    Compacts older completed messages into `sessions.summary` whenever history exceeds 8 messages or ~8,000 chars,
+    keeping the latest 6 messages verbatim so long sessions NEVER overflow context or lose earlier decisions!
+    """
+    detail = get_session_detail(session_id)
+    completed = [
+        m for m in detail["messages"]
+        if m["id"] < assistant_msg_id and m["status"] == "done" and m["content"].strip()
+    ]
+    cur_summary = str(detail.get("summary") or "").strip()
+    sum_up_to = int(detail.get("summarized_up_to_id") or 0)
+
+    total_chars = sum(len(m["content"]) for m in completed)
+    if len(completed) <= 8 and total_chars <= 8000:
+        return cur_summary, completed
+
+    keep_recent = completed[-6:]
+    older = [m for m in completed[:-6] if m["id"] > sum_up_to]
+    if older:
+        bullet_lines = []
+        for m in older:
+            who = "User" if m["role"] == "user" else f"Agent({m.get('model') or m.get('provider') or 'ai'})"
+            snippet = " ".join(m["content"].strip().split())[:340]
+            bullet_lines.append(f"- {who}: {snippet}")
+        addition = "\n".join(bullet_lines)
+        merged = ((cur_summary + "\n" + addition).strip() if cur_summary else addition)
+        # Cap rolling summary itself to ~3500 chars by keeping the newest bullets
+        if len(merged) > 3600:
+            lines = merged.splitlines()
+            merged = "\n".join(lines[-22:])
+        new_up_to = older[-1]["id"]
+        con = _db()
+        con.execute(
+            "UPDATE sessions SET summary = ?, summarized_up_to_id = ? WHERE id = ?",
+            (merged, new_up_to, session_id),
+        )
+        con.commit()
+        con.close()
+        cur_summary = merged
+
+    return cur_summary, keep_recent
+
+
 def _execute_session_turn(
+    session_id: str,
+    agent_id: str,
+    user_text: str,
+    assistant_msg_id: int,
+    provider_override: str = "",
+) -> None:
+    cur_user_text = user_text
+    cur_assistant_id = assistant_msg_id
+    cur_provider_override = provider_override
+
+    while True:
+        _execute_single_turn(session_id, agent_id, cur_user_text, cur_assistant_id, cur_provider_override)
+        # Check if user queued follow-up messages while this turn was running!
+        with _run_lock:
+            q = _session_queues.get(session_id) or []
+            if not q:
+                _active_sessions.discard(session_id)
+                _cancel_flags.pop(session_id, None)
+                _session_queues.pop(session_id, None)
+                return
+            nxt = q.pop(0)
+            _cancel_flags[session_id] = False
+
+        now = _now_iso()
+        con = _db()
+        con.execute("UPDATE messages SET status = 'done' WHERE id = ?", (nxt["user_msg_id"],))
+        cur = con.execute(
+            "INSERT INTO messages (session_id, role, content, status, created_at) VALUES (?, 'assistant', '', 'running', ?)",
+            (session_id, now),
+        )
+        cur_assistant_id = int(cur.lastrowid)
+        con.execute("UPDATE sessions SET updated_at = ? WHERE id = ?", (now, session_id))
+        con.commit()
+        con.close()
+        cur_user_text = nxt["prompt"]
+        cur_provider_override = nxt["provider"]
+
+
+def _execute_single_turn(
     session_id: str,
     agent_id: str,
     user_text: str,
@@ -457,19 +575,20 @@ def _execute_session_turn(
     provider = (provider_override or bcfg.get("provider") or "gemini").strip().lower()
     cfg_model = (bcfg.get("model") or "").strip()
 
-    # Build prior multi-turn conversation history from this session (last 14 completed messages)
-    detail = get_session_detail(session_id)
-    prior_msgs = [
-        m for m in detail["messages"]
-        if m["id"] < assistant_msg_id and m["status"] == "done" and m["content"].strip()
-    ][-14:]
+    rolling_summary, prior_msgs = _refresh_rolling_session_summary(session_id, assistant_msg_id)
+    summary_section = (
+        f"\n\n[ROLLING SUMMARY OF EARLIER SESSION TURNS]\n{rolling_summary}\n"
+        if rolling_summary
+        else ""
+    )
 
     sys_prompt = (
         f"You are Aman's interactive {agent_id.upper()} Agent running in a persistent multi-turn chat session.\n"
         f"Workspace: {cwd}\n"
-        "You have full memory of earlier messages in this session AND direct tools (`list_files`, `read_file`, `write_file`, `edit_file`, `run_bash`).\n"
+        "You have full memory of earlier messages in this session AND direct tools (`list_files`, `read_file`, `write_file`, `append_file`, `edit_file`, `run_bash`).\n"
+        "Keep individual `write_file`/`edit_file` calls under ~180 lines (use `append_file` for large files).\n"
         "Format your answers in clean, concise Markdown. Execute commands/files directly when asked rather than telling the user to run them unless confirmation is genuinely required.\n\n"
-        f"{skill_text}"
+        f"{skill_text}{summary_section}"
     )
 
     chat_messages: list[dict[str, Any]] = [{"role": "system", "content": sys_prompt}]
@@ -621,15 +740,18 @@ def _execute_session_turn(
         elif provider == "local":
             reply_text, final_prov, final_model = _run_local_qwen4()
 
-        # 4. Direct Google Gemini (via Antigravity SDK with session transcript context, falling back to Local M6 Qwen4)
+        # 4. Direct Google Gemini (via Antigravity SDK with rolling summary + recent session context, falling back to Local M6 Qwen4)
         elif provider == "gemini":
-            history_block = ""
+            history_parts = []
+            if rolling_summary:
+                history_parts.append(f"ROLLING SUMMARY OF EARLIER TURNS:\n{rolling_summary}")
             if len(prior_msgs) > 1:
                 turns_txt = "\n".join(
                     f"{'Aman' if m['role'] == 'user' else 'Assistant'}: {m['content'][:1200]}"
                     for m in prior_msgs[:-1]
                 )
-                history_block = f"CONVERSATION HISTORY IN THIS SESSION:\n{turns_txt}\n\nCURRENT MESSAGE FROM AMAN:\n"
+                history_parts.append(f"RECENT CONVERSATION IN THIS SESSION:\n{turns_txt}")
+            history_block = ("\n\n".join(history_parts) + "\n\nCURRENT MESSAGE FROM AMAN:\n") if history_parts else ""
             full_prompt = history_block + user_text
             _update_msg(assistant_msg_id, provider="gemini", model="gemini-3-flash")
             proc = subprocess.Popen(
@@ -682,12 +804,15 @@ def _execute_session_turn(
                 final_prov = "gemini"
                 final_model = final_model or "gemini-flash"
 
-        # 5. Claude Code CLI (with session context + Qwen4 fallback)
+        # 5. Claude Code CLI (with rolling summary + session context + Qwen4 fallback)
         else:
-            history_block = ""
+            history_parts = []
+            if rolling_summary:
+                history_parts.append(f"ROLLING SUMMARY:\n{rolling_summary}")
             if len(prior_msgs) > 1:
                 turns_txt = "\n".join(f"{m['role'].upper()}: {m['content'][:1000]}" for m in prior_msgs[:-1])
-                history_block = f"PRIOR SESSION CONTEXT:\n{turns_txt}\n\nNEW USER MESSAGE:\n"
+                history_parts.append(f"RECENT SESSION CONTEXT:\n{turns_txt}")
+            history_block = ("\n\n".join(history_parts) + "\n\nNEW USER MESSAGE:\n") if history_parts else ""
             proc = subprocess.run(
                 [
                     sys.executable,
@@ -733,10 +858,22 @@ def _execute_session_turn(
             duration_sec=dur,
             status="error",
         )
-    finally:
-        with _run_lock:
-            _active_sessions.discard(session_id)
-            _cancel_flags.pop(session_id, None)
+
+
+def cancel_queued_message(session_id: str, message_id: int) -> bool:
+    removed = False
+    with _run_lock:
+        q = _session_queues.get(session_id) or []
+        new_q = [item for item in q if int(item.get("user_msg_id", -1)) != int(message_id)]
+        if len(new_q) != len(q):
+            _session_queues[session_id] = new_q
+            removed = True
+    if removed:
+        con = _db()
+        con.execute("DELETE FROM messages WHERE id = ? AND status = 'queued'", (int(message_id),))
+        con.commit()
+        con.close()
+    return removed
 
 
 def send_session_message(
@@ -763,20 +900,35 @@ def send_session_message(
         session_id = created["id"]
         con = _db()
 
-    with _run_lock:
-        if session_id in _active_sessions:
-            con.close()
-            raise RuntimeError("This session is currently answering a message. Click Stop or wait a moment.")
-        _active_sessions.add(session_id)
-        _cancel_flags[session_id] = False
-
     now = _now_iso()
-    # Auto-title untitled "New ... Session" on first user message
     srow = con.execute("SELECT title FROM sessions WHERE id = ?", (session_id,)).fetchone()
     if srow and srow["title"].startswith("New ") and srow["title"].endswith(" Session"):
         con.execute("UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?", (clean_prompt[:60], now, session_id))
     else:
         con.execute("UPDATE sessions SET updated_at = ? WHERE id = ?", (now, session_id))
+
+    with _run_lock:
+        already_running = session_id in _active_sessions
+        if already_running:
+            cur_u = con.execute(
+                "INSERT INTO messages (session_id, role, content, status, created_at) VALUES (?, 'user', ?, 'queued', ?)",
+                (session_id, clean_prompt, now),
+            )
+            queued_uid = int(cur_u.lastrowid)
+            con.commit()
+            con.close()
+            q_list = _session_queues.setdefault(session_id, [])
+            q_list.append({"user_msg_id": queued_uid, "prompt": clean_prompt, "provider": provider})
+            return {
+                "ok": True,
+                "queued": True,
+                "queue_position": len(q_list),
+                "session_id": session_id,
+                "agent_id": agent_id,
+                "user_message_id": queued_uid,
+            }
+        _active_sessions.add(session_id)
+        _cancel_flags[session_id] = False
 
     con.execute(
         "INSERT INTO messages (session_id, role, content, status, created_at) VALUES (?, 'user', ?, 'done', ?)",
@@ -798,6 +950,7 @@ def send_session_message(
 
     return {
         "ok": True,
+        "queued": False,
         "session_id": session_id,
         "agent_id": agent_id,
         "assistant_message_id": assistant_msg_id,
