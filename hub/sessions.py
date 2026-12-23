@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Persistent Multi-Turn Interactive Chat Sessions (`sessions.py`).
 
@@ -486,7 +486,7 @@ def _execute_session_turn(
 
     # Privacy check: never send sensitive financial/credential prompts to free cloud endpoints
     is_private = orchestrator._is_sensitive_private_task(user_text, cwd)
-    if is_private and provider == "freellmapi":
+    if is_private and provider in ("freellmapi", "omniroute", "omni"):
         steps.append({"tool": "privacy_guard", "arg": "Sensitive financial/credential query -> routed 100% locally to M6 Qwen4-35B", "model": "local-m6", "status": "done", "preview": ""})
         provider = "local"
         _update_msg(assistant_msg_id, steps=steps)
@@ -550,7 +550,40 @@ def _execute_session_turn(
                 steps.append({"tool": "failover", "arg": "No AWS Bedrock key set -> using Local M6 Qwen4-35B", "model": "qwen4", "status": "done", "preview": ""})
                 reply_text, final_prov, final_model = _run_local_qwen4()
 
-        # 2. FreeLLMAPI (:3001)
+        # 2. OmniRoute (:20128)
+        elif provider in ("omniroute", "omni"):
+            okey = orchestrator.OMNIROUTE_KEY_FILE.read_text(encoding="utf-8").strip() if orchestrator.OMNIROUTE_KEY_FILE.is_file() else ""
+            if okey and orchestrator._omniroute_reachable():
+                try:
+                    target_m = cfg_model or "auto/best-coding"
+                    _update_msg(assistant_msg_id, provider="omniroute", model=target_m)
+                    reply_text, final_model = _run_openai_agent_turn(
+                        session_id=session_id,
+                        msg_id=assistant_msg_id,
+                        provider_label="omniroute",
+                        base_url=orchestrator.OMNIROUTE_V1_URL,
+                        api_key=okey,
+                        model=target_m,
+                        cwd=cwd,
+                        messages=chat_messages,
+                        steps=steps,
+                        preserve_thought_sig=False,
+                    )
+                    final_prov = "omniroute"
+                except Exception as exc:
+                    steps.append({
+                        "tool": "failover",
+                        "arg": "OmniRoute cloud quota/timeout -> switched instantaneously to Local M6 Qwen4-35B ($0)",
+                        "model": "omniroute->qwen4",
+                        "status": "done",
+                        "preview": str(exc)[:180],
+                    })
+                    _update_msg(assistant_msg_id, steps=steps)
+                    reply_text, final_prov, final_model = _run_local_qwen4()
+            else:
+                reply_text, final_prov, final_model = _run_local_qwen4()
+
+        # 2b. FreeLLMAPI (:3001)
         elif provider in ("freellmapi", "free", "freeapi"):
             ukey = orchestrator.FREELLMAPI_KEY_FILE.read_text(encoding="utf-8").strip() if orchestrator.FREELLMAPI_KEY_FILE.is_file() else ""
             if ukey and orchestrator._freellmapi_reachable():

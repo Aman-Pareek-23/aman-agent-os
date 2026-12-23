@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Imaging & Vision Specialist Studio (Apple MLX mflux + Ollama Qwen3-VL).
 Automatically evicts resident Ollama LLMs before running heavy MLX image generation/editing!
@@ -78,8 +78,6 @@ def generate_image(
     quantize: int = 4,
 ) -> dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    # 1. Evict ALL Ollama LLMs so M6 Unified Memory is 100% free for MLX Diffusion!
-    evicted = specialists.unload_ollama_models()
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_file = OUT_DIR / f"gen_{engine.replace('-', '')}_{ts}.png"
@@ -120,7 +118,9 @@ def generate_image(
         env["HF_HUB_OFFLINE"] = "1"
 
     t0 = time.time()
-    res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+    with specialists.m6_gpu_lock():
+        evicted = specialists.unload_ollama_models()
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
     dur = round(time.time() - t0, 1)
     if res.returncode != 0 or not out_file.is_file():
         raise RuntimeError(f"mflux generation failed (exit {res.returncode}): {(res.stdout + res.stderr)[-1200:]}")
@@ -157,7 +157,6 @@ def edit_image(
         raise FileNotFoundError(f"Source image not found: {src}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    evicted = specialists.unload_ollama_models()
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_file = OUT_DIR / f"edit_flux2_{ts}.png"
@@ -184,7 +183,9 @@ def edit_image(
         env["HF_HUB_OFFLINE"] = "1"
 
     t0 = time.time()
-    res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+    with specialists.m6_gpu_lock():
+        evicted = specialists.unload_ollama_models()
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
     dur = round(time.time() - t0, 1)
     if res.returncode != 0 or not out_file.is_file():
         raise RuntimeError(f"mflux edit failed (exit {res.returncode}): {(res.stdout + res.stderr)[-1200:]}")

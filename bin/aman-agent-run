@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Unified SDE-3 -> SDE-2 -> SDE-1 Universal Orchestrator for AmanAgent Desktop App & Phone Bridge.
 

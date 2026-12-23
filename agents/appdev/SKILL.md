@@ -18,4 +18,4 @@ When Aman asks to build or continue an app (e.g., Splitwise/Axio expense tracker
    - **SDE-3 (You):** Design architecture, write/fix tricky pieces directly, review diffs, verify end-to-end.
 4. **Live Verification + Visual Proof Screenshot:**
    - Run the test suite and confirm **all tests pass**.
-   - If the app has a web UI, briefly start the local server on a free port, capture a PNG screenshot to `/tmp/<app_slug>_preview.png` using headless Playwright (`/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python`), stop the temporary server cleanly, and include `/tmp/<app_slug>_preview.png` in your final response (Slack automatically uploads any `.png` path you mention!).
+   - If the app has a web UI, briefly start the local server on a free port, capture a PNG screenshot to `/tmp/<app_slug>_preview.png` using headless Playwright (`/Users/amanpareek/Desktop/local-agent/.venv/bin/python`), stop the temporary server cleanly, and include `/tmp/<app_slug>_preview.png` in your final response (Slack automatically uploads any `.png` path you mention!).

@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Indestructible Self-Healing Dual-Tunnel & GitHub Pages Auto-Sync Supervisor.
 

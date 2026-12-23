@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Video & Reels Studio Engine (Isolated Agent: video).
 Combines HyperFrames (HTML/CSS -> MP4), Edge-TTS (free neural voices),

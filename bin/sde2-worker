@@ -15,7 +15,7 @@
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.local/node/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
-VENV_PY="/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python"
+VENV_PY="/Users/amanpareek/Desktop/local-agent/.venv/bin/python"
 
 MODE="fast"
 MODEL_OVERRIDE=""

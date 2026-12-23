@@ -9,7 +9,10 @@ Workspace: `/Users/amanpareek/Desktop/local-agent/agents/video/workspace`
    - `short --topic "<topic>" [--script "..."] [--voice en-IN-NeerjaNeural] [--aspect 9:16|16:9]` — End-to-end Topic → Script → Edge-TTS → HyperFrames HTML/CSS animated composition → MP4 render!
    - `reel --input <video.mp4|url> [--trim-silence] [--style crop|fit-blur]` — Downloads (if URL), cuts silence, transcribes with Apple M6 `mlx-whisper`, burns Hormozi animated `.ass` captions, normalizes `-14 LUFS`, exports 9:16 MP4
    - `capcut --input <video.mp4> --name "<Project>"` — Creates an editable macOS CapCut draft
-2. **HyperFrames CLI (`npx hyperframes`):**
+2. **Autonomous Story → Multi-Scene AI Video, Images & Social Drafts Studio:** `/Users/amanpareek/Desktop/local-agent/agents/video/story_studio.py`
+   - Breaks ANY raw story/idea into `N` structured scenes via `Qwen3.8-27B-TWIN-TURBO-Fable-Cold-Fusion` (`story` specialist), evicts LLMs from 24 GB RAM, renders per-scene 9:16 artwork via Apple MLX (`mflux:z-image-turbo-4bit` in `mlx-cinema` mode) OR generative motion video via `FreeVideo` (`MiniMax H3` `:8188` in `freevideo-h3` mode), synthesizes neural voiceover + active-word Hormozi karaoke `.ass` captions, composites a `1080x1920` `.mp4` Reel, and auto-creates ready-to-upload drafts in Social Publisher (`Instagram` + `YouTube`)!
+   - Command: `/Users/amanpareek/Desktop/local-agent/.venv/bin/python /Users/amanpareek/Desktop/local-agent/agents/video/story_studio.py --story "<story or topic>" --scenes 4 --engine mlx-cinema`
+3. **HyperFrames CLI (`npx hyperframes`):**
    - See `/Users/amanpareek/Desktop/local-agent/agents/video/skills/hyperframes_SKILL.md` for full HTML/CSS/GSAP video contract (`npx hyperframes init`, `check --json`, `render`, `preview`, `capture`).
 3. **Raw FFmpeg / MLX-Whisper Engine:** `/Users/amanpareek/Desktop/local-agent/video-editor/video_engine.py`
 

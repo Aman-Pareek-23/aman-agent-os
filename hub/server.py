@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS Unified Server (:8787)
 - Universal Hub (/) + Isolated Agent Dashboards (/agent/jobs, /agent/video, /agent/appdev, /agent/social)
@@ -27,11 +27,12 @@ from urllib.parse import parse_qs, unquote, urlparse
 HUB_DIR = Path(__file__).resolve().parent
 LOCAL_AGENT_ROOT = HUB_DIR.parent
 JOB_AGENT_ROOT = Path("/Users/amanpareek/Desktop/job-apply-agent")
-VENV_PY = JOB_AGENT_ROOT / "smart-job-apply-mcp" / ".venv" / "bin" / "python"
+VENV_PY = LOCAL_AGENT_ROOT / ".venv" / "bin" / "python"
 JOB_ENGINE = JOB_AGENT_ROOT / "job_engine.py"
 JOBS_DB = JOB_AGENT_ROOT / "data" / "jobs.db"
 ORCHESTRATOR = HUB_DIR / "orchestrator.py"
 VIDEO_PIPELINE = LOCAL_AGENT_ROOT / "agents" / "video" / "pipeline.py"
+STORY_STUDIO = LOCAL_AGENT_ROOT / "agents" / "video" / "story_studio.py"
 SOCIAL_PUBLISHER = LOCAL_AGENT_ROOT / "agents" / "social" / "publisher.py"
 IMAGING_STUDIO = LOCAL_AGENT_ROOT / "agents" / "imaging" / "studio.py"
 
@@ -398,7 +399,10 @@ def make_handler(runner: HubRunner):
                 return
 
             if path == "/api/agent/video/status":
-                self._send_json(video_pipeline.get_status())
+                import story_studio as _ss
+                vst = video_pipeline.get_status()
+                vst["freevideo"] = _ss.is_freevideo_running()
+                self._send_json(vst)
                 return
 
             if path == "/api/agent/appdev/status":
@@ -668,6 +672,31 @@ def make_handler(runner: HubRunner):
                 return
 
             # --- VIDEO STUDIO AGENT ROUTES ---
+            if path == "/api/agent/video/story":
+                story = str(body.get("story", "")).strip()
+                if not story:
+                    self._send_json({"error": "Story or idea is required"}, status=400)
+                    return
+                scenes_n = max(2, min(8, int(body.get("scenes", 4) or 4)))
+                voice = str(body.get("voice", "en-US-AndrewNeural")).strip()
+                eng = str(body.get("engine", "mlx-cinema")).strip()
+                style = str(body.get("style", "")).strip()
+                cmd = [
+                    py,
+                    str(STORY_STUDIO),
+                    "--story", story,
+                    "--scenes", str(scenes_n),
+                    "--voice", voice,
+                    "--engine", eng,
+                ]
+                if style:
+                    cmd.extend(["--style", style])
+                if body.get("auto_social") is False:
+                    cmd.append("--no-social")
+                ok, msg = runner.start(f"Story Reel ({scenes_n} scenes · {eng}): {story[:32]}", [(None, cmd, STORY_STUDIO.parent)], agent_id="video")
+                self._send_json({"ok": ok, "message": msg} if ok else {"error": msg}, status=200 if ok else 409)
+                return
+
             if path == "/api/agent/video/short":
                 topic = str(body.get("topic", "")).strip()
                 if not topic:

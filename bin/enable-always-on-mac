@@ -1,20 +1,46 @@
-#!/bin/zsh
-# One-time hardware power-recovery setup for Aman's Always-On Apple M6 Mac mini:
-#   1. Auto-powers the Mac mini back ON physically after any electricity cut (`pmset -a autorestart 1`)
-#   2. Keeps Wake-on-LAN (`womp 1`) and zero deep-sleep (`sleep 0 standby 0`) active 24/7
-#   3. Unlocks 20 GB wired M6 GPU memory across reboots
-# Run once: sudo ~/.local/bin/enable-always-on-mac
-set -euo pipefail
+#!/bin/bash
+# enable-always-on-mac
+# Configures macOS power management and daemonizes the job engine to run even if screensaver/sleep attempts occur when plugged in.
 
-if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-  echo "Run once with sudo: sudo ~/.local/bin/enable-always-on-mac" >&2
-  exit 1
-fi
+echo "Configuring macOS power settings..."
+# Prevent sleep when plugged in
+sudo pmset -c sleep 0 disksleep 0 displaysleep 30
 
-/usr/bin/pmset -a autorestart 1 womp 1 sleep 0 standby 0 tcpkeepalive 1
-echo "✅ Hardware Power-Cut Auto-Boot enabled (autorestart=1, womp=1, sleep=0)."
+# Create a LaunchAgent so the job engine restarts on boot/login
+PLIST_PATH="$HOME/Library/LaunchAgents/com.aman.jobengine.plist"
 
-if [[ -x "/Users/amanpareek/Desktop/local-agent/bin/unlock-m6-gpu" ]]; then
-  /Users/amanpareek/Desktop/local-agent/bin/unlock-m6-gpu
-fi
-echo "✅ Done! Also enable macOS Automatic Login in: System Settings -> Users & Groups -> Automatically log in as: Aman Pareek"
+cat << EOF > "$PLIST_PATH"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.aman.jobengine</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/amanpareek/Desktop/job-apply-agent/job_engine.py</string>
+        <string>autopilot</string>
+        <string>--count</string>
+        <string>50</string>
+        <string>--discover</string>
+        <string>--submit</string>
+        <string>--no-restart-chrome</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/amanpareek/Desktop/job-apply-agent/job_log.txt</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/amanpareek/Desktop/job-apply-agent/job_log.txt</string>
+</dict>
+</plist>
+EOF
+
+launchctl unload "$PLIST_PATH" 2>/dev/null
+launchctl load "$PLIST_PATH"
+
+echo "LaunchAgent installed and loaded successfully!"
+echo "Job Engine is now set to run continuously in the background (as long as the Mac is powered on and awake)."

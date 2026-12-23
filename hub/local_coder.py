@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Purpose-Built Lean SDE-2 / FreeLLMAPI Coding & Tool Engine (`local_coder.py`).
 
@@ -129,7 +129,7 @@ def _exec_bash(cwd: Path, command: str, timeout: int = 90) -> tuple[int, str]:
         return 126, "ERROR: Blocked destructive root/home command."
     env = dict(os.environ)
     local_venv = cwd / ".venv" / "bin"
-    fallback_venv = Path("/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin")
+    fallback_venv = Path("/Users/amanpareek/Desktop/local-agent/.venv/bin")
     venv_prefix = f"{local_venv}:" if local_venv.is_dir() else ""
     env["PATH"] = f"{venv_prefix}{Path.home() / '.local' / 'bin'}:{Path.home() / '.local' / 'node' / 'bin'}:{fallback_venv}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
     try:
@@ -263,18 +263,36 @@ def _openai_chat(
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=headers,
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=300.0) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")[:500]
-        raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
+    is_local_m6 = "127.0.0.1:8090" in url or "localhost:8090" in url
+    if is_local_m6:
+        import specialists as _sp
+        with _sp.m6_gpu_lock():
+            _sp.ensure_qwen4_server()
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=300.0) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="replace")[:500]
+                raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
+    else:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=300.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")[:500]
+            raise RuntimeError(f"HTTP {exc.code} from {url}: {err_body}") from exc
 
     choices = data.get("choices") or []
     if not choices:

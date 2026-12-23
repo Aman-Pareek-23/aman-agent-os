@@ -122,6 +122,7 @@ def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = ""
   .brain-btn:hover {{ color: #fff; border-color: #60a5fa; }}
   .brain-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); }}
   .brain-btn.active.glm5 {{ background: #0ea5e9; border-color: #0ea5e9; }}
+  .brain-btn.active.omniroute {{ background: #ec4899; border-color: #ec4899; }}
   .brain-btn.active.freellmapi {{ background: #9333ea; border-color: #9333ea; }}
   .brain-btn.active.claude {{ background: #d97706; border-color: #d97706; }}
   .brain-btn.active.local {{ background: #16a34a; border-color: #16a34a; }}
@@ -296,18 +297,20 @@ def render_shell(active_nav: str, title: str, body_html: str, extra_js: str = ""
       </div>
       <div class="brain-seg">
         <button id="btnBrainGemini" class="brain-btn" onclick="switchBrain('gemini')">Gemini</button>
-        <button id="btnBrainGlm5" class="brain-btn glm5" onclick="switchBrain('glm5')">GLM-5 AWS</button>
+        <button id="btnBrainOmniroute" class="brain-btn omniroute" onclick="switchBrain('omniroute')">OmniRoute</button>
         <button id="btnBrainFreellmapi" class="brain-btn freellmapi" onclick="switchBrain('freellmapi')">FreeAPI</button>
+        <button id="btnBrainGlm5" class="brain-btn glm5" onclick="switchBrain('glm5')">GLM-5 AWS</button>
         <button id="btnBrainLocal" class="brain-btn local" onclick="switchBrain('local')">Qwen4 M6</button>
-        <button id="btnBrainClaude" class="brain-btn claude" style="grid-column: span 2;" onclick="switchBrain('claude')">Claude Code</button>
+        <button id="btnBrainClaude" class="brain-btn claude" onclick="switchBrain('claude')">Claude</button>
       </div>
       <div class="tier-mini">
         <div><b>SDE-3:</b> <span id="lblTier3">Gemini</span> (Architect)</div>
-        <div><b>SDE-2:</b> Qwen4-35B-A3B M6 ($0)</div>
+        <div><b>SDE-2:</b> Qwen4-35B + Qwen3.8-27B ($0)</div>
         <div><b>SDE-1:</b> Local Scripts (0 tok)</div>
       </div>
     </div>
     <div class="health-row"><span><span class="h-dot" id="dotOllama"></span>Qwen4 / M6</span><span id="lblOllama">…</span></div>
+    <div class="health-row"><span><span class="h-dot" id="dotOmni"></span><a href="http://127.0.0.1:20128" target="_blank" style="color:inherit;">OmniRoute</a></span><span id="lblOmni">…</span></div>
     <div class="health-row"><span><span class="h-dot" id="dotFreeApi"></span><a href="http://127.0.0.1:3001" target="_blank" style="color:inherit;">FreeLLMAPI</a></span><span id="lblFreeApi">…</span></div>
     <div class="health-row"><span><span class="h-dot" id="dotChrome"></span>Chrome MCP</span><span id="lblChrome">…</span></div>
     <div class="health-row"><span><span class="h-dot" id="dotSlack"></span>Slack Bot</span><span id="lblSlack">…</span></div>
@@ -418,20 +421,21 @@ async function loadSidebarHealth() {{
       if (dot) dot.classList.toggle("off", !ok);
       if (lbl) lbl.textContent = ok ? okTxt : offTxt;
     }};
-    setH("dotOllama", "lblOllama", s.ollama_ok, s.qwen4_ok ? "Qwen4 35B" : "M6 GPU", "Off");
+    setH("dotOllama", "lblOllama", s.ollama_ok, s.qwen4_ok ? "Qwen4+3.8" : "M6 GPU", "Off");
+    setH("dotOmni", "lblOmni", s.omniroute_ok, ":20128", "Off");
     setH("dotFreeApi", "lblFreeApi", s.freellmapi_ok, ":3001", "Off");
     setH("dotChrome", "lblChrome", s.playwright_ext_ok, "Live", "Off");
     setH("dotSlack", "lblSlack", s.slack_ok, "Live", "Off");
   }} catch (e) {{}}
 }}
 function _renderBrainUI(prov) {{
-  const map = {{gemini: "Gemini", glm5: "GLM-5 (AWS)", freellmapi: "FreeLLMAPI", claude: "Claude Code", local: "Qwen4 M6"}};
+  const map = {{gemini: "Gemini", omniroute: "OmniRoute", glm5: "GLM-5 (AWS)", freellmapi: "FreeLLMAPI", claude: "Claude Code", local: "Qwen4 M6"}};
   const nice = map[prov] || prov;
   const lbl = document.getElementById("brainActiveLbl");
   const t3 = document.getElementById("lblTier3");
   if (lbl) lbl.textContent = nice;
   if (t3) t3.textContent = nice;
-  ["gemini", "glm5", "freellmapi", "claude", "local"].forEach(k => {{
+  ["gemini", "omniroute", "glm5", "freellmapi", "claude", "local"].forEach(k => {{
     const el = document.getElementById("btnBrain" + k.charAt(0).toUpperCase() + k.slice(1));
     if (el) el.classList.toggle("active", prov === k);
   }});
@@ -454,7 +458,7 @@ async function switchBrain(prov) {{
   const r = await apiPost("/api/brain", {{provider: prov}});
   if (r && r.ok) {{
     _renderBrainUI(r.provider);
-    const labelMap = {{claude: "Claude Code", glm5: "GLM-5 (AWS Bedrock)", freellmapi: "FreeLLMAPI (:3001, $0)", local: "Local M6 Qwen4-35B ($0)", gemini: "Gemini"}};
+    const labelMap = {{claude: "Claude Code", omniroute: "OmniRoute (:20128 OAuth CLI)", glm5: "GLM-5 (AWS Bedrock)", freellmapi: "FreeLLMAPI (:3001, $0)", local: "Local M6 Qwen4-35B ($0)", gemini: "Gemini"}};
     showToast("🧠 Switched SDE-3 Brain → " + (labelMap[r.provider] || r.provider));
   }}
 }}
@@ -706,8 +710,40 @@ def render_video_page(vst: dict[str, Any]) -> str:
       <div class="card"><div class="kpi-label">Edge-TTS Voiceovers</div><div class="kpi-value" style="color:var(--primary);">{vst['audios']}</div></div>
       <div class="card"><div class="kpi-label">CapCut Drafts</div><div class="kpi-value" style="color:var(--amber);">{vst['capcuts']}</div></div>
       <div class="card"><div class="kpi-label">Active Engines</div><div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;">
-        <span class="pill pill-green">HyperFrames</span><span class="pill pill-green">Edge-TTS</span><span class="pill pill-green">FFmpeg</span><span class="pill pill-green">MLX-Whisper</span>
+        <span class="pill pill-green">Qwen3.8 Story</span><span class="pill pill-green">FreeVideo H3</span><span class="pill pill-green">MLX Z-Image</span><span class="pill pill-green">HyperFrames</span><span class="pill pill-green">Edge-TTS</span><span class="pill pill-green">FFmpeg</span><span class="pill pill-green">MLX-Whisper</span>
       </div></div>
+    </div>
+
+    <div class="card col" style="margin-bottom:18px;border-color:rgba(168,85,247,.55);background:linear-gradient(145deg,#1c1638 0%,#152035 100%);">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">🎬 Autonomous Story → Multi-Scene AI Video, Images &amp; Social Drafts</h2>
+        <span class="pill pill-purple">Qwen3.8-27B Twin-Turbo → M6 MLX / FreeVideo H3 → Karaoke MP4 → Social Drafts</span>
+      </div>
+      <div class="muted">Paste any story, fable, tech breakdown, or idea. Stage 1 breaks it into structured visual scenes (`Qwen3.8-27B Twin-Turbo` / `Qwen4`), Stage 2 evicts LLMs from 24 GB RAM &amp; generates per-scene 9:16 visuals, Stage 3 adds neural voiceover + active-word Hormozi captions, and Stage 4 renders `1080x1920` MP4 + stages ready-to-upload drafts in Social Hub!</div>
+      <textarea id="storyText" class="textarea" style="min-height:84px;" placeholder="e.g. 'A lone engineer in Noida loses internet during a storm, boots his 24GB Apple Silicon local AI cluster offline, and wakes up to 3 finished apps and 12 job applications ready to ship...'"></textarea>
+      <div class="row">
+        <select id="storyScenes" class="select" style="width:140px;">
+          <option value="3">3 Scenes (~60s render)</option>
+          <option value="4" selected>4 Scenes (~85s render)</option>
+          <option value="5">5 Scenes</option>
+          <option value="6">6 Scenes</option>
+        </select>
+        <select id="storyEngine" class="select" style="width:235px;">
+          <option value="mlx-cinema">⚡ Apple MLX Cinema (Z-Image 4-bit + Motion)</option>
+          <option value="freevideo-h3">🎥 FreeVideo MiniMax H3 (:8188 Motion Video)</option>
+        </select>
+        <select id="storyStyle" class="select" style="flex:1;min-width:210px;">
+          <option value="cinematic dark moody neo-noir digital illustration, dramatic rim lighting, rich contrast">Neo-Noir Cinematic Illustration</option>
+          <option value="photorealistic 35mm cinema still, anamorphic bokeh, volumetric golden hour lighting, ultra detailed">Photorealistic 35mm Cinema</option>
+          <option value="studio ghibli & makoto shinkai inspired anime film frame, lush atmospheric lighting, vibrant skies">Anime Film Aesthetic</option>
+          <option value="dark futuristic cyberpunk sci-fi concept art, glowing emerald & cyan neon reflections, unreal engine 5">Cyberpunk Sci-Fi Concept</option>
+        </select>
+        <select id="storyVoice" class="select" style="width:190px;">{voice_opts}</select>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <label class="row" style="font-size:12.5px;color:#cbd5e1;"><input type="checkbox" id="storySocial" checked> Auto-stage ready-to-upload drafts in Social Publisher (Instagram Reels + YouTube Shorts)</label>
+        <button class="btn btn-purple" onclick="genStoryReel()">🚀 Break Story &amp; Render Multi-Scene Reel ($0 Local M6)</button>
+      </div>
     </div>
 
     <div class="prompt-box">
@@ -773,6 +809,19 @@ def render_video_page(vst: dict[str, Any]) -> str:
     """
 
     js = """
+    async function genStoryReel() {
+      const story = document.getElementById("storyText").value.trim();
+      if (!story) { showToast("Enter a story, fable, or idea first", true); return; }
+      const r = await apiPost("/api/agent/video/story", {
+        story,
+        scenes: parseInt(document.getElementById("storyScenes").value || "4", 10),
+        engine: document.getElementById("storyEngine").value,
+        style: document.getElementById("storyStyle").value,
+        voice: document.getElementById("storyVoice").value,
+        auto_social: document.getElementById("storySocial").checked
+      });
+      if (r) { showToast("🎬 Story Director breaking scenes & rendering 9:16 Reel..."); toggleConsole(true); pollGlobalTask(); }
+    }
     async function genShort() {
       const topic = document.getElementById("shortTopic").value.trim();
       if (!topic) { showToast("Enter a topic first", true); return; }
@@ -1386,9 +1435,10 @@ def render_chat_page(initial_agent: str = "jobs", initial_session: str = "") -> 
             <button class="btn btn-ghost btn-sm" onclick="newChatSession()">＋ New</button>
             <select id="chatProviderSel" class="select" style="width:auto;padding:5px 9px;font-size:12px;" onchange="switchBrain(this.value)">
               <option value="local">🟢 Qwen4-35B M6 ($0 · Fast)</option>
+              <option value="omniroute">🌐 OmniRoute (:20128 OAuth CLI)</option>
+              <option value="freellmapi">🟣 FreeLLMAPI (:3001)</option>
               <option value="gemini">🔵 Gemini SDE-3</option>
               <option value="glm5">💠 GLM-5 (AWS Bedrock)</option>
-              <option value="freellmapi">🟣 FreeLLMAPI (:3001)</option>
               <option value="claude">🟠 Claude Code</option>
             </select>
           </div>

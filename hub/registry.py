@@ -82,8 +82,17 @@ def get_system_health() -> dict[str, Any]:
     except Exception:
         pass
 
+    omniroute_ok = False
+    try:
+        with socket.create_connection(("127.0.0.1", 20128), timeout=0.5):
+            omniroute_ok = True
+    except Exception:
+        pass
+
     import specialists as _sp
     qwen4_ok = _sp.is_qwen4_installed()
+    qwen38_ok = _sp.is_qwen38_installed()
+    freevideo_ok = _sp.is_freevideo_installed()
     gemini_ok = (Path.home() / ".local-agent" / "gemini_api_key").is_file()
     slack_ok = (Path.home() / ".local-agent" / "slack_config.json").is_file()
     telegram_ok = (Path.home() / ".local-agent" / "telegram_bridge.json").is_file()
@@ -91,7 +100,10 @@ def get_system_health() -> dict[str, Any]:
     return {
         "ollama_ok": ollama_ok or qwen4_ok,
         "qwen4_ok": qwen4_ok,
+        "qwen38_ok": qwen38_ok,
+        "freevideo_ok": freevideo_ok,
         "freellmapi_ok": freellmapi_ok,
+        "omniroute_ok": omniroute_ok,
         "ollama_models": ollama_models,
         "playwright_ext_ok": pw_ext_ok,
         "sde3_sdk_ok": gemini_ok,

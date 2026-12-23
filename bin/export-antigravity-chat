@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Export an Antigravity conversation transcript.jsonl into a clean, redacted Markdown (.md) file.
 Usage:

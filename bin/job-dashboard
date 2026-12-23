@@ -3,7 +3,7 @@
 set -euo pipefail
 PORT="${1:-8787}"
 if ! lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  nohup /Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python \
+  nohup /Users/amanpareek/Desktop/local-agent/.venv/bin/python \
     /Users/amanpareek/Desktop/job-apply-agent/dashboard.py --serve --port "$PORT" \
     >/tmp/job-dashboard.log 2>&1 &
   sleep 1

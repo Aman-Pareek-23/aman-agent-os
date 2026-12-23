@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 End-to-End Playwright Verification Suite for AmanAgent OS (:8787).
 Tests all 5 dashboards (Hub, Jobs, Video, App Dev, Social) for 0 console/HTTP errors

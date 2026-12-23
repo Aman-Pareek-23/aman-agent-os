@@ -198,7 +198,7 @@ def cmd_fill(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     # Use job-apply-agent's Playwright venv Python to connect to live Chrome CDP :9222
-    venv_py = Path("/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python")
+    venv_py = Path("/Users/amanpareek/Desktop/local-agent/.venv/bin/python")
     helper = """
 import json, os, re, socket, subprocess, sys
 from pathlib import Path

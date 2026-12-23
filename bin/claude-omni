@@ -1,0 +1,21 @@
+#!/bin/zsh
+# Launch interactive Claude Code routed through native local OmniRoute (:20128, OAuth CLI + Free Tiers!)
+# Supports Amazon Kiro (Claude via AWS Builder ID), Gemini CLI, Antigravity, Copilot, Qwen, Qoder, NVIDIA NIM & 400+ models.
+# Strictly avoid sending private bank SMS / Gmail / .env folders — use `sde2-worker` for private financial repos!
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.local/node/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+KEY_FILE="$HOME/.local-agent/omniroute_api_key"
+
+if [[ ! -f "$KEY_FILE" ]]; then
+  echo "ERROR: OmniRoute API key not found at $KEY_FILE" >&2
+  exit 1
+fi
+
+export ANTHROPIC_BASE_URL="http://127.0.0.1:20128"
+export ANTHROPIC_AUTH_TOKEN="$(tr -d '\r\n ' < "$KEY_FILE")"
+export CLAUDE_CODE_AUTO_MODE_SERVER="0"
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+
+echo "🌐 Launching Claude Code via OmniRoute (http://127.0.0.1:20128 | Connect OAuth CLI providers at http://127.0.0.1:20128)"
+exec claude "$@"

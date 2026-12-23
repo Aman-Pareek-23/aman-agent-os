@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Autonomous 6-7 Hour Multi-Task Local Build Factory (SDE-3 -> SDE-2 -> SDE-1).
 

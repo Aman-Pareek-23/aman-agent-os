@@ -52,7 +52,7 @@ cat > "$PLIST" <<EOF
   <key>Label</key><string>com.amanpareek.aman-agent-telegram</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python</string>
+    <string>/Users/amanpareek/Desktop/local-agent/.venv/bin/python</string>
     <string>${BRIDGE_PY}</string>
   </array>
   <key>RunAtLoad</key><true/>

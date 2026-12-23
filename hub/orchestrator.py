@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Strictly Isolated Per-Agent Orchestrator with Pluggable AI Brain Providers.
 
@@ -41,6 +41,8 @@ import specialists  # noqa: E402
 GEMINI_KEY_FILE = Path.home() / ".local-agent" / "gemini_api_key"
 FREELLMAPI_KEY_FILE = Path.home() / ".local-agent" / "freellmapi_unified_key"
 FREELLMAPI_V1_URL = "http://127.0.0.1:3001/v1"
+OMNIROUTE_KEY_FILE = Path.home() / ".local-agent" / "omniroute_api_key"
+OMNIROUTE_V1_URL = "http://127.0.0.1:20128/v1"
 BRAIN_CFG_FILE = Path.home() / ".local-agent" / "brain_config.json"
 SDE2_WORKER = Path.home() / ".local" / "bin" / "sde2-worker"
 LOCAL_CODER = HUB_DIR / "local_coder.py"
@@ -50,7 +52,7 @@ COOLDOWN_FILE = Path("/tmp/aman_model_cooldown.json")
 
 BEDROCK_KEY_FILE = Path.home() / ".local-agent" / "bedrock_api_key"
 BEDROCK_MANTLE_V1_URL = "https://bedrock-mantle.us-east-1.api.aws/v1"
-SUPPORTED_PROVIDERS = ("gemini", "glm5", "freellmapi", "claude", "local", "opencode", "codex")
+SUPPORTED_PROVIDERS = ("gemini", "glm5", "omniroute", "freellmapi", "claude", "local", "opencode", "codex")
 
 
 def _ensure_bedrock_key_file() -> Path | None:
@@ -72,6 +74,14 @@ def _freellmapi_reachable() -> bool:
     try:
         with socket.create_connection(("127.0.0.1", 3001), timeout=0.6):
             return FREELLMAPI_KEY_FILE.is_file()
+    except Exception:
+        return False
+
+
+def _omniroute_reachable() -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", 20128), timeout=0.6):
+            return OMNIROUTE_KEY_FILE.is_file()
     except Exception:
         return False
 
@@ -109,6 +119,7 @@ def save_brain_config(provider: str, model: str = "") -> dict[str, Any]:
         "m6": "local",
         "free": "freellmapi",
         "freeapi": "freellmapi",
+        "omni": "omniroute",
         "glm": "glm5",
         "glm-5": "glm5",
         "bedrock": "glm5",
@@ -127,6 +138,7 @@ def get_provider_status() -> dict[str, Any]:
     cfg = load_brain_config()
     codex_bin = shutil.which("codex") or ""
     free_ok = _freellmapi_reachable()
+    omni_ok = _omniroute_reachable()
     bkey_f = _ensure_bedrock_key_file()
     local_m = specialists.resolve_specialist_model("coding") or "qwen4-35b-a3b:q2_k_xl"
     return {
@@ -142,6 +154,11 @@ def get_provider_status() -> dict[str, Any]:
                 "installed": bkey_f is not None,
                 "ready": bkey_f is not None,
                 "note": "AWS Bedrock Mantle zai.glm-5 (us-east-1 /v1 -> auto-failover to M6 Qwen4)",
+            },
+            "omniroute": {
+                "installed": OMNIROUTE_KEY_FILE.is_file(),
+                "ready": omni_ok,
+                "note": "OmniRoute Gateway (:20128, OAuth CLI subscriptions: Amazon Kiro, Gemini CLI, Antigravity, Copilot, Qwen -> M6 fallback)",
             },
             "freellmapi": {
                 "installed": FREELLMAPI_KEY_FILE.is_file(),
@@ -274,6 +291,37 @@ def run_via_freellmapi(agent_id: str, prompt: str, cwd: Path, skill_text: str, m
     rc = _stream_cmd(cmd, cwd=cwd)
     if rc != 0:
         print("\n[SDE-3] FreeLLMAPI exhausted/failed -> failing over seamlessly to local M6 SDE-2 ($0)...", flush=True)
+        return run_isolated_sde2(agent_id, prompt, cwd, skill_text, fast=False)
+    return 0
+
+
+def run_via_omniroute(agent_id: str, prompt: str, cwd: Path, skill_text: str, model: str = "") -> int:
+    print(f"[Isolated SDE-3 | provider=omniroute (:20128) | agent={agent_id} | skill={len(skill_text)} chars]", flush=True)
+    if _is_sensitive_private_task(prompt, cwd):
+        print(
+            "[Privacy Guard] Private financial/credential task detected -> keeping 100% local on M6 GPU ($0, 0 external logging)!",
+            flush=True,
+        )
+        return run_isolated_sde2(agent_id, prompt, cwd, skill_text, fast=False)
+
+    if not _omniroute_reachable():
+        print("[SDE-3] OmniRoute (:20128) unreachable -> falling back to FreeLLMAPI / local M6 SDE-2 ($0)...", flush=True)
+        return run_via_freellmapi(agent_id, prompt, cwd, skill_text, model=model)
+
+    target_model = model.strip() or "auto/best-coding"
+    cmd = [
+        sys.executable,
+        str(LOCAL_CODER),
+        "--base-url", OMNIROUTE_V1_URL,
+        "--api-key-file", str(OMNIROUTE_KEY_FILE),
+        "--model", target_model,
+        "--cwd", str(cwd),
+        "--extra-system", skill_text,
+        "--prompt", prompt,
+    ]
+    rc = _stream_cmd(cmd, cwd=cwd)
+    if rc != 0:
+        print("\n[SDE-3] OmniRoute providers busy/exhausted -> failing over seamlessly to local M6 SDE-2 ($0)...", flush=True)
         return run_isolated_sde2(agent_id, prompt, cwd, skill_text, fast=False)
     return 0
 
@@ -459,6 +507,8 @@ def main() -> None:
 
     if provider in ("glm5", "glm", "glm-5", "bedrock"):
         rc = run_via_glm5(args.agent, args.prompt, cwd, skill_text, model=model)
+    elif provider in ("omniroute", "omni"):
+        rc = run_via_omniroute(args.agent, args.prompt, cwd, skill_text, model=model)
     elif provider in ("freellmapi", "free", "freeapi"):
         rc = run_via_freellmapi(args.agent, args.prompt, cwd, skill_text, model=model)
     elif provider == "claude":

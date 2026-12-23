@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Switch AmanAgent OS's active SDE-3 AI Brain Provider in 1 command (zero restart needed!).
 Usage:

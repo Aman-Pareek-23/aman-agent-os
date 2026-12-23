@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Self-Healing Master Watchdog & GitHub Remote-Restart Executor (`watchdog.py`).
 
@@ -34,6 +34,7 @@ PORT_SERVICES: list[tuple[int, str]] = [
     (8890, "com.amanpareek.splitpulse-pro"),
     (8891, "com.amanpareek.splitpulse-pro"),
     (3001, "com.amanpareek.freellmapi"),
+    (20128, "com.amanpareek.omniroute"),
     (8931, "com.amanpareek.playwright-mcp"),
 ]
 
@@ -94,6 +95,7 @@ def restart_all_services(include_dashboard: bool = True, include_tunnel: bool = 
     labels = [
         "com.amanpareek.playwright-mcp",
         "com.amanpareek.freellmapi",
+        "com.amanpareek.omniroute",
         "com.amanpareek.splitpulse-pro",
         "com.amanpareek.slack-bridge",
     ]

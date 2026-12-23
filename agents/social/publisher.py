@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Social Publisher Agent Engine (Isolated Agent: social).
 Draft-first safe publishing for YouTube Shorts, Instagram Reels, LinkedIn, and optional Postiz API.

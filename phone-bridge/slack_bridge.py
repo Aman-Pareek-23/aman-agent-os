@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 AmanAgent OS — Slack Socket Mode Phone Bridge.
 Lets Aman control all 4 isolated agents (Jobs, Video, App Dev, Social) from Slack on iPhone/Mac
@@ -25,7 +25,7 @@ from slack_bolt.adapter.socket_mode import SocketModeHandler
 CFG_PATH = Path.home() / ".local-agent" / "slack_config.json"
 LOCAL_AGENT = Path("/Users/amanpareek/Desktop/local-agent")
 JOB_AGENT = Path("/Users/amanpareek/Desktop/job-apply-agent")
-VENV_PY = JOB_AGENT / "smart-job-apply-mcp" / ".venv" / "bin" / "python"
+VENV_PY = LOCAL_AGENT / ".venv" / "bin" / "python"
 JOB_ENGINE = JOB_AGENT / "job_engine.py"
 JOBS_DB = JOB_AGENT / "data" / "jobs.db"
 REPORT_MD = JOB_AGENT / "data" / "applications_report.md"
@@ -33,6 +33,7 @@ PROOFS_DIR = JOB_AGENT / "data" / "proofs"
 VIDEO_DIR = LOCAL_AGENT / "agents" / "video" / "workspace"
 ORCHESTRATOR = LOCAL_AGENT / "hub" / "orchestrator.py"
 VIDEO_PIPELINE = LOCAL_AGENT / "agents" / "video" / "pipeline.py"
+STORY_STUDIO = LOCAL_AGENT / "agents" / "video" / "story_studio.py"
 SOCIAL_PUBLISHER = LOCAL_AGENT / "agents" / "social" / "publisher.py"
 HUB_URL = "http://127.0.0.1:8787"
 
@@ -452,6 +453,7 @@ HELP_TEXT = """*⚡ AmanAgent OS — Slack Remote Commands*
 • `apply 352` — Auto-apply to a specific job ID + proof SS
 • `batch 5` — Auto-apply to 5 fresh zero-login India jobs + proof SS
 • `discover stripe` or `discover 24h` — Scan fresh India SDE-2 jobs
+• `story <idea or story>` — Break story into multi-scene AI artwork + voiceover + karaoke captions MP4 + auto-stage Instagram/YouTube drafts!
 • `video short <topic>` — Render 9:16 HyperFrames + Edge-TTS MP4 (`$0`)
 • `video tts <text>` — Generate Indian neural voiceover MP3
 • `dev test` / `dev <task>` — Run tests or build via local M6 `sde2-worker` (`$0`)
@@ -497,7 +499,7 @@ def build_app(cfg: dict[str, Any]) -> App:
                 for pname, pinfo in st["providers"].items():
                     badge = "✅" if pinfo["ready"] else "⚪"
                     lines.append(f"• {badge} `{pname}` — {pinfo['note']}")
-                lines.append("\nSwitch anytime with `brain local` (`Qwen4-35B-A3B`), `brain glm5` (`AWS Bedrock`), `brain freellmapi`, `brain gemini`, or `brain claude` (takes effect immediately!).")
+                lines.append("\nSwitch anytime with `brain local` (`Qwen4-35B-A3B`), `brain omniroute` (`:20128` OAuth CLI), `brain freellmapi` (`:3001`), `brain glm5`, `brain gemini`, or `brain claude` (takes effect immediately!).")
                 client.chat_postMessage(channel=channel, thread_ts=thread_ts, text="\n".join(lines))
             else:
                 target = parts[-1].lower() if parts[0].lower() == "switch" else parts[1].lower()
@@ -506,7 +508,9 @@ def build_app(cfg: dict[str, Any]) -> App:
                     cfg_b = _orch.save_brain_config(target, model_arg)
                     extra = ""
                     if cfg_b["provider"] == "claude":
-                        extra = "\n_(Note: run `claude login` once for Claude Pro/Max, or run `claude-free` in Terminal to use Claude Code via FreeLLMAPI!)_"
+                        extra = "\n_(Note: run `claude login` once for Claude Pro/Max, or `claude-omni` / `claude-free` in Terminal!)_"
+                    elif cfg_b["provider"] == "omniroute":
+                        extra = "\n_(Connect OAuth CLI providers like Amazon Kiro, Gemini CLI, Antigravity, Copilot & Qwen at `http://127.0.0.1:20128`; private financial tasks stay 100% local on M6!)_"
                     elif cfg_b["provider"] == "freellmapi":
                         extra = "\n_(Manage & stack extra free API keys anytime at `http://127.0.0.1:3001`; sensitive financial/SMS/Gmail tasks stay 100% local on M6 Qwen4!)_"
                     elif cfg_b["provider"] == "glm5":
@@ -966,6 +970,47 @@ def build_app(cfg: dict[str, Any]) -> App:
             elif arg:
                 cmd.extend(["--company", arg])
             run_background_cmd(client, channel, thread_ts, f"Discover ({arg or 'India'})", cmd, JOB_AGENT)
+            return
+
+        if low.startswith("story "):
+            story_txt = clean[6:].strip()
+            def _do_story() -> None:
+                client.chat_postMessage(
+                    channel=channel,
+                    thread_ts=thread_ts,
+                    text=(
+                        f"🎬 *Story-to-Social-Reel Studio Started!*\n"
+                        f"1️⃣ Breaking story into scenes (`Qwen3.8-27B Twin-Turbo`)\n"
+                        f"2️⃣ Generating 9:16 M6 MLX artwork + neural voiceover + karaoke captions\n"
+                        f"3️⃣ Rendering `1080x1920` MP4 & staging Instagram/YouTube drafts..."
+                    ),
+                )
+                try:
+                    proc = subprocess.run(
+                        [str(VENV_PY), str(STORY_STUDIO), "--story", story_txt, "--scenes", "3"],
+                        cwd=str(STORY_STUDIO.parent),
+                        capture_output=True,
+                        text=True,
+                        timeout=600,
+                    )
+                    out_s = proc.stdout or ""
+                    m_json = re.search(r"\{\s*\"ok\":\s*true[\s\S]*\}\s*$", out_s)
+                    if proc.returncode == 0 and m_json:
+                        res_st = json.loads(m_json.group(0))
+                        vpath = Path(res_st["video_path"])
+                        summary = (
+                            f"✅ *Story Reel Ready in `{res_st['render_time_sec']}s`!* (`{res_st['duration_sec']}s` · `{res_st['scenes_count']}` scenes via `{res_st.get('director_model', 'local')}`)\n"
+                            f"• *Title:* {res_st['title']}\n"
+                            f"• *Caption:* {res_st['caption']}\n"
+                            f"• *Hashtags:* `{res_st['hashtags']}`\n"
+                            f"• *Social Drafts Staged:* Instagram & YouTube (`{res_st['social_draft_ids']}`)"
+                        )
+                        upload_file(client, channel, vpath, title=res_st["title"], comment=summary, thread_ts=thread_ts)
+                    else:
+                        client.chat_postMessage(channel=channel, thread_ts=thread_ts, text=f"⚠️ Story render exited `{proc.returncode}`:\n```{out_s[-1200:]}```")
+                except Exception as exc:
+                    client.chat_postMessage(channel=channel, thread_ts=thread_ts, text=f"⚠️ Story studio error: `{exc}`")
+            threading.Thread(target=_do_story, daemon=True).start()
             return
 
         if low.startswith("video short "):
