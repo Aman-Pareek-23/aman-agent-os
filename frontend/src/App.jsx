@@ -40,7 +40,7 @@ export default function App() {
         // Set cookie and redirect
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/aman-agent-os/dashboard';
+        window.location.href = '/aman-agent-os/dashboard.html';
       } else {
         setError(data.detail || 'Login failed');
       }
@@ -64,7 +64,7 @@ export default function App() {
       if (data.success) {
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/aman-agent-os/dashboard';
+        window.location.href = '/aman-agent-os/dashboard.html';
       } else {
         setError(data.detail || 'Registration failed');
       }
