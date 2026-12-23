@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from './api';
-import { Link } from 'react-router-dom';
+import Dashboard from './components/Dashboard.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -28,24 +28,25 @@ export default function App() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
+    setError('');
+    
     try {
       const res = await apiFetch('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password })
       });
+      
       const data = await res.json();
       if (data.success) {
-        // Set cookie and redirect
+        // Set cookie and show dashboard
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/aman-agent-os/dashboard.html';
       } else {
         setError(data.detail || 'Login failed');
       }
     } catch (err) {
-      setError('Connection error - backend may not be running');
+      setError('Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -53,99 +54,94 @@ export default function App() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
+    setError('');
+    
     try {
       const res = await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ email, password, full_name: email.split('@')[0] }),
+        body: JSON.stringify({ email, password })
       });
+      
       const data = await res.json();
       if (data.success) {
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/aman-agent-os/dashboard.html';
       } else {
         setError(data.detail || 'Registration failed');
       }
     } catch (err) {
-      setError('Connection error - backend may not be running');
+      setError('Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  if (user) {
+    return <Dashboard user={user} onLogout={() => setUser(null)} />;
+  }
+
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8">
-      <div className="max-w-md mx-auto bg-white/5 rounded-xl backdrop-blur-md p-6">
-        {user ? (
-          <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold mb-2">Welcome, {user.email || user.name}</h1>
-            <p className="text-sm text-gray-300">AmanAgent OS</p>
-            <button 
-              onClick={() => {
-                document.cookie = 'session_token=; path=/; max-age=0; SameSite=None; Secure';
-                setUser(null);
-                window.location.href = '/aman-agent-os/';
-            }}
-            className="mt-4 text-red-400 hover:underline">
-              Logout
+    <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold">Agent OS</h1>
+          <p className="text-gray-400 mt-2">Your personal AI assistant</p>
+        </div>
+
+        <div className="bg-gray-900 rounded-xl p-6 border border-gray-800">
+          <h2 className="text-xl font-semibold mb-4">
+            {isRegister ? 'Create Account' : 'Welcome Back'}
+          </h2>
+
+          {error && (
+            <div className="bg-red-900/50 border border-red-700 text-red-200 px-4 py-3 rounded-lg mb-4">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 text-white font-medium py-2 rounded-lg transition-colors"
+            >
+              {loading ? 'Please wait...' : (isRegister ? 'Create Account' : 'Login')}
             </button>
-          </div>
-        ) : (
-          <div>
-            <h1 className="text-2xl font-bold text-center mb-6 text-white">AmanAgent OS</h1>
-            
-            {error && (
-              <div className="bg-red-500/20 border border-red-500 rounded-md p-4 mb-4 text-red-300 text-center mb-6">
-                {error}
-              </div>
-            )}
+          </form>
 
-            <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2 email-label">Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="w-full bg-gray-800 border border-gray-600 rounded-md p-3 text-white focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="w-full bg-gray-800 border border-gray-600 rounded-md p-3 text-white focus:outline-none focus:border-primary"
-                />
-              </div>
-
-              <div>
-                <button
-                  type="submit"
-                  className={`w-full px-4 py-2 rounded-md font-medium transition-colors ${loading ? 'opacity-50 cursor-not-allowed' : 'bg-primary text-white hover:bg-purple-600'}`}
-                  disabled={loading}
-                >
-                  {loading ? 'Loading...' : (isRegister ? 'Register' : 'Login')}
-                </button>
-              </div>
-
-              <div className="text-center text-sm mt-4">
-                <span className="cursor-pointer text-primary hover:underline" onClick={() => setIsRegister(false)}>
-                  Already have an account?
-                </span>
-                <span className="cursor-pointer text-primary hover:underline ml-2" onClick={() => setIsRegister(true)}>
-                  Register
-                </span>
-              </div>
-            </form>
-          </div>
-        )}
+          <p className="text-center text-gray-400 mt-4">
+            {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <button
+              onClick={() => setIsRegister(!isRegister)}
+              className="text-blue-400 hover:text-blue-300"
+            >
+              {isRegister ? 'Login' : 'Register'}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );
