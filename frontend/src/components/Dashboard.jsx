@@ -178,13 +178,13 @@ export default function Dashboard({ user, onLogout }) {
                 ['Pending', jobs.filter((j) => j.status === 'pending').length],
                 ['Rejected', jobs.filter((j) => j.status === 'rejected').length],
               ].map(([label, value]) => (
-                <div key={label} className={`${card} flex flex-col items-center">
+                <div key={label} className={`${card} flex flex-col items-center`}>
                   <p className="text-xs uppercase tracking-wide text-gray-400 mb-1">{label}</p>
                   <p className="text-2xl font-semibold">{value}</p>
                 </div>
               ))}
             </div>
-            <div className="${card}">
+            <div className={card}>
               <p className="text-sm text-gray-400 mb-2">Quick actions</p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <button onClick={() => setTab('discover')} className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-center text-sm">
@@ -209,7 +209,7 @@ export default function Dashboard({ user, onLogout }) {
               <button onClick={loadJobs} className="text-sm text-blue-400 hover:underline">Refresh</button>
             </div>
             {jobs.length === 0 ? (
-              <div className={`${card} text-center py-8 text-gray-500`}>No jobs yet. Try <span className="text-blue-600">Discover</span>.</div>
+              <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-4 text-center py-8 text-gray-500">No jobs yet. Try <span className="text-blue-600">Discover</span>.</div>
             ) : (
               <div className="divide-y divide-gray-200">
                 {jobs.map((j) => (
