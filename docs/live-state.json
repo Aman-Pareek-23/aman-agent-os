@@ -3,7 +3,7 @@
   "tunnel_url": "https://realtors-tasks-peer-coaching.trycloudflare.com",
   "chat_url": "https://realtors-tasks-peer-coaching.trycloudflare.com/chat",
   "splitpulse_url": "https://theory-lighting-ext-relying.trycloudflare.com",
-  "updated_at": "2026-12-23 08:57:10 IST",
+  "updated_at": "2026-12-23 09:02:16 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
@@ -88,6 +88,11 @@
     {
       "agent": "Social",
       "title": "[youtube/opened_studio] At 2 AM during a citywide internet blackout in Noida, an eng",
+      "time": "2026-12-23 08:58"
+    },
+    {
+      "agent": "Social",
+      "title": "[youtube/opened_studio] At 2 AM during a citywide internet blackout in Noida, an eng",
       "time": "2026-12-23 08:55"
     },
     {
@@ -124,11 +129,6 @@
       "agent": "Jobs",
       "title": "Applied: Microsoft \u2014 Software Engineer 2",
       "time": "2026-12-22 15:19"
-    },
-    {
-      "agent": "Jobs",
-      "title": "Applied: Microsoft \u2014 Senior Software Engineer",
-      "time": "2026-12-22 15:07"
     },
     {
       "agent": "Jobs",
