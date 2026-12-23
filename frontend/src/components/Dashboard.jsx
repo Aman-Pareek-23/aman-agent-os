@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../api';
-import { useNavigate } from 'react-router-dom';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -12,9 +11,7 @@ const TABS = [
   { id: 'social', label: 'Social' },
 ];
 
-export default function Dashboard() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+export default function Dashboard({ user, onLogout }) {
   const [tab, setTab] = useState('overview');
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -32,17 +29,7 @@ export default function Dashboard() {
   const [resume, setResume] = useState('');
 
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await apiFetch('/api/auth/me');
-        if (!res.ok) return navigate('/');
-        const data = await res.json();
-        setUser(data.user);
-        loadJobs();
-      } catch {
-        navigate('/');
-      }
-    })();
+    loadJobs();
   }, []);
 
   const loadJobs = async () => {
@@ -96,30 +83,30 @@ export default function Dashboard() {
     navigate('/');
   };
 
-  const card = 'bg-gray-800/40 border border-gray-700/60 rounded-xl';
+  const card = 'bg-white border border-gray-100 rounded-2xl shadow-sm';
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
-      <header className="border-b border-gray-800">
-        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-          <span className="font-semibold tracking-tight">AmanAgent OS</span>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="text-gray-400 hidden sm:inline">{user?.email}</span>
-            <button onClick={logout} className="text-gray-400 hover:text-white">Logout</button>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+          <span className="font-bold text-lg tracking-tight">AmanAgent OS</span>
+          <div className="flex items-center gap-6 text-sm font-medium">
+            <span className="text-gray-500">{user?.email}</span>
+            <button onClick={onLogout} className="text-gray-900 hover:text-blue-600">Logout</button>
           </div>
         </div>
       </header>
 
-      <nav className="border-b border-gray-800">
-        <div className="max-w-5xl mx-auto px-5 flex gap-1 overflow-x-auto">
+      <nav className="bg-white border-b border-gray-100">
+        <div className="max-w-5xl mx-auto px-6 flex gap-8">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-3 py-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
+              className={`py-4 text-sm font-medium border-b-2 transition-colors ${
                 tab === t.id
-                  ? 'border-blue-500 text-white'
-                  : 'border-transparent text-gray-400 hover:text-gray-200'
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-900'
               }`}
             >
               {t.label}
@@ -128,7 +115,7 @@ export default function Dashboard() {
         </div>
       </nav>
 
-      <main className="max-w-5xl mx-auto px-5 py-8">
+      <main className="max-w-5xl mx-auto px-6 py-10">
         {notice && (
           <div className="mb-6 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3">
             {notice}
