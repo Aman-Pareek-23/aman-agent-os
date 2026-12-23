@@ -3,7 +3,7 @@
   "tunnel_url": "https://realtors-tasks-peer-coaching.trycloudflare.com",
   "chat_url": "https://realtors-tasks-peer-coaching.trycloudflare.com/chat",
   "splitpulse_url": "https://theory-lighting-ext-relying.trycloudflare.com",
-  "updated_at": "2026-12-23 13:48:48 IST",
+  "updated_at": "2026-12-23 13:53:55 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
