@@ -27,6 +27,9 @@ export default function Dashboard({ user, onLogout }) {
   const [company, setCompany] = useState('');
   const [location, setLocation] = useState('');
 
+  // resume state
+  const [resume, setResume] = useState('');
+
   // chat ref for auto-scroll
   const chatRef = useRef(null);
 
@@ -390,7 +393,7 @@ export default function Dashboard({ user, onLogout }) {
               value={resume}
               onChange={(e) => setResume(e.target.value)}
               placeholder="Your resume content or summary..."
-              className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 h-32 p-3 color:white;"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 h-32 p-3"
             ></textarea>
           </div>
         )}
