@@ -3,7 +3,7 @@
   "tunnel_url": "https://realtors-tasks-peer-coaching.trycloudflare.com",
   "chat_url": "https://realtors-tasks-peer-coaching.trycloudflare.com/chat",
   "splitpulse_url": "https://theory-lighting-ext-relying.trycloudflare.com",
-  "updated_at": "2026-12-23 08:46:58 IST",
+  "updated_at": "2026-12-23 08:52:05 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
@@ -19,7 +19,7 @@
       "name": "Video & Reels Studio",
       "icon": "\ud83c\udfac",
       "route": "/agent/video",
-      "primary": "4 Videos",
+      "primary": "5 Videos",
       "secondary": "0 voiceovers \u00b7 0 CapCut \u00b7 HyperFrames"
     },
     {
@@ -35,7 +35,7 @@
       "name": "Social Publisher",
       "icon": "\ud83d\udce3",
       "route": "/agent/social",
-      "primary": "0 Drafts",
+      "primary": "2 Drafts",
       "secondary": "0 published \u00b7 Instagram \u00b7 YouTube \u00b7 LinkedIn"
     },
     {
@@ -43,7 +43,7 @@
       "name": "Imaging & Vision Studio",
       "icon": "\ud83c\udfa8",
       "route": "/agent/imaging",
-      "primary": "0 Images",
+      "primary": "3 Images",
       "secondary": "0 vision audits \u00b7 Z-Image \u00b7 FLUX.2 Klein \u00b7 Qwen3-VL"
     }
   ],
@@ -87,6 +87,36 @@
   "feed": [
     {
       "agent": "Video",
+      "title": "Rendered (story-mlx-cinema): At 2 AM during a citywide internet blackout in Noida, an eng",
+      "time": "2026-12-23 08:48"
+    },
+    {
+      "agent": "Social",
+      "title": "[youtube/draft] At 2 AM during a citywide internet blackout in Noida, an eng",
+      "time": "2026-12-23 08:48"
+    },
+    {
+      "agent": "Social",
+      "title": "[instagram/draft] At 2 AM during a citywide internet blackout in Noida, an eng",
+      "time": "2026-12-23 08:48"
+    },
+    {
+      "agent": "Imaging",
+      "title": "[generate/z-image] cinematic dark moody neo-noir digital illustration, ",
+      "time": "2026-12-23 08:48"
+    },
+    {
+      "agent": "Imaging",
+      "title": "[generate/z-image] cinematic dark moody neo-noir digital illustration, ",
+      "time": "2026-12-23 08:48"
+    },
+    {
+      "agent": "Imaging",
+      "title": "[generate/z-image] cinematic dark moody neo-noir digital illustration, ",
+      "time": "2026-12-23 08:47"
+    },
+    {
+      "agent": "Video",
       "title": "Rendered (hyperframes+edge-tts): Daily Mindset Shift",
       "time": "2026-12-20 23:38"
     },
@@ -99,11 +129,6 @@
       "agent": "Video",
       "title": "Rendered (hyperframes+edge-tts): The Secret of Focus",
       "time": "2026-12-20 23:37"
-    },
-    {
-      "agent": "Video",
-      "title": "Rendered (hyperframes+edge-tts): Local AI Agents on Apple Silicon",
-      "time": "2026-12-13 19:13"
     }
   ]
 }
