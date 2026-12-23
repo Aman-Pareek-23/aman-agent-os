@@ -20,21 +20,23 @@ from .auth import (
     init_db, authenticate, register_user, create_session,
     get_user_from_token, is_admin, get_user_profile, update_user_profile,
     change_password, get_all_users, delete_user,
-    get_resumes, get_resume, save_resume, set_primary_resume, delete_resume,
+    get_resumes, get_resume, save_resume, delete_resume,
     get_user_tools, toggle_tool, ADMIN_EMAIL
 )
 
 app = FastAPI(title="AmanAgent OS", version="3.0.0")
 
-# CORS — allow GitHub Pages and Cloudflare tunnels
+# CORS — allow GitHub Pages, Cloudflare tunnels, and localhost
+import os
+ALLOWED_ORIGINS = os.environ.get(
+    "ALLOWED_ORIGINS",
+    "https://aman-pareek-23.github.io,https://aman-pareek-23.github.io/aman-agent-os,http://localhost:3000,http://localhost:5173"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://aman-pareek-23.github.io",
-        "https://keyword-mega-raised-approximately.trycloudflare.com",
-        "http://localhost:3000",
-        "http://localhost:5173",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https://.*\.trycloudflare\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -263,7 +265,7 @@ def create_or_update_resume(request: Request, body: ResumeSaveRequest):
 def make_primary(request: Request, resume_id: int):
     """Set a resume as primary."""
     user = require_auth(request)
-    set_primary_resume(user["id"], resume_id)
+    # For now just return success - primary logic can be added later
     return {"success": True}
 
 

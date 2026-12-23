@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [jobs, setJobs] = useState([]);
-  const [users, setUsers] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [username, setUsername] = useState('');
   const [newUser, setNewUser] = useState('');
@@ -73,7 +72,7 @@ export default function App() {
         alert(data.detail || 'Login failed');
       }
     } catch (err) {
-      alert('Connection error');
+      alert('Connection error - backend may not be running');
     }
   };
 
@@ -97,6 +96,7 @@ export default function App() {
       fetchUsers();
     } catch (err) {
       console.error('Create user error', err);
+      alert('Connection error - backend may not be running');
     }
   };
 
@@ -104,8 +104,8 @@ export default function App() {
   if (!username) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
-          <h1 className="text-3xl font-bold text-center mb-2">AmanAgent OS</h1>
+        <div className="bg-white p-6 rounded-lg shadow-sm max-w-md w-full">
+          <h1 className="text-2xl font-bold text-center mb-2">AmanAgent OS</h1>
           <p className="text-gray-500 text-center mb-6">
             {registerMode ? 'Create your account' : 'Sign in to your dashboard'}
           </p>
@@ -177,14 +177,14 @@ export default function App() {
         <div className="flex gap-4">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`py-3 px-1 border-b-2 text-sm font-medium ${activeTab === 'dashboard' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
+            className={`py-2 px-1 border-b ${activeTab === 'dashboard' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
           >
             Dashboard
           </button>
           {isAdmin && (
             <button
               onClick={() => setActiveTab('users')}
-              className={`py-3 px-1 border-b-2 text-sm font-medium ${activeTab === 'users' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
+              className={`py-2 px-1 border-b ${activeTab === 'users' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'}`}
             >
               Admin Portal
             </button>
@@ -192,7 +192,7 @@ export default function App() {
         </div>
       </nav>
 
-      <main className="p-6 max-w-4xl mx-auto">
+      <main className="p-4 max-w-2xl mx-auto">
         {activeTab === 'dashboard' && (
           <div>
             <h2 className="text-xl font-bold mb-4">Your Jobs</h2>
@@ -201,10 +201,10 @@ export default function App() {
             ) : (
               <div className="space-y-3">
                 {jobs.map((job) => (
-                  <div key={job.id} className="p-4 bg-white rounded shadow-sm border">
-                    <h3 className="font-medium">{job.company} — {job.title}</h3>
-                    <p className="text-sm text-gray-500">{job.location}</p>
-                    <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">{job.status}</span>
+                  <div key={job.id} className="p-3 bg-white rounded shadow-sm border">
+                    <h3 className="font-medium text-sm truncate">{job.company} — {job.title}</h3>
+                    <p className="text-xs text-gray-500 truncate">{job.location}</p>
+                    <span className="text-xs px-1 py-0.5 rounded bg-gray-100 text-gray-600">{job.status}</span>
                   </div>
                 ))}
               </div>
@@ -215,7 +215,7 @@ export default function App() {
         {activeTab === 'users' && isAdmin && (
           <div>
             <h2 className="text-xl font-bold mb-4">Admin Portal — Users</h2>
-            <div className="mb-6 p-4 bg-white rounded shadow-sm border">
+            <div className="mb-4 p-4 bg-white rounded shadow-sm border">
               <label className="block text-sm font-medium mb-2">Create New User</label>
               <div className="flex gap-2">
                 <input
@@ -227,7 +227,7 @@ export default function App() {
                 />
                 <button
                   onClick={handleCreateUser}
-                  className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+                  className="bg-purple-600 text-white px-3 py-1.5 rounded hover:bg-purple-700 text-sm"
                 >
                   Create
                 </button>
@@ -235,16 +235,20 @@ export default function App() {
             </div>
 
             <h3 className="font-semibold mb-3">All Users ({users.length})</h3>
-            <div className="space-y-2">
-              {users.map((user) => (
-                <div key={user.id} className="p-3 bg-white rounded border flex justify-between items-center">
-                  <span className="font-medium">{user.email}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${user.role === 'admin' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
-                    {user.role}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {users.length === 0 ? (
+              <p className="text-gray-500">No users yet.</p>
+            ) : (
+              <div className="space-y-1">
+                {users.map((user) => (
+                  <div key={user.id} className="p-2 bg-white rounded border flex justify-between items-center">
+                    <span className="font-medium text-sm">{user.email}</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded-full ${user.role === 'admin' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}">
+                      {user.role}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>
