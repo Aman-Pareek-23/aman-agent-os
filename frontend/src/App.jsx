@@ -26,122 +26,99 @@ export default function App() {
     }
   };
 
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
-    
+    setLoading(true);
     try {
-      const res = await apiFetch('/api/auth/login', {
+      const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+      const res = await apiFetch(endpoint, {
         method: 'POST',
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
       });
-      
       const data = await res.json();
-      if (data.success) {
-        // Set cookie and show dashboard
-        document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
-        setUser(data.user);
-      } else {
-        setError(data.detail || 'Login failed');
-      }
+      if (!res.ok) throw new Error(data.detail || 'Request failed');
+      setUser(data.user);
     } catch (err) {
-      setError('Connection error. Please try again.');
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    
-    try {
-      const res = await apiFetch('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ email, password })
-      });
-      
-      const data = await res.json();
-      if (data.success) {
-        document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
-        setUser(data.user);
-      } else {
-        setError(data.detail || 'Registration failed');
-      }
-    } catch (err) {
-      setError('Connection error. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+  const handleLogout = () => {
+    document.cookie = 'session_token=; path=/; max-age=0';
+    setUser(null);
+    setEmail('');
+    setPassword('');
   };
 
-  if (user) {
-    return <Dashboard user={user} onLogout={() => setUser(null)} />;
-  }
+  if (user) return <Dashboard user={user} onLogout={handleLogout} />;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">Agent OS</h1>
-          <p className="text-gray-400 mt-2">Your personal AI assistant</p>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">AmanAgent OS</h1>
+          <p className="text-sm text-gray-500 mt-1">Your AI job search assistant</p>
         </div>
 
-        <div className="bg-gray-900 rounded-xl p-6 border border-gray-800">
-          <h2 className="text-xl font-semibold mb-4">
-            {isRegister ? 'Create Account' : 'Welcome Back'}
-          </h2>
+        {/* Card */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                {error}
+              </div>
+            )}
 
-          {error && (
-            <div className="bg-red-900/50 border border-red-700 text-red-200 px-4 py-3 rounded-lg mb-4">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Email</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
                 required
+                placeholder="you@example.com"
+                className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 bg-gray-50"
               />
             </div>
 
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Password</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
                 required
+                placeholder="••••••••"
+                className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 bg-gray-50"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 text-white font-medium py-2 rounded-lg transition-colors"
+              className="w-full py-2.5 text-sm font-medium text-white bg-gray-900 rounded-xl hover:bg-gray-800 disabled:opacity-40 transition-colors"
             >
-              {loading ? 'Please wait...' : (isRegister ? 'Create Account' : 'Login')}
+              {loading ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
             </button>
           </form>
 
-          <p className="text-center text-gray-400 mt-4">
-            {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
+          <div className="mt-4 text-center">
             <button
-              onClick={() => setIsRegister(!isRegister)}
-              className="text-blue-400 hover:text-blue-300"
+              onClick={() => { setIsRegister(!isRegister); setError(''); }}
+              className="text-sm text-gray-500 hover:text-gray-900"
             >
-              {isRegister ? 'Login' : 'Register'}
+              {isRegister ? 'Already have an account? Sign in' : "Don't have an account? Register"}
             </button>
-          </p>
+          </div>
         </div>
+
+        <p className="text-center text-xs text-gray-400 mt-6">
+          Secure · India-focused · SDE-2 Backend roles
+        </p>
       </div>
     </div>
   );
