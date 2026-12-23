@@ -40,7 +40,7 @@ export default function App() {
         // Set cookie and redirect
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/dashboard';
+        window.location.href = '/aman-agent-os/dashboard';
       } else {
         setError(data.detail || 'Login failed');
       }
@@ -64,7 +64,7 @@ export default function App() {
       if (data.success) {
         document.cookie = `session_token=${data.token}; path=/; max-age=604800; SameSite=None; Secure`;
         setUser(data.user);
-        window.location.href = '/dashboard';
+        window.location.href = '/aman-agent-os/dashboard';
       } else {
         setError(data.detail || 'Registration failed');
       }
@@ -86,7 +86,7 @@ export default function App() {
               onClick={() => {
                 document.cookie = 'session_token=; path=/; max-age=0; SameSite=None; Secure';
                 setUser(null);
-                window.location.href = '/';
+                window.location.href = '/aman-agent-os/';
             }}
             className="mt-4 text-red-400 hover:underline">
               Logout
