@@ -138,12 +138,13 @@ def login(request: Request, response: Response, body: LoginRequest):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     token = create_session(user)
+    # Cross-origin cookies for GitHub Pages -> Cloudflare tunnel
     response.set_cookie(
         key="session_token",
         value=token,
         httponly=True,
-        secure=False,  # Set True in production with HTTPS
-        samesite="lax",
+        secure=True,
+        samesite="none",
         max_age=7 * 24 * 3600,
         path="/"
     )
@@ -163,12 +164,13 @@ def register(request: Request, response: Response, body: RegisterRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
     token = create_session(user)
+    # Cross-origin cookies for GitHub Pages -> Cloudflare tunnel
     response.set_cookie(
         key="session_token",
         value=token,
         httponly=True,
-        secure=False,
-        samesite="lax",
+        secure=True,
+        samesite="none",
         max_age=7 * 24 * 3600,
         path="/"
     )

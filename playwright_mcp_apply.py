@@ -1,4 +1,4 @@
-#!/Users/amanpareek/Desktop/job-apply-agent/smart-job-apply-mcp/.venv/bin/python
+#!/Users/amanpareek/Desktop/local-agent/.venv/bin/python
 """
 Zero-popup Playwright Extension MCP applier for login-required portals (Microsoft Eightfold).
 Talks to the persistent Playwright MCP daemon at http://127.0.0.1:8931/mcp using Aman's
@@ -275,102 +275,167 @@ def apply_microsoft_via_mcp(
     loc_hint = (preferred_location or "").strip()
     fill_js = f"""async () => {{
       const sleep = ms => new Promise(r => setTimeout(r, ms));
-      const locHint = {json.dumps(loc_hint)}.toLowerCase();
-      const log = {{ location: null, combos: [], radios: 0, checkboxes: 0 }};
+      const rawHint = {json.dumps(loc_hint)}.toLowerCase();
+      const log = {{ location: null, combos: [], radios: 0, checkboxes: 0, validationErrors: [] }};
 
-      // 1. Select Application location(s) if empty
-      const allCombos = [...document.querySelectorAll('[role="combobox"]')].filter(el => el.name !== 'query');
-      const locCombo = allCombos.find(el => !el.value && (/input-11/i.test(el.id) || /where would you like to apply/i.test((el.closest('section, form, div')?.parentElement?.parentElement?.innerText || ''))));
-      if (locCombo) {{
-        locCombo.scrollIntoView({{ block: 'center' }});
-        locCombo.focus();
-        locCombo.click();
-        await sleep(450);
-        const opts = [...document.querySelectorAll('[role="option"]')];
-        let pick = null;
-        if (locHint) {{
-          pick = opts.find(o => (o.innerText || '').toLowerCase().includes(locHint));
+      // Helper: check if an Eightfold React-Select / pill combobox ALREADY has a selected chip (e.g. "× Yes" or "× Hyderabad")
+      const comboHasSelection = (el) => {{
+        if ((el.value || '').trim()) return true;
+        const box = el.closest('[class*="select" i], [class*="combobox" i], [class*="dropdown" i]') || el.parentElement?.parentElement;
+        if (!box) return false;
+        if (box.querySelector('[class*="chip" i], [class*="tag" i], [class*="multiValue" i], [class*="singleValue" i], button[aria-label*="remove" i], button[aria-label*="clear" i]')) {{
+          return true;
         }}
-        if (!pick) {{
-          pick = opts.find(o => /india/i.test(o.innerText || '')) || opts[0];
-        }}
-        if (pick) {{
-          pick.click();
-          log.location = (pick.innerText || '').trim();
-          await sleep(700);
-        }}
-      }}
+        const bt = (box.innerText || '').trim();
+        return /^[×x✕]\\s*\\S+/i.test(bt) || /\\n[×x✕]\\s*\\S+/i.test(bt);
+      }};
 
-      // 2. Select "Yes" on all Job-specific radio groups
-      const radioGroups = new Map();
-      for (const r of document.querySelectorAll('input[type="radio"]')) {{
-        if (!radioGroups.has(r.name)) radioGroups.set(r.name, []);
-        radioGroups.get(r.name).push(r);
-      }}
-      for (const [name, radios] of radioGroups.entries()) {{
-        const yesRadio = radios.find(r => {{
-          const lbl = (r.closest('label')?.innerText || document.querySelector(`label[for="${{r.id}}"]`)?.innerText || r.parentElement?.innerText || '').trim();
-          return /^yes$/i.test(lbl);
-        }});
-        if (yesRadio && !yesRadio.checked) {{
-          yesRadio.scrollIntoView({{ block: 'center' }});
-          yesRadio.click();
-          log.radios++;
-        }}
-      }}
-
-      // 3. Check all Acknowledgment checkboxes
-      for (const cb of document.querySelectorAll('input[type="checkbox"]')) {{
-        if (/acknowledgment|disclaimer|conduct|privacy/i.test((cb.name || '') + ' ' + (cb.id || ''))) {{
-          if (!cb.checked) {{
-            cb.scrollIntoView({{ block: 'center' }});
-            cb.click();
-            log.checkboxes++;
-          }}
-        }}
-      }}
-      await sleep(600);
-
-      // 4. Fill any empty required comboboxes (Work Authorization - India, Self-identification, Candidate questions)
-      const emptyCombos = [...document.querySelectorAll('[role="combobox"]')].filter(el => {{
-        if (el.name === 'query') return false;
-        if (el === locCombo) return false;
-        return !(el.value || '').trim();
-      }});
-
-      for (let idx = 0; idx < emptyCombos.length; idx++) {{
-        const el = emptyCombos[idx];
-        // Gather nearby label text
-        let ctxText = '';
+      const getFieldContext = (el) => {{
+        const parts = [
+          el.getAttribute('aria-label') || '',
+          el.getAttribute('placeholder') || '',
+          el.id ? (document.querySelector(`label[for="${{CSS.escape(el.id)}}"]`)?.innerText || '') : '',
+        ];
         let p = el.parentElement;
-        for (let k = 0; k < 6 && p; k++) {{
+        for (let k = 0; k < 8 && p; k++) {{
           const t = (p.innerText || '').trim();
-          if (t.length > 25 && t.length < 700) {{ ctxText = t; break; }}
+          if (t.length > 12 && t.length < 900) {{ parts.push(t); if (t.length > 45) break; }}
           p = p.parentElement;
         }}
-        let wanted = 'No';
-        if (/legally authorized|authorized to work/i.test(ctxText)) wanted = 'Yes';
-        else if (/sponsorship|visa|work permit|immigration/i.test(ctxText)) wanted = 'No';
-        else if (/gender/i.test(ctxText)) wanted = 'Male';
-        else if (/legal name.*same/i.test(ctxText)) wanted = 'Yes';
-        else if (/military|non-compete|worked with microsoft|subsidiary/i.test(ctxText)) wanted = 'No';
-        else if (idx === 0 && emptyCombos.length === 2) wanted = 'Yes'; // Work Auth Q1 fallback
-        else if (idx === 1 && emptyCombos.length === 2) wanted = 'No';  // Work Auth Q2 fallback
+        return parts.join(' ').replace(/\\s+/g, ' ').trim();
+      }};
 
+      const openCombo = async (el) => {{
         el.scrollIntoView({{ block: 'center' }});
         el.focus();
+        el.dispatchEvent(new MouseEvent('mousedown', {{ bubbles: true }}));
+        el.dispatchEvent(new MouseEvent('mouseup', {{ bubbles: true }}));
         el.click();
-        await sleep(350);
-        const opts = [...document.querySelectorAll('[role="option"]')];
-        const match = opts.find(o => new RegExp(`^${{wanted}}$`, 'i').test((o.innerText || '').trim()))
-                   || opts.find(o => new RegExp(wanted, 'i').test((o.innerText || '').trim()));
-        if (match) {{
-          match.click();
-          await sleep(300);
-          log.combos.push({{ id: el.id, wanted, selected: el.value || match.innerText.trim() }});
-        }} else {{
-          log.combos.push({{ id: el.id, wanted, error: 'no_option', available: opts.map(o => o.innerText.trim()).slice(0, 6) }});
+        el.dispatchEvent(new KeyboardEvent('keydown', {{ key: 'ArrowDown', code: 'ArrowDown', bubbles: true }}));
+        await sleep(450);
+        let opts = [...document.querySelectorAll('[role="option"]')].filter(o => o.offsetParent !== null || (o.innerText || '').trim());
+        if (!opts.length) {{
+          const ctrl = el.closest('[class*="control" i], [class*="select" i]') || el.parentElement;
+          if (ctrl) {{ ctrl.click(); await sleep(450); }}
+          opts = [...document.querySelectorAll('[role="option"]')].filter(o => (o.innerText || '').trim());
         }}
+        return opts;
+      }};
+
+      // 1. Select Application location(s) in Aman's exact India city priority:
+      //    Noida -> Gurugram/Gurgaon -> Delhi -> Hyderabad -> Pune -> Bengaluru/Bangalore -> India
+      const cityOrder = ['noida', 'gurugram', 'gurgaon', 'new delhi', 'delhi', 'hyderabad', 'pune', 'bengaluru', 'bangalore', 'india'];
+      // If a specific single city was passed (not a multi-city semicolon list), put it first
+      if (rawHint && !rawHint.includes(';')) {{
+        for (const c of cityOrder) {{
+          if (rawHint.includes(c)) {{ cityOrder.unshift(c); break; }}
+        }}
+      }}
+
+      const allCombos1 = [...document.querySelectorAll('[role="combobox"], input[aria-autocomplete="list"]')].filter(el => el.name !== 'query');
+      const locCombo = allCombos1.find(el => {{
+        const ctx = getFieldContext(el);
+        return /application location|where would you like to apply|preferred location|work location|select location/i.test(ctx);
+      }});
+
+      if (locCombo && !comboHasSelection(locCombo)) {{
+        let opts = await openCombo(locCombo);
+        let pick = null;
+        for (const city of cityOrder) {{
+          pick = opts.find(o => (o.innerText || '').toLowerCase().includes(city));
+          if (pick) break;
+        }}
+        if (!pick && opts.length) {{
+          // Never pick non-India locations
+          pick = opts.find(o => /india|hyderabad|bengaluru|bangalore|noida|gurugram|gurgaon|pune|delhi|mumbai|chennai/i.test(o.innerText || ''));
+        }}
+        if (pick) {{
+          pick.scrollIntoView({{ block: 'nearest' }});
+          pick.dispatchEvent(new MouseEvent('mousedown', {{ bubbles: true }}));
+          pick.click();
+          log.location = (pick.innerText || '').trim();
+          // Wait for Eightfold to dynamically hydrate country-specific Work Authorization & Self-ID sections!
+          await sleep(1200);
+        }}
+      }} else if (locCombo) {{
+        log.location = 'already_selected';
+      }}
+
+      // Run 2 passes for conditional questions (selecting Q1 often reveals Q2!)
+      for (let pass = 0; pass < 2; pass++) {{
+        // 2. Select appropriate radio buttons on Job-specific / Candidate questions
+        const radioGroups = new Map();
+        for (const r of document.querySelectorAll('input[type="radio"]')) {{
+          const key = r.name || r.closest('[role="radiogroup"]')?.id || Math.random().toString();
+          if (!radioGroups.has(key)) radioGroups.set(key, []);
+          radioGroups.get(key).push(r);
+        }}
+        for (const [, radios] of radioGroups.entries()) {{
+          if (radios.some(r => r.checked)) continue;
+          const qCtx = getFieldContext(radios[0]);
+          const wantNo = /sponsorship|visa|non-compete|conflict of interest|government official|debarred|terminated/i.test(qCtx);
+          const targetLbl = wantNo ? /^no$/i : /^yes$/i;
+          const targetRadio = radios.find(r => {{
+            const lbl = (r.closest('label')?.innerText || (r.id ? document.querySelector(`label[for="${{CSS.escape(r.id)}}"]`)?.innerText : '') || r.parentElement?.innerText || '').trim();
+            return targetLbl.test(lbl);
+          }});
+          if (targetRadio) {{
+            targetRadio.scrollIntoView({{ block: 'center' }});
+            targetRadio.click();
+            log.radios++;
+          }}
+        }}
+
+        // 3. Check all Acknowledgment / Privacy / Conduct checkboxes
+        for (const cb of document.querySelectorAll('input[type="checkbox"]')) {{
+          const cbCtx = ((cb.name || '') + ' ' + (cb.id || '') + ' ' + getFieldContext(cb));
+          if (/acknowledg|disclaimer|conduct|privacy|dpn|agree|affirm|accurate/i.test(cbCtx)) {{
+            if (!cb.checked) {{
+              cb.scrollIntoView({{ block: 'center' }});
+              cb.click();
+              log.checkboxes++;
+            }}
+          }}
+        }}
+        await sleep(500);
+
+        // 4. Fill all empty required comboboxes (Work Authorization - India, Self-identification, Candidate questions)
+        const emptyCombos = [...document.querySelectorAll('[role="combobox"], input[aria-autocomplete="list"]')].filter(el => {{
+          if (el.name === 'query') return false;
+          if (el === locCombo) return false;
+          return !comboHasSelection(el);
+        }});
+
+        for (let idx = 0; idx < emptyCombos.length; idx++) {{
+          const el = emptyCombos[idx];
+          const ctxText = getFieldContext(el);
+          let wanted = 'No';
+          if (/legally authorized|authorized to work|eligible to work/i.test(ctxText)) wanted = 'Yes';
+          else if (/sponsorship|visa|work permit|immigration/i.test(ctxText)) wanted = 'No';
+          else if (/gender/i.test(ctxText)) wanted = 'Male';
+          else if (/disability/i.test(ctxText)) wanted = 'No';
+          else if (/veteran|military/i.test(ctxText)) wanted = 'No';
+          else if (/legal name.*same|minimum required|experience|years/i.test(ctxText)) wanted = 'Yes';
+          else if (/non-compete|worked with microsoft|worked for microsoft|former employee|subsidiary|government|relatives/i.test(ctxText)) wanted = 'No';
+
+          const opts = await openCombo(el);
+          let match = opts.find(o => new RegExp(`^${{wanted}}$`, 'i').test((o.innerText || '').trim()))
+                   || opts.find(o => new RegExp(`\\\\b${{wanted}}\\\\b`, 'i').test((o.innerText || '').trim()));
+          if (!match && opts.length && /prefer not|decline/i.test(opts.map(o => o.innerText).join(' '))) {{
+            match = opts.find(o => /male|no|prefer not/i.test(o.innerText || ''));
+          }}
+          if (match) {{
+            match.scrollIntoView({{ block: 'nearest' }});
+            match.dispatchEvent(new MouseEvent('mousedown', {{ bubbles: true }}));
+            match.click();
+            await sleep(450);
+            log.combos.push({{ id: el.id, wanted, selected: (match.innerText || '').trim() }});
+          }} else {{
+            document.body.click();
+            log.combos.push({{ id: el.id, wanted, error: 'no_option', ctx: ctxText.slice(0, 90), available: opts.map(o => (o.innerText || '').trim()).slice(0, 6) }});
+          }}
+        }}
+        await sleep(500);
       }}
 
       const submitBtn = [...document.querySelectorAll('button')].find(b => /submit application/i.test(b.innerText || ''));
@@ -389,26 +454,49 @@ def apply_microsoft_via_mcp(
     submitted = False
     final_url = target_url
     confirm_msg = ""
+    validation_errors: list[str] = []
     if do_submit and isinstance(fill_res, dict) and fill_res.get("submitFound") and not fill_res.get("submitDisabled"):
         _ensure_ms_tab()
-        _eval_json("""() => {
-              const btn = [...document.querySelectorAll('button')].find(b => /submit application/i.test(b.innerText || ''));
-              if (btn) { btn.scrollIntoView({ block: 'center' }); btn.click(); return true; }
-              return false;
-            }""")
-        for _ in range(10):
-            time.sleep(1.5)
+        # Prefer trusted Playwright MCP pointer click via accessibility snapshot ref first, plus JS click fallback!
+        clicked_via_ref = False
+        try:
+            snap_sub = call_tool("browser_snapshot", {})
+            clicked_via_ref = _click_ref_from_snapshot(snap_sub, r'button "Submit application"')
+        except Exception:
+            clicked_via_ref = False
+        if not clicked_via_ref:
+            _eval_json("""() => {
+                  const btn = [...document.querySelectorAll('button')].find(b => /submit application/i.test(b.innerText || ''));
+                  if (btn) { btn.scrollIntoView({ block: 'center' }); btn.click(); return true; }
+                  return false;
+                }""")
+        for attempt_i in range(10):
+            time.sleep(1.6)
             _ensure_ms_tab()
             chk = _eval_json("""() => {
                   const txt = (document.body?.innerText || '').trim();
-                  const ok = /apply\\/success/i.test(location.href) || /application has been submitted/i.test(txt);
-                  return { ok, url: location.href, head: txt.slice(0, 400) };
+                  const ok = /apply\\/success/i.test(location.href) || /application has been submitted|thank you for applying/i.test(txt);
+                  const errs = [...document.querySelectorAll('[aria-invalid="true"], [role="alert"], [class*="error" i]')]
+                    .map(e => (e.innerText || e.getAttribute('aria-label') || '').trim())
+                    .filter(s => s.length > 2 && s.length < 180)
+                    .slice(0, 6);
+                  return { ok, url: location.href, errs };
                 }""")
-            if isinstance(chk, dict) and chk.get("ok"):
-                submitted = True
-                final_url = chk.get("url") or target_url
-                confirm_msg = "Your application has been submitted"
-                break
+            if isinstance(chk, dict):
+                if chk.get("ok"):
+                    submitted = True
+                    final_url = chk.get("url") or target_url
+                    confirm_msg = "Your application has been submitted"
+                    break
+                if chk.get("errs"):
+                    validation_errors = chk["errs"]
+                if attempt_i == 4 and not chk.get("ok"):
+                    # Retry JS click once in case sticky footer consumed first click as focus
+                    _eval_json("""() => {
+                          const btn = [...document.querySelectorAll('button')].find(b => /submit application/i.test(b.innerText || ''));
+                          if (btn && !btn.disabled) { btn.click(); return true; }
+                          return false;
+                        }""")
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     suffix = "submitted" if submitted else "filled"
@@ -428,6 +516,7 @@ def apply_microsoft_via_mcp(
         "fill_log": fill_res.get("log", {}) if isinstance(fill_res, dict) else {},
         "ready_to_submit": bool(isinstance(fill_res, dict) and fill_res.get("submitFound") and not fill_res.get("submitDisabled")),
         "submitted": submitted,
+        "validation_errors": validation_errors,
         "confirm_msg": confirm_msg,
         "screenshot": str(proof_path) if proof_path else "",
     }
