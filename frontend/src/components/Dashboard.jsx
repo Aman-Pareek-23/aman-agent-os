@@ -12,7 +12,7 @@ const TABS = [
 ];
 
 export default function Dashboard({ user, onLogout }) {
-  const [tab, setTab] = useState('overview');
+  const [tab, setTab] = useState('chat'); // Default to chat like old site
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState('');
@@ -345,16 +345,17 @@ export default function Dashboard({ user, onLogout }) {
             {/* Input Area - ALWAYS visible, never blocks the chat */}
             <div className="border-t border-gray-200 p-3 bg-white">
               <div className="flex gap-2 items-end">
-                {/* Model Selector */}
+                {/* Model Selector - Same models as old site (Ollama) */}
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   className="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   aria-label="Select AI model"
                 >
-                  <option value="gemini">Gemini</option>
-                  <option value="claude">Claude</option>
-                  <option value="gpt4">GPT-4</option>
+                  <option value="qwen3.8:27b-mlx">Qwen3.8 27B (Fast)</option>
+                  <option value="gemma4:12b-mlx">Gemma4 12B</option>
+                  <option value="qwen3:14b-32k">Qwen3 14B</option>
+                  <option value="qwen3.5:9b-32k">Qwen3.5 9B</option>
                 </select>
                 
                 {/* Message Input */}

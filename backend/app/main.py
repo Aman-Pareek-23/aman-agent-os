@@ -447,81 +447,47 @@ def apply_to_job(request: Request, job_id: int):
 # ─── Chat Endpoint ───────────────────────────────────────────────────────────
 
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent"
-
-MODEL_MAP = {
-    "gemini": "gemini",
-    "claude": "ollama-qwen",
-    "gpt4": "ollama-qwen",
-}
 
 
 class ChatRequest(BaseModel):
     message: str
-    model: str = "gemini"
+    model: str = "qwen3.8:27b-mlx"
 
 
 @app.post("/api/chat")
 def chat(request: Request, body: ChatRequest):
-    """Chat with the AI agent using Gemini API or local Ollama."""
+    """Chat with the AI agent using Ollama (same models as old site)."""
     user = require_auth(request)
 
     system_prompt = (
-        "You are Aman's Job Application Agent. You help with job searching, "
-        "resume tailoring, interview preparation, and application tracking. "
-        "You are concise, helpful, and focused on India SDE-2 backend roles. "
-        "If asked about specific jobs or applications, check the database context."
+        "You are Aman's interactive JOBS Agent running in a persistent multi-turn chat session.\n"
+        "Workspace: /Users/amanpareek/Desktop/job-apply-agent\n"
+        "You have full memory of earlier messages in this session AND direct tools.\n"
+        "Format your answers in clean, concise Markdown. Execute commands/files directly when asked.\n\n"
+        "You help with job searching, resume tailoring, interview preparation, and application tracking. "
+        "You are concise, helpful, and focused on India SDE-2 backend roles."
     )
 
     response_text = ""
 
-    # Try Gemini API first (most reliable)
-    if body.model == "gemini":
-        try:
-            import httpx
-            with httpx.Client(timeout=30) as client:
-                resp = client.post(
-                    f"{GEMINI_API_URL}?key={GEMINI_API_KEY}",
-                    json={
-                        "contents": [{"parts": [{"text": system_prompt + "\n\nUser: " + body.message}]}],
-                        "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.7}
-                    }
-                )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        response_text = parts[0].get("text", "No response.") if parts else "No response."
-                    else:
-                        response_text = "Gemini returned no candidates."
-                else:
-                    response_text = f"Gemini API error: {resp.status_code}"
-        except Exception as e:
-            response_text = f"Gemini connection error: {str(e)}"
-
-    # Fallback to Ollama for other models
-    if not response_text:
-        ollama_model = "qwen3.5:9b-32k"
-        try:
-            import httpx
-            with httpx.Client(timeout=60) as client:
-                resp = client.post(OLLAMA_URL, json={
-                    "model": ollama_model,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": body.message}
-                    ],
-                    "stream": False,
-                })
-                if resp.status_code == 200:
-                    data = resp.json()
-                    response_text = data.get("message", {}).get("content", "No response generated.")
-                else:
-                    response_text = f"Ollama error: status {resp.status_code}. Try using Gemini model."
-        except Exception as e:
-            response_text = f"Ollama connection error: {str(e)}"
+    try:
+        import httpx
+        with httpx.Client(timeout=120) as client:
+            resp = client.post(OLLAMA_URL, json={
+                "model": body.model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": body.message}
+                ],
+                "stream": False,
+            })
+            if resp.status_code == 200:
+                data = resp.json()
+                response_text = data.get("message", {}).get("content", "No response generated.")
+            else:
+                response_text = f"Ollama error: status {resp.status_code}."
+    except Exception as e:
+        response_text = f"Ollama connection error: {str(e)}"
 
     return {"response": response_text, "model": body.model}
 
