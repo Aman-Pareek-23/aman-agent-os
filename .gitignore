@@ -20,7 +20,7 @@ data/*.db-shm
 # Environment
 .env
 .env.local
-.env.production
+# .env.production is needed for GitHub Pages builds - keep it tracked
 
 # OS
 .DS_Store
