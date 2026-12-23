@@ -444,6 +444,132 @@ def apply_to_job(request: Request, job_id: int):
     return {"success": True, "message": f"Application started for job {job_id}"}
 
 
+# ─── Chat Endpoint ───────────────────────────────────────────────────────────
+
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent"
+
+MODEL_MAP = {
+    "gemini": "gemini",
+    "claude": "ollama-qwen",
+    "gpt4": "ollama-qwen",
+}
+
+
+class ChatRequest(BaseModel):
+    message: str
+    model: str = "gemini"
+
+
+@app.post("/api/chat")
+def chat(request: Request, body: ChatRequest):
+    """Chat with the AI agent using Gemini API or local Ollama."""
+    user = require_auth(request)
+
+    system_prompt = (
+        "You are Aman's Job Application Agent. You help with job searching, "
+        "resume tailoring, interview preparation, and application tracking. "
+        "You are concise, helpful, and focused on India SDE-2 backend roles. "
+        "If asked about specific jobs or applications, check the database context."
+    )
+
+    response_text = ""
+
+    # Try Gemini API first (most reliable)
+    if body.model == "gemini":
+        try:
+            import httpx
+            with httpx.Client(timeout=30) as client:
+                resp = client.post(
+                    f"{GEMINI_API_URL}?key={GEMINI_API_KEY}",
+                    json={
+                        "contents": [{"parts": [{"text": system_prompt + "\n\nUser: " + body.message}]}],
+                        "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.7}
+                    }
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        response_text = parts[0].get("text", "No response.") if parts else "No response."
+                    else:
+                        response_text = "Gemini returned no candidates."
+                else:
+                    response_text = f"Gemini API error: {resp.status_code}"
+        except Exception as e:
+            response_text = f"Gemini connection error: {str(e)}"
+
+    # Fallback to Ollama for other models
+    if not response_text:
+        ollama_model = "qwen3.5:9b-32k"
+        try:
+            import httpx
+            with httpx.Client(timeout=60) as client:
+                resp = client.post(OLLAMA_URL, json={
+                    "model": ollama_model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": body.message}
+                    ],
+                    "stream": False,
+                })
+                if resp.status_code == 200:
+                    data = resp.json()
+                    response_text = data.get("message", {}).get("content", "No response generated.")
+                else:
+                    response_text = f"Ollama error: status {resp.status_code}. Try using Gemini model."
+        except Exception as e:
+            response_text = f"Ollama connection error: {str(e)}"
+
+    return {"response": response_text, "model": body.model}
+
+
+# ─── Discover Endpoint ───────────────────────────────────────────────────────
+
+class DiscoverRequest(BaseModel):
+    company: str
+    location: str = ""
+
+
+@app.post("/api/discover")
+def discover_jobs(request: Request, body: DiscoverRequest):
+    """Discover new jobs for a company using the job discovery engine."""
+    user = require_auth(request)
+
+    import subprocess
+    cmd = f"/Users/amanpareek/Desktop/job-apply-agent/job_engine.py discover --company \"{body.company}\""
+    if body.location:
+        cmd += f" --location \"{body.location}\""
+
+    try:
+        result = subprocess.run(
+            cmd, shell=True, capture_output=True, text=True, timeout=120,
+            cwd="/Users/amanpareek/Desktop/job-apply-agent"
+        )
+        # Parse output - try to extract job info
+        output = result.stdout.strip()
+        jobs = []
+
+        # Try to parse JSON from output
+        try:
+            data = json.loads(output)
+            if isinstance(data, list):
+                jobs = data
+            elif isinstance(data, dict) and "jobs" in data:
+                jobs = data["jobs"]
+        except (json.JSONDecodeError, ValueError):
+            # If not JSON, return raw output as a message
+            jobs = [{"info": output[:500]}] if output else []
+
+        return {"success": True, "jobs": jobs, "raw_output": output[:1000]}
+    except subprocess.TimeoutExpired:
+        return {"success": False, "jobs": [], "error": "Discovery timed out (120s)"}
+    except Exception as e:
+        return {"success": False, "jobs": [], "error": str(e)}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)

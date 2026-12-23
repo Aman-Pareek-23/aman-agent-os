@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 # Use get_db_path() to determine DB location
-SECRET_KEY = os.environ.get("SECRET_KEY", secrets.token_hex(32))
+SECRET_KEY = os.environ.get("SECRET_KEY", "aman-job-agent-secret-key-2024-fixed-do-not-change")
 SESSION_EXPIRY_SECONDS = 7 * 24 * 3600  # 7 days
 
 ADMIN_EMAIL = "amanmanu23@gmail.com"
