@@ -3,7 +3,7 @@
   "tunnel_url": "https://realtors-tasks-peer-coaching.trycloudflare.com",
   "chat_url": "https://realtors-tasks-peer-coaching.trycloudflare.com/chat",
   "splitpulse_url": "https://theory-lighting-ext-relying.trycloudflare.com",
-  "updated_at": "2026-12-23 08:52:05 IST",
+  "updated_at": "2026-12-23 08:57:10 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
@@ -11,8 +11,8 @@
       "name": "Job Apply Agent",
       "icon": "\ud83d\udcbc",
       "route": "/agent/jobs",
-      "primary": "0 Applied",
-      "secondary": "0 zero-login ready \u00b7 0 tracked"
+      "primary": "48 Applied",
+      "secondary": "57 zero-login ready \u00b7 238 tracked"
     },
     {
       "id": "video",
@@ -35,7 +35,7 @@
       "name": "Social Publisher",
       "icon": "\ud83d\udce3",
       "route": "/agent/social",
-      "primary": "2 Drafts",
+      "primary": "1 Draft",
       "secondary": "0 published \u00b7 Instagram \u00b7 YouTube \u00b7 LinkedIn"
     },
     {
@@ -86,13 +86,13 @@
   ],
   "feed": [
     {
-      "agent": "Video",
-      "title": "Rendered (story-mlx-cinema): At 2 AM during a citywide internet blackout in Noida, an eng",
-      "time": "2026-12-23 08:48"
+      "agent": "Social",
+      "title": "[youtube/opened_studio] At 2 AM during a citywide internet blackout in Noida, an eng",
+      "time": "2026-12-23 08:55"
     },
     {
-      "agent": "Social",
-      "title": "[youtube/draft] At 2 AM during a citywide internet blackout in Noida, an eng",
+      "agent": "Video",
+      "title": "Rendered (story-mlx-cinema): At 2 AM during a citywide internet blackout in Noida, an eng",
       "time": "2026-12-23 08:48"
     },
     {
@@ -116,19 +116,24 @@
       "time": "2026-12-23 08:47"
     },
     {
-      "agent": "Video",
-      "title": "Rendered (hyperframes+edge-tts): Daily Mindset Shift",
-      "time": "2026-12-20 23:38"
+      "agent": "Jobs",
+      "title": "Applied: Microsoft \u2014 Software Engineering",
+      "time": "2026-12-22 21:53"
     },
     {
-      "agent": "Video",
-      "title": "Rendered (hyperframes+edge-tts): Focus Secret",
-      "time": "2026-12-20 23:38"
+      "agent": "Jobs",
+      "title": "Applied: Microsoft \u2014 Software Engineer 2",
+      "time": "2026-12-22 15:19"
     },
     {
-      "agent": "Video",
-      "title": "Rendered (hyperframes+edge-tts): The Secret of Focus",
-      "time": "2026-12-20 23:37"
+      "agent": "Jobs",
+      "title": "Applied: Microsoft \u2014 Senior Software Engineer",
+      "time": "2026-12-22 15:07"
+    },
+    {
+      "agent": "Jobs",
+      "title": "Applied: Microsoft \u2014 Senior Software Engineer",
+      "time": "2026-12-22 15:07"
     }
   ]
 }
