@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Aman Agent OS</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#191a1c;color:#f1f2f3}
+body{display:grid;place-items:center;min-height:100dvh;margin:0}
+main{text-align:center;padding:24px}h1{font-weight:520;letter-spacing:-.04em}
+p{color:#b9bdc2}button{background:#eee;color:#161719;border:0;border-radius:24px;padding:12px 22px;cursor:pointer}
+</style></head>
+<body><main><h1>Aman Agent OS</h1><p role="status">Connecting to your Mac…</p>
+<button hidden onclick="location.reload()">Retry</button></main>
+<script>
+async function connect(){
+ const state=await fetch('https://raw.githubusercontent.com/Aman-Pareek-23/aman-agent-os/main/docs/live-state.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(9000)});
+ if(!state.ok)throw Error();
+ const {tunnel_url}=await state.json();
+ if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(tunnel_url))throw Error();
+ const health=await fetch(tunnel_url+'/api/public-info',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(14000)});
+ if(!health.ok||(await health.json()).service!=='aman-agent-os')throw Error();
+ const dest=new URL('/chat',tunnel_url);
+ const qs=new URLSearchParams(location.search);
+ for(const key of ['agent','session'])if(/^[a-zA-Z0-9_-]{1,80}$/.test(qs.get(key)||''))dest.searchParams.set(key,qs.get(key));
+ location.replace(dest.href);
+}
+connect().catch(()=>{document.querySelector('p').textContent='Your Mac is unreachable. Try again in a moment.';document.querySelector('button').hidden=false});
+</script></body></html>
