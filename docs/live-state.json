@@ -3,7 +3,7 @@
   "tunnel_url": "https://lap-reported-signed-msgstr.trycloudflare.com",
   "chat_url": "https://lap-reported-signed-msgstr.trycloudflare.com/chat",
   "splitpulse_url": "https://inventory-unsigned-stood-substantially.trycloudflare.com",
-  "updated_at": "2026-12-25 12:44:32 IST",
+  "updated_at": "2026-12-25 12:49:40 IST",
   "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
   "agents": [
     {
