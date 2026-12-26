@@ -3,8 +3,8 @@
   "tunnel_url": "https://lap-reported-signed-msgstr.trycloudflare.com",
   "chat_url": "https://lap-reported-signed-msgstr.trycloudflare.com/chat",
   "splitpulse_url": "https://inventory-unsigned-stood-substantially.trycloudflare.com",
-  "updated_at": "2026-12-26 13:22:00 IST",
-  "gpu_note": "Unlocked (20480 MB wired) \u00b7 Qwen4-35B-A3B UD-Q2_K_XL (Engram on SSD, ~15.5 GB GPU) Ready!",
+  "updated_at": "2026-12-26 13:27:09 IST",
+  "gpu_note": "Unlocked (20480 MB wired)",
   "agents": [
     {
       "id": "jobs",
@@ -51,12 +51,12 @@
     {
       "id": "coding",
       "name": "Coding & App Dev Specialist",
-      "model": "qwen4-35b-a3b:q2_k_xl"
+      "model": "pending-install"
     },
     {
       "id": "vision",
       "name": "Vision, UI QA & OCR Specialist",
-      "model": "qwen3-vl:8b"
+      "model": "pending-install"
     },
     {
       "id": "imaging",
@@ -71,7 +71,7 @@
     {
       "id": "writing",
       "name": "Writing, Hooks & Copy Specialist",
-      "model": "gemma4:12b-mlx"
+      "model": "pending-install"
     },
     {
       "id": "video_edit",
@@ -81,7 +81,7 @@
     {
       "id": "fast",
       "name": "Fast Router & Browser Ops Specialist",
-      "model": "qwen4-35b-a3b:q2_k_xl"
+      "model": "pending-install"
     }
   ],
   "feed": [
